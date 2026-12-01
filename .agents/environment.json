@@ -1,0 +1,3 @@
+{
+  "install": "sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libx11-6 libxrender1 libxfixes3 libxi6 libxext6 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg fonts-dejavu-core git-lfs && uv sync --frozen && uvx pre-commit install && npm --prefix projects/highland/products/water ci && npm --prefix projects/highland/products/water exec -- playwright install chromium"
+}
