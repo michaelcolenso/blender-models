@@ -8,9 +8,12 @@ Reports: share of model edge pixels within 1/8 in of drawing ink.
      --clip 1640,360,2030,630 --pt-per-ft 106.5 --origin-pt 1772.5,<z0 y pt> --px-per-in 16 \
      --out build/<name>/overlay_section.png
 """
-import argparse, sys
-import numpy as np, cv2, pymupdf as fitz
+import argparse
+
 import bpy
+import cv2
+import numpy as np
+import pymupdf as fitz
 
 IN = 0.0254
 
@@ -25,12 +28,12 @@ def main():
     x0, y0, x1, y1 = [float(v) for v in a.clip.split(",")]
     ox_pt, oz_pt = [float(v) for v in a.origin_pt.split(",")]
     pt_in = a.pt_per_ft / 12
-    dpi = a.px_per_in * 72 / pt_in
-    pix = fitz.open(a.pdf)[a.page - 1].get_pixmap(clip=fitz.Rect(x0, y0, x1, y1), dpi=int(round(dpi)), colorspace=fitz.csGRAY)
-    ppi = int(round(dpi)) * pt_in / 72  # actual px per inch after dpi rounding
+    dpi = round(a.px_per_in * 72 / pt_in)
+    pix = fitz.open(a.pdf)[a.page - 1].get_pixmap(clip=fitz.Rect(x0, y0, x1, y1), dpi=dpi, colorspace=fitz.csGRAY)
+    ppi = dpi * pt_in / 72  # actual px per inch after dpi rounding
     ink = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width) < 140
     H, W = ink.shape
-    ocol = (ox_pt - x0) * int(round(dpi)) / 72; orow = (oz_pt - y0) * int(round(dpi)) / 72
+    ocol = (ox_pt - x0) * dpi / 72; orow = (oz_pt - y0) * dpi / 72
 
     bpy.ops.wm.open_mainfile(filepath=a.blend)
     sc = bpy.context.scene
@@ -40,7 +43,7 @@ def main():
     sc.render.engine = "CYCLES"; sc.cycles.samples = 8; sc.cycles.device = "CPU"
     sc.view_settings.view_transform = "Standard"; sc.render.film_transparent = True
     sc.render.resolution_x, sc.render.resolution_y = W, H
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
+    w = bpy.data.worlds.new("w"); sc.world = w
     w.node_tree.nodes["Background"].inputs[1].default_value = 1.5
     cd = bpy.data.cameras.new("sec"); cd.type = "ORTHO"; cd.ortho_scale = (W / ppi) * IN
     d = 1.0
@@ -54,7 +57,7 @@ def main():
     alpha = img[:, :, 3] > 0
     gray = cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2GRAY)
     edges = (cv2.Canny(gray, 15, 45) > 0) | (cv2.morphologyEx(alpha.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 0)
-    tol = max(1, int(round(ppi / 8)))  # 1/8 in
+    tol = max(1, round(ppi / 8))  # 1/8 in
     near = cv2.dilate(ink.astype(np.uint8), np.ones((2 * tol + 1, 2 * tol + 1), np.uint8)) > 0
     agree = (edges & near).sum() / max(edges.sum(), 1)
     out = np.full((H, W, 3), 255, np.uint8)

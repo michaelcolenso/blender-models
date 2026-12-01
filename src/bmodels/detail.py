@@ -9,8 +9,8 @@ Components that occur at spacing (lookouts, furring) use `repeat: {width_in, spa
 
 Blender: x = X, y = distance along the path, z = Z (+ rise). 1 unit = 1 m.
 """
-import math
-import bpy, bmesh
+import bmesh
+import bpy
 from mathutils import Vector
 
 IN = 0.0254

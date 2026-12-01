@@ -9,15 +9,18 @@ builds it with bpy, verifies geometry against the spec, and writes:
     <out>/<name>/<name>.blend, .glb, review renders (PNG), report.md, report.json
 Exits 1 if any check fails, so CI blocks bad specs.
 """
-import argparse, json, math, sys
+import argparse
+import json
+import math
+import sys
 from pathlib import Path
 
 import bpy
 import yaml
-
-from bmodels.spec import STATUS_COLORS, VALID_STATUS, fail, validate  # noqa: F401  (re-exported for animate_*)
-from bmodels import record
 from mathutils import Vector
+
+from bmodels import record
+from bmodels.spec import STATUS_COLORS, VALID_STATUS, fail, validate  # noqa: F401  (re-exported for animate_*)
 
 IN = 0.0254  # spec units are inches; Blender works in meters internally
 TOL_DEFAULT = 0.0625  # inches (1/16")
@@ -63,7 +66,6 @@ def material(key):
         return bpy.data.materials[name]
     rgb, rough = MATERIALS.get(key, MATERIALS["default"])
     m = bpy.data.materials.new(name)
-    m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*rgb, 1)
     b.inputs["Roughness"].default_value = rough
@@ -99,7 +101,7 @@ def status_material(status):
     name = f"status_{status}"
     if name in bpy.data.materials:
         return bpy.data.materials[name]
-    m = bpy.data.materials.new(name); m.use_nodes = True
+    m = bpy.data.materials.new(name)
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = STATUS_COLORS.get(status, (0.8, 0.8, 0.8, 1))
     b.inputs["Roughness"].default_value = 0.9
@@ -279,7 +281,6 @@ def render_views(name, out, bounds, realistic):
     # blank frames on headless runners (confirmed in testing).
     sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
     sc.view_settings.view_transform = "Standard"  # true colors; AgX washes out flat review colors
-    world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.9, 0.9, 1)
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
     originals = {o.name: list(o.data.materials) for o in sc.objects if o.type == "MESH"}
@@ -364,10 +365,9 @@ def main():
     spec["_dir"], spec["_path"] = str(spec_path.parent), str(spec_path)
     built = build(spec, spec_path.parent)
     results, overall, bounds = verify(spec, built)
-    qto_file = None
     if any(e.get("type") == "house" for e in spec["elements"]):
         from bmodels import house, qto
-        qto_file, q = qto.run(spec, built, out, house)
+        _qto_file, q = qto.run(spec, built, out, house)
         chk = spec.get("qto_checks", {})
         if "plan_area_sf" in chk:
             c = chk["plan_area_sf"]; got = q["plan_area_sf"]
@@ -413,7 +413,6 @@ def main():
     for e, _ in built:
         if e.get("status") == "assumed" and e.get("basis") and (e.get("spec_id"), e["basis"]) not in seen:
             seen.add((e.get("spec_id"), e["basis"])); assumed.append(e)
-    prov = [e for e in spec["elements"] if e.get("type") == "house"]
     if spec.get("field_verify"):
         md += ["", "## Field-verify (upgrades assumed/provisional items)"] + [f"- [ ] {x}" for x in spec["field_verify"]]
     if spec.get("flags"):

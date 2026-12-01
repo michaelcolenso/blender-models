@@ -2,16 +2,15 @@
 import copy
 import json
 import shutil
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from bmodels.render_assets import validate_scene_assets
 from bmodels.render_plan import load_shots, select_shots
 from bmodels.render_scene import validate_image
-from bmodels.render_assets import validate_scene_assets
 
 try:
     import bpy
@@ -89,7 +88,6 @@ class BlenderAssetDependencyTests(unittest.TestCase):
         Image.new("RGB", (4, 4), "green").save(path)
         image = bpy.data.images.load(str(path))
         material = bpy.data.materials.new("Asset test material")
-        material.use_nodes = True
         material.node_tree.nodes.new("ShaderNodeTexImage").image = image
         mesh = bpy.data.meshes.new("Asset test mesh")
         mesh.materials.append(material)

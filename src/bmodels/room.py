@@ -7,23 +7,29 @@ Writes <out>/<name>/: .blend, .glb, review renders colored by provenance, realis
 (night = photo lighting, day = inspection lighting, hero views), photo-match camera render, report.md/json.
 Exits 1 if validation or any check fails.  Spec units are inches; Blender stores meters.
 """
-import argparse, json, math, sys
+import argparse
+import itertools
+import json
+import math
+import sys
 from pathlib import Path
+from typing import ClassVar
 
-import bpy
 import bmesh
+import bpy
 import yaml
-from mathutils import Matrix, Vector
+from mathutils import Vector
+
+from bmodels.spec import FACE_ROT, STATUS_COLORS
+from bmodels.spec import validate_room as validate
 
 IN = 0.0254
-from bmodels.spec import FACE_ROT, STATUS_COLORS, validate_room as validate  # noqa: F401  (validate used by main)
 
 # ----------------------------------------------------------------------------- materials
 _M = {}
 
 
 def _bsdf(m):
-    m.use_nodes = True
     return m.node_tree.nodes["Principled BSDF"]
 
 
@@ -171,8 +177,8 @@ class Ctx:
     sc = None
     spec = None
     groups = None
-    colls = {}
-    built = []   # (name, obj, item_id, group)
+    colls: ClassVar[dict] = {}
+    built: ClassVar[list] = []   # (name, obj, item_id, group)
     cur_item = None
     cur_group = None
 
@@ -335,7 +341,7 @@ def build_sofa(spec):
     leg = 4.5
     for sx in (-1, 1):
         for sy in (-1, 1):
-            f.c(f"sofa_leg", "wood_legs", sx * (w / 2 - 3), sy * (d / 2 - 3), 0, 1.0, leg, r2=0.7, seg=10)
+            f.c("sofa_leg", "wood_legs", sx * (w / 2 - 3), sy * (d / 2 - 3), 0, 1.0, leg, r2=0.7, seg=10)
     base_h = 8.5
     f.b("sofa_frame", "leather", 0, 0, leg, w, d, base_h, bevel=0.8)
     arm_w, arm_h = 7.0, 24.0
@@ -415,7 +421,7 @@ def build_tv(spec):
     fc.b("book_stack_a", "book1", 14, 0, top, 11, 8, 1.2)
     fc.b("book_stack_b", "book2", 14, 0, top + 1.2, 10, 7, 1.0)
     fc.b("console_item", "fabric_light", -16, 0, top, 5, 6, 3, bevel=1.0)
-    tv = item(spec, "tv"); ft = Frame(tv); sx, sy, sz = tv["size"]
+    tv = item(spec, "tv"); ft = Frame(tv); sx, _sy, _sz = tv["size"]
     w, h = ft.w, ft.h
     Ctx.cur_item = "tv"; Ctx.cur_group = "living"
     # panel (back shell + bezel), then the lit screen on the front face
@@ -527,7 +533,7 @@ def build_art(spec):
     f.b("sunburst_frame_b", "frame_blk", 0, 0.0, 0, f.w + 1, 1.7, 0.8)
     f.b("sunburst_frame_l", "frame_blk", -f.w / 2, 0.0, 0, 0.8, 1.7, it["size"][2])
     f.b("sunburst_frame_r", "frame_blk", f.w / 2, 0.0, 0, 0.8, 1.7, it["size"][2])
-    cx, cz = 0, it["size"][2] * 0.46
+    cz = it["size"][2] * 0.46
     for k in range(28):                   # radiating dark strokes
         a = k * (360 / 28); ln = 10 + (k % 4) * 2.4
         f.p("sunburst_ray", cube_bm(0.55, 0.2, ln), "art_dark", math.sin(math.radians(a)) * ln / 2, 0.85, cz + math.cos(math.radians(a)) * ln / 2, rot=(0, -a, 0))
@@ -602,12 +608,12 @@ def build_kitchen(spec):
 
 # ----------------------------------------------------------------------------- ceiling / wall extras + string lights
 def build_fx(spec):
-    R = spec["room"]; W, D, H = R["width_in"], R["depth_in"], R["ceiling_in"]
+    R = spec["room"]; W, H = R["width_in"], R["ceiling_in"]
     Ctx.cur_group = "lighting_fx"; Ctx.cur_item = "string_lights"
     # string lights: catenary segments along the left wall, hooks at the listed points
     hooks = [(24, 90), (82, 87), (136, 85), (184, 87)]
     bulbs = []
-    for (ya, za), (yb, zb) in zip(hooks, hooks[1:]):
+    for (ya, za), (yb, zb) in itertools.pairwise(hooks):
         n = 7
         for i in range(n + 1):
             t = i / n
@@ -616,7 +622,7 @@ def build_fx(spec):
             z = za + (zb - za) * t - sag
             bulbs.append((y, z))
     pts = [(1.6, y, z) for y, z in bulbs]
-    for (a, b) in zip(pts, pts[1:]):
+    for (a, b) in itertools.pairwise(pts):
         mid = tuple((p + q) / 2 for p, q in zip(a, b))
         v = Vector(b) - Vector(a)
         ln = v.length
@@ -675,7 +681,6 @@ def build_lights(spec, mode):
         add_light("AREA", "day_hall", (130, D + 60, H - 2), 60, (1, 0.96, 0.9), (2.0, 2.0), (0, 0, 0))
     # world
     w = bpy.data.worlds.get("W") or bpy.data.worlds.new("W")
-    w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (0.02, 0.02, 0.025, 1) if mode == "night" else (0.25, 0.25, 0.26, 1)
     bg.inputs[1].default_value = 1.0
@@ -758,19 +763,16 @@ def verify(spec):
                 res.append({"check": f"body {it['id']} min/max corner (in)" + (f" tol {t}" if t != tol else ""), "expected": [exp_lo, exp_hi],
                             "actual": [[round(v, 2) for v in lo], [round(v, 2) for v in hi]], "ok": ok})
         elif k == "room_extents":
-            shell = [o for n, o, i, g in Ctx.built if g == "shell_visible" and i in ("floor", "ceiling", "wall_left", "wall_right")]
-            R = spec["room"]
-            W = R["width_in"]; D = R["depth_in"]; H = R["ceiling_in"]
             fl = next(o for n, o, i, g in Ctx.built if n == "floor"); ce = next(o for n, o, i, g in Ctx.built if n == "ceiling")
             wl = next(o for n, o, i, g in Ctx.built if n == "wall_left_TV"); wr = next(o for n, o, i, g in Ctx.built if n == "wall_right_kitchen")
             wf = next(o for n, o, i, g in Ctx.built if n == "wall_front_UNSEEN"); wa = next(o for n, o, i, g in Ctx.built if n == "wall_art_a")
-            (l1, h1), (l2, h2) = bbox_in([wl]), bbox_in([wr])
-            (l3, h3), (l4, h4) = bbox_in([wf]), bbox_in([wa])
-            (l5, h5), (l6, h6) = bbox_in([fl]), bbox_in([ce])
+            (_l1, h1), (l2, _h2) = bbox_in([wl]), bbox_in([wr])
+            (_l3, h3), (l4, _h4) = bbox_in([wf]), bbox_in([wa])
+            (_l5, h5), (l6, _h6) = bbox_in([fl]), bbox_in([ce])
             got = [round(l2[0] - h1[0], 2), round(l4[1] - h3[1], 2), round(l6[2] - h5[2], 2)]
             res.append({"check": "interior clear x,y,z (in)", "expected": c["expect"], "actual": got, "ok": all(abs(a - b) <= tol for a, b in zip(got, c["expect"]))})
         elif k == "gap":
-            lo_a, hi_a = bbox_in(by_item[c["a"]]); lo_b, hi_b = bbox_in(by_item[c["b"]])
+            bbox_in(by_item[c["a"]]); bbox_in(by_item[c["b"]])
             ax = {"x": 0, "y": 1}[c["axis"]]
             it_a, it_b = item(spec, c["a"]), item(spec, c["b"])
             a_max = it_a["at"][ax] + it_a["size"][ax]; b_min = it_b["at"][ax]
@@ -848,7 +850,7 @@ def main():
     try:
         bpy.ops.export_scene.gltf(filepath=str(out / f"{name}.glb"), export_format="GLB", export_extras=True, use_visible=False)
         glb = True
-    except Exception as e:
+    except (RuntimeError, OSError) as e:
         print("glb export failed:", e); glb = False
     write_report(spec, out, name, results, files, glb, n_obj)
     if bad:
@@ -860,7 +862,7 @@ FRONT = {"wall_front_UNSEEN"}
 
 def render_all(spec, out, name, quality, only):
     sc = Ctx.sc
-    R = spec["room"]; W, D, H = R["width_in"], R["depth_in"], R["ceiling_in"]
+    R = spec["room"]; W, D = R["width_in"], R["depth_in"]
     draft = quality == "draft"
     S_REV, S_REAL = (12, 48) if draft else (24, 160)
     files = []
@@ -943,7 +945,7 @@ def render_all(spec, out, name, quality, only):
     set_visibility(set())
     # sanity: no blank render
     for fn in files:
-        mean, var = img_stats(out / fn)
+        _mean, var = img_stats(out / fn)
         if var < 1e-5:
             print("BLANK RENDER:", fn); sys.exit(1)
     return files
@@ -951,6 +953,7 @@ def render_all(spec, out, name, quality, only):
 
 def write_report(spec, out, name, results, files, glb, n_obj):
     from collections import Counter
+
     from bmodels import record
     cnt = Counter(o["status"] for _, o, _, _ in Ctx.built)
     for fn in files:  # renders already passed the blank check; label each one

@@ -160,7 +160,7 @@ def main():
     started = time.monotonic()
     try:
         render(args, report)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 — CLI records any render failure into report.json/report.md
         report["error"] = str(error)
         print(f"Render failed: {error}", file=sys.stderr)
     report["duration_seconds"] = round(time.monotonic() - started, 2)

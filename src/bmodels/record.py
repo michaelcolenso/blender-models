@@ -23,7 +23,7 @@ def _fit(draw, text, size, max_w, bold=False, min_size=11):
 
 
 def _srgb(c):  # Base Color is linear; review renders use the Standard view transform
-    return int(round(255 * (c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055)))
+    return round(255 * (c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055))
 
 
 def stamp_render(path, spec, status_counts, mode="review"):
@@ -43,7 +43,7 @@ def stamp_render(path, spec, status_counts, mode="review"):
     line = f"{spec.get('project', '')} · record: {b['kind']} · field verification: {b['field_verified']}"
     d.text((16, y), line, fill=(40, 40, 40), font=_fit(d, line, fs, W - 32))
     y += fs + 10
-    n = lambda k: status_counts.get(k, 0)  # noqa: E731
+    n = lambda k: status_counts.get(k, 0)
     if mode == "review":
         x, f = 16, _font(fs)
         for k in ("confirmed", "provisional", "assumed"):
@@ -83,8 +83,8 @@ def review_md(spec):
     r = spec.get("review")
     if not r:
         return ["", "## Visual review",
-                "**NOT RECORDED.** Passing checks is not a visual review. Look at the review renders and "
-                "overlays, then record the result in the spec's `review:` block."]
+                ("**NOT RECORDED.** Passing checks is not a visual review. Look at the review renders and "
+                 "overlays, then record the result in the spec's `review:` block.")]
     md = ["", "## Visual review", f"- {r['date']} by {r['by']}; views: {', '.join(map(str, r['views']))}"]
     for o in r.get("overlays") or []:
         pct = f" {o['edge_pct']}% edge agreement," if o.get("edge_pct") is not None else ""

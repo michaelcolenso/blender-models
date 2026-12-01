@@ -50,8 +50,8 @@ docs/                        METHOD.md, RUNBOOK.md, GETTING_STARTED.md, BLENDER_
 | Site | Name | Specs | Products |
 |---|---|---|---|
 | [field-parapet](projects/field-parapet/) | Field parapet (site photo P1) | field-parapet-existing, field-parapet-proposed | — |
-| [highland](projects/highland/) | 200 W. Highland condominiums | — | exterior, installation, repipe, walkthrough, water |
-| [meydenbauer-b](projects/meydenbauer-b/) | 101 Meydenbauer, Building B | — | underslab |
+| [highland](projects/highland/) | 200 W. Highland condominiums | — | exterior, exterior-reconciliation, installation, repipe, risers, showcase, walkthrough, water |
+| [meydenbauer-b](projects/meydenbauer-b/) | 101 Meydenbauer, Building B | — | agency-film, b101-review, explorer, underslab, vdc-recovery |
 | [qp-cottage-a](projects/qp-cottage-a/) | Quail Park of Lynnwood — Cottage Duplex A | qp-cottage-a, qp-rake-ah700-12 | — |
 | [room-living-kitchen](projects/room-living-kitchen/) | Living room / kitchen (occupied apartment) | room-living-kitchen | — |
 | [sample](projects/sample/) | SAMPLE — pipeline fixture (not a real project) | sample-bay | — |

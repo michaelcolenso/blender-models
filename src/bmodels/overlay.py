@@ -11,16 +11,20 @@ reports edge agreement (share of model edge pixels within 2 in of drawing ink).
 Drawing = grey, model edges = red. Output PNG is for human review; the number is evidence,
 not proof.
 """
-import argparse, math, sys
-import numpy as np, cv2, pymupdf as fitz
+import argparse
+import math
+import sys
+
 import bpy
-from mathutils import Vector
+import cv2
+import numpy as np
+import pymupdf as fitz
 
 IN = 0.0254
 
 
 def elevation(pdf, page, clip, pt_per_ft):
-    dpi = int(round(72 / (pt_per_ft / 12)))  # 1 px per inch
+    dpi = round(72 / (pt_per_ft / 12))  # 1 px per inch
     pix = fitz.open(pdf)[page - 1].get_pixmap(clip=fitz.Rect(*clip), dpi=dpi, colorspace=fitz.csGRAY)
     return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width) < 128
 

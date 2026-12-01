@@ -16,8 +16,12 @@ Everything this produces is status 'provisional' (scaled from a drawing whose
 scale was verified against its dimension strings); checks in the spec compare it
 to the documented dimensions.
 """
-import argparse, json
-import numpy as np, cv2, pymupdf as fitz
+import argparse
+import json
+
+import cv2
+import numpy as np
+import pymupdf as fitz
 
 PX_PER_IN = 2
 
@@ -25,7 +29,7 @@ PX_PER_IN = 2
 def raster(pdf, page, clip, pt_per_ft):
     d = fitz.open(pdf)
     pt_per_in = pt_per_ft / 12
-    dpi = int(round(PX_PER_IN * 72 / pt_per_in))
+    dpi = round(PX_PER_IN * 72 / pt_per_in)
     pix = d[page].get_pixmap(clip=fitz.Rect(*clip), dpi=dpi, colorspace=fitz.csGRAY)
     a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width)
     return (a < 128).astype(np.uint8)
@@ -64,7 +68,6 @@ def extract(ink, cx, ry, half):
             wall[l3 == i] = 0
     glaze = win.copy()           # glazing strips stay in the wall mask; openings are cut from the spec
     # keep one half
-    H, W = wall.shape
     if half == "right":
         wall[:, :cx] = 0; win[:, :cx] = 0; glaze[:, :cx] = 0
     wall = np.maximum(wall, (glaze > 0) & (cv2.dilate(wall, np.ones((9, 9), np.uint8)) > 0)).astype(np.uint8)
@@ -84,9 +87,9 @@ def extract(ink, cx, ry, half):
 
     def boxes(mask, min_len):
         out = []
-        n, l, s, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        n, _l, s, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
         for i in range(1, n):
-            x, y, w, h, a = s[i]
+            x, y, w, h, _a = s[i]
             if max(w, h) < min_len or min(w, h) > 20:
                 continue
             if edge[y:y + h, x:x + w].mean() < 0.9:
@@ -147,6 +150,7 @@ if __name__ == "__main__":
     res = extract(ink, a.center_px, a.rear_px, a.half)
     res["meta"] = {"pdf": a.pdf.split("/")[-1], "page": a.page, "clip": a.clip, "pt_per_ft": a.pt_per_ft,
                    "px_per_in": PX_PER_IN, "center_px": a.center_px, "rear_px": a.rear_px, "half": a.half}
-    json.dump(res, open(a.out, "w"), indent=1)
+    with open(a.out, "w") as out_f:
+        json.dump(res, out_f, indent=1)
     cv2.imwrite(a.out.rsplit(".", 1)[0] + "_review.png", extract.debug)
     print(f"walls rings={len(res['wall_rings'])} windows={len(res['windows'])} doors={len(res['doors'])}")

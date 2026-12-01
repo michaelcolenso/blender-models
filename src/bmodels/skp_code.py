@@ -9,7 +9,9 @@ by scope label prefix: NEW / REQ'D / REC.
 
   uv run bm skp specs/field-parapet-existing.yaml specs/field-parapet-proposed.yaml > build/skp_code.py
 """
-import json, sys
+import json
+import sys
+
 import yaml
 
 MAT = {"osb": (184, 148, 97), "membrane": (38, 38, 41), "shingles": (80, 80, 84), "df_lumber": (196, 160, 110),
@@ -72,14 +74,16 @@ result = {"parts": len(DATA["items"]), "instances": counts, "non_solid": bad}
 
 
 def main(ex_path, pr_path):
-    ex = yaml.safe_load(open(ex_path))["elements"][0]
-    pr = yaml.safe_load(open(pr_path))["elements"][0]
+    with open(ex_path) as f:
+        ex = yaml.safe_load(f)["elements"][0]
+    with open(pr_path) as f:
+        pr = yaml.safe_load(f)["elements"][0]
     key = lambda c: (c["id"], tuple(c["rect"]), json.dumps(c.get("repeat")))
     exk = {key(c) for c in ex["components"]}; prk = {key(c) for c in pr["components"]}
     items = []
     def add(c, layer, color):
-        items.append(dict(id=c["id"], label=c.get("label", c["id"]), status=c["status"], layer=layer,
-                          rect=c["rect"], repeat=c.get("repeat"), color=list(color), peel=c.get("peel", 0)))
+        items.append({"id": c["id"], "label": c.get("label", c["id"]), "status": c["status"], "layer": layer,
+                      "rect": c["rect"], "repeat": c.get("repeat"), "color": list(color), "peel": c.get("peel", 0)})
     for c in ex["components"]:
         add(c, "Shared" if key(c) in prk else "Existing", MAT.get(c.get("material"), (200, 200, 200)))
     for c in pr["components"]:
@@ -88,8 +92,8 @@ def main(ex_path, pr_path):
         lab = c.get("label", "")
         col = next((v for k, v in SCOPE.items() if lab.startswith(k)), MAT.get(c.get("material"), (200, 200, 200)))
         add(c, "Proposed", col)
-    data = dict(name=ex["id"].replace("_existing", ""), L=ex["path"]["length_in"],
-                slope=ex["path"].get("pitch", 0) / 12.0, step=ex.get("cutaway_step_in", 0), items=items)
+    data = {"name": ex["id"].replace("_existing", ""), "L": ex["path"]["length_in"],
+            "slope": ex["path"].get("pitch", 0) / 12.0, "step": ex.get("cutaway_step_in", 0), "items": items}
     print("DATA = " + repr(data) + "\n" + BODY)
 
 
