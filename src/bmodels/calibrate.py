@@ -24,8 +24,12 @@
           height (FF line and truss-bearing line), and the wall-face columns separated by the
           known wall-to-wall width, and reports the centre.
 """
-import argparse, math, sys
-import numpy as np, pymupdf as fitz
+import argparse
+import math
+import sys
+
+import numpy as np
+import pymupdf as fitz
 
 
 def segs(page):
@@ -39,7 +43,6 @@ def segs(page):
 
 def ticks_near(page, rect, band=12):
     """Short diagonal segments (architectural dimension ticks) on the dimension line near a text box."""
-    cy = (rect.y0 + rect.y1) / 2
     t = []
     for x0, y0, x1, y1 in segs(page):
         L = math.hypot(x1 - x0, y1 - y0)
@@ -77,7 +80,7 @@ def cmd_scale(a):
 
 
 def cmd_plan(a):
-    x0, y0, x1, y1 = [float(v) for v in a.clip.split(",")]
+    x0, _y0, _x1, _y1 = [float(v) for v in a.clip.split(",")]
     px_per_pt = 2 * 12 / a.pt_per_ft  # extract_plan rasterizes at 2 px/in
     cx_pt = (a.left_tick_pt + a.right_tick_pt) / 2
     print(f"--center-px {round((cx_pt - x0) * px_per_pt)}   (midpoint of ticks, pt {cx_pt:.2f})")
@@ -87,7 +90,7 @@ def cmd_plan(a):
 
 def cmd_elev(a):
     x0, y0, x1, y1 = [float(v) for v in a.clip.split(",")]
-    dpi = int(round(72 / (a.pt_per_ft / 12)))
+    dpi = round(72 / (a.pt_per_ft / 12))
     pix = fitz.open(a.pdf)[a.page - 1].get_pixmap(clip=fitz.Rect(x0, y0, x1, y1), dpi=dpi, colorspace=fitz.csGRAY)
     ink = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width) < 128
     H, W = ink.shape

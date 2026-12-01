@@ -22,7 +22,7 @@ def load_shots(catalog=CATALOG, root=ROOT):
     seen = set()
     for shot in shots:
         if not isinstance(shot, dict):
-            raise ValueError("Each shot must be an object")
+            raise ValueError("Each shot must be an object")  # noqa: TRY004
         shot_id = shot.get("id", "")
         if not isinstance(shot_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", shot_id):
             raise ValueError("Shot IDs must use lowercase letters, digits, underscores or hyphens")

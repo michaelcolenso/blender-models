@@ -7,8 +7,10 @@
 - Y-up conversion (Quick Look expects Y-up).
 - Materials exported as UsdPreviewSurface base colors; procedural bump patterns do not carry over.
 """
-import argparse, sys
+import argparse
+import sys
 from pathlib import Path
+
 import bpy
 from mathutils import Vector
 

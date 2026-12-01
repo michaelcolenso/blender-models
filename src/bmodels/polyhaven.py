@@ -12,12 +12,10 @@ committed. Textures are box-projected in real-world units, so procedural boxes n
 unwrap. All assets are illustrative dressing.
 """
 import hashlib
+import http.client
 import json
 import math
-import random
-import sys
 import urllib.request
-from pathlib import Path
 
 from bmodels.paths import ROOT
 
@@ -84,9 +82,8 @@ def fetch():
             req = urllib.request.Request(f['url'], headers={'User-Agent': 'highland-cinema-build', 'Range': f'bytes={have}-'})
             try:
                 with urllib.request.urlopen(req, timeout=300) as r, open(tmp, 'ab' if have and r.status == 206 else 'wb') as out:
-                    for chunk in iter(lambda: r.read(1 << 20), b''):
-                        out.write(chunk)
-            except Exception as e:
+                    out.writelines(iter(lambda: r.read(1 << 20), b''))
+            except (OSError, http.client.HTTPException) as e:
                 print(f'retry {attempt+1} {f["path"]}: {e}', flush=True)
         if md5(tmp) != f['md5']:
             tmp.unlink(); raise SystemExit(f'Checksum mismatch for {f["url"]}')

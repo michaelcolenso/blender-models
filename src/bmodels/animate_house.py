@@ -10,14 +10,19 @@ Needs the built .blend (run `bm build` first). Steps: {caption, objects: [glob..
 Camera orbits the building once, elevated 3/4 view starting front-left. Outputs <out>.mp4, <out>.usdz
 (transform animation, re-seated so grade = Z 0, centred), <out>.timeline.json.
 """
-import argparse, fnmatch, json, math, re, sys
+import argparse
+import fnmatch
+import json
+import math
+import re
+import sys
 from pathlib import Path
 
 import bpy
 import yaml
 from mathutils import Matrix, Vector
 
-from bmodels import anim_common as AC  # noqa: E402
+from bmodels import anim_common as AC
 
 
 def bake_pivot(o, pivot):
@@ -45,7 +50,7 @@ def main():
     ap.add_argument("--samples", type=int, default=8); ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--test-frames")
     a = ap.parse_args()
-    spec = yaml.safe_load(open(a.spec)); seq = spec["sequence"]
+    spec = yaml.safe_load(Path(a.spec).read_text()); seq = spec["sequence"]
     name = Path(a.spec).stem
     blend = Path(a.blend or f"build/{name}/{name}.blend")
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
@@ -78,7 +83,7 @@ def main():
             lo = Vector([min(p[i] for p in ws) for i in range(3)]); hi = Vector([max(p[i] for p in ws) for i in range(3)])
             piv = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z if st["motion"] == "rise" else (lo.z + hi.z) / 2))
             bake_pivot(o, piv); finals[n] = piv.copy()
-        dur = max(1, int(round(st.get("seconds", 1.5) * fps)))
+        dur = max(1, round(st.get("seconds", 1.5) * fps))
         f0, f1 = f, f + dur
         groups = {}
         for n in objs:
@@ -120,8 +125,9 @@ def main():
                           generate_preview_surface=True, export_cameras=False, export_lights=False,
                           convert_orientation=True, export_global_forward_selection="NEGATIVE_Z",
                           export_global_up_selection="Y", meters_per_unit=1.0, selected_objects_only=False)
-    json.dump({"fps": fps, "frames": end, "size_m": [round(v, 2) for v in size], "timeline": timeline},
-              open(out.with_suffix(".timeline.json"), "w"), indent=1)
+    out.with_suffix(".timeline.json").write_text(
+        json.dumps({"fps": fps, "frames": end, "size_m": [round(v, 2) for v in size], "timeline": timeline}, indent=1)
+    )
     print(f"USDZ {usdz} frames={end} fps={fps} seconds={end / fps:.1f} size_m={tuple(round(v, 2) for v in size)}")
     if a.no_video:
         return
@@ -132,10 +138,10 @@ def main():
     go = bpy.data.objects.new("ground", g); sc.collection.objects.link(go)
     grass = bpy.data.materials.get("mat_grass")
     if grass is None:
-        grass = bpy.data.materials.new("mat_grass"); grass.use_nodes = True
+        grass = bpy.data.materials.new("mat_grass")
         grass.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.25, 0.36, 0.18, 1)
     g.materials.append(grass)
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
+    w = bpy.data.worlds.new("w"); sc.world = w
     bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.62, 0.74, 0.90, 1); bg.inputs[1].default_value = 0.6
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 3.0
     sun.rotation_euler = (math.radians(50), 0, math.radians(-35)); sc.collection.objects.link(sun)

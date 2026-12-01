@@ -10,16 +10,18 @@ Components are built full-length (no cutaway peel). Outputs:
   <out>.mp4   captioned video (Cycles CPU frames + ffmpeg), plays on any phone
   <out>.usdz  same timeline as transform animation (install = drop in + scale up; remove = lift out + scale down)
 """
-import argparse, math, sys, json
+import argparse
+import json
+import math
 from pathlib import Path
 
 import bpy
 import yaml
 from mathutils import Vector
 
-from bmodels import detail  # noqa: E402
-from bmodels import build as B  # noqa: E402  (material palette + material())
-from bmodels import anim_common as AC  # noqa: E402
+from bmodels import anim_common as AC
+from bmodels import build as B
+from bmodels import detail
 
 IN = 0.0254
 
@@ -57,7 +59,7 @@ def main():
     ap.add_argument("--samples", type=int, default=12); ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--test-frames", help="comma list: render only these frames, no mp4")
     a = ap.parse_args()
-    E = yaml.safe_load(open(a.existing)); P = yaml.safe_load(open(a.proposed))
+    E = yaml.safe_load(Path(a.existing).read_text()); P = yaml.safe_load(Path(a.proposed).read_text())
     ee, pe = E["elements"][0], P["elements"][0]
     L = ee["path"]["length_in"]; slope = ee["path"].get("pitch", 0) / 12.0
     seq = P["sequence"]
@@ -124,7 +126,7 @@ def main():
     timeline = [(1, f, seq.get("title", "Existing condition") if isinstance(seq, dict) else "Existing condition")]
     steps = seq["steps"] if isinstance(seq, dict) else seq
     for st in steps:
-        dur = max(1, int(round(st.get("seconds", 1.5) * fps)))
+        dur = max(1, round(st.get("seconds", 1.5) * fps))
         f0, f1 = f, f + dur
         for cid in st.get("remove", []):
             lst, _ = resolve(cid)
@@ -195,7 +197,7 @@ def main():
         cam.keyframe_insert("location", frame=fk); cam.keyframe_insert("rotation_euler", frame=fk)
 
     # --- light / world ---
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
+    w = bpy.data.worlds.new("w"); sc.world = w
     bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.93, 0.93, 0.92, 1); bg.inputs[1].default_value = 0.8
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 3.0
     sun.rotation_euler = (math.radians(45), 0, math.radians(-35)); sc.collection.objects.link(sun)
@@ -208,7 +210,7 @@ def main():
                           export_materials=True, generate_preview_surface=True, export_cameras=False,
                           export_lights=False, convert_orientation=True, export_global_forward_selection="NEGATIVE_Z",
                           export_global_up_selection="Y", meters_per_unit=1.0, selected_objects_only=False)
-    json.dump({"fps": fps, "frames": end, "timeline": timeline}, open(out.with_suffix(".timeline.json"), "w"), indent=1)
+    out.with_suffix(".timeline.json").write_text(json.dumps({"fps": fps, "frames": end, "timeline": timeline}, indent=1))
     print(f"USDZ {out.with_suffix('.usdz')} frames={end} fps={fps} seconds={end / fps:.1f}")
     if a.no_video:
         return

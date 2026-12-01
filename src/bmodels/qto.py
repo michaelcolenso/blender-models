@@ -7,11 +7,11 @@ totals) is an Excel formula so the sheet recalculates if an input is corrected.
 Status vocabulary (same as the model): documented / provisional (measured from a drawing
 at a verified scale) / assumed.
 """
-import json, math
+import json
+import math
 from pathlib import Path
 
 import bmesh
-from mathutils import Vector
 
 IN = 0.0254
 SF = 1 / (0.0254 ** 2 * 144)  # m^2 -> sf
@@ -143,10 +143,10 @@ def run(spec, built, out_dir, house_mod):
     plan_total = sum(v[1] for v in pitch_area.values())
 
     from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill, Alignment
     from openpyxl.comments import Comment
+    from openpyxl.styles import Alignment, Font, PatternFill
     wb = Workbook()
-    F = "Arial"; blue = Font(name=F, color="0000FF"); black = Font(name=F); bold = Font(name=F, bold=True)
+    F = "Arial"; blue = Font(name=F, color="0000FF"); bold = Font(name=F, bold=True)
     hdr_fill = PatternFill("solid", fgColor="DDE3EA"); yellow = PatternFill("solid", fgColor="FFFF00")
 
     def header(ws, cols, widths):
@@ -245,7 +245,6 @@ def run(spec, built, out_dir, house_mod):
         r = wr.max_row + 1
         wr.append([lbl, "", round(lines[k], 1), "LF", "provisional", "roof mesh edges classified by convexity/slope"])
         wr[f"C{r}"].font = blue
-    ridge_r = sq_r + 3
 
     # ---------- Summary ----------
     s = wb.create_sheet("Summary", 0)

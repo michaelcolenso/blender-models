@@ -3,10 +3,10 @@
 Frame: inches. X from party-wall centerline (+ right unit), Y from rear wall face toward
 the front. Blender: x = X, y = -Y (front faces -Y), z up, 1 unit = 1 m.
 """
-import json, math
-from pathlib import Path
+import json
 
-import bpy, bmesh
+import bmesh
+import bpy
 from mathutils import Vector
 
 IN = 0.0254
@@ -204,11 +204,12 @@ def build(el, spec_dir, material, coll_for):
     for o in ops:
         ax = o["axis"]; kind = o["kind"]
         x0, x1, y0, y1 = o["x0"], o["x1"], o["y0"], o["y1"]
+        xc = yc = 0.0
         if ax == "x":
             yc = (y0 + y1) / 2; a0, a1 = x0, x1
         else:
             xc = (x0 + x1) / 2; a0, a1 = y0, y1
-        def slab(nm, b0, b1, z0, z1, off, th, mat):
+        def slab(nm, b0, b1, z0, z1, off, th, mat, ax=ax, yc=yc, xc=xc):
             if ax == "x":
                 ob = box_obj(nm, b0, yc + off - th / 2, z0, b1, yc + off + th / 2, z1, oc)
             else:

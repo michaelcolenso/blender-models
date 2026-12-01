@@ -36,6 +36,7 @@ Facts are from each `product.yaml`. Cost, use and verdict were not recorded at t
 | highland/exterior-reconciliation | Source controls and native Blender rebuild compared with historical delivery records | | |
 | highland/installation | Repipe installation method model, 90-second film, immersive and studio cuts | | |
 | highland/repipe | Parallel-install, unit-by-unit cutover sequence (interactive page and MP4) | | |
+| highland/showcase | One Model: a Blender 5.3 showcase film on the generalized Highland massing (shot list and proof renders) | | |
 | highland/walkthrough | Lobby-to-corridor walkthrough: drone tour, native Blender film, archviz stills, RunPod cinema cut | | |
 | meydenbauer-b/underslab | Under-slab waste re-pipe bid model: takeoff, slab allowance, realism views, 4D films | | |
 | meydenbauer-b/agency-film | 75-second presentation film of the re-pipe approach | | |
