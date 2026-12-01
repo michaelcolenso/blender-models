@@ -114,3 +114,13 @@ sequence:
     - {caption: "4. Roof (4/12 and 6/12 pitches) and soffit", objects: [roof, soffit], motion: drop, seconds: 2.0}
     - {caption: "5. Windows (16) with casing", objects: ["rear_A*", "rear_D*", "side_B*", "bay_C*", "front_A*"], motion: grow, stagger: opening, seconds: 4.0}
     - {caption: "6. Patio doors and garage doors", objects: ["patio_door*", "garage_*"], motion: grow, stagger: opening, seconds: 2.5}
+
+review:
+  date: 2026-12-01
+  by: "Antigravity (visual review of CPU Cycles review renders)"
+  views: [iso, plan, front, side]
+  note: >
+    Symmetrical duplex massing (211 provisional elements), 4/12 main hip, front/wing/side gables, and recessed
+    window/door frames render cleanly with no missing faces or inverted roofs. Minor dark vertical slot visible
+    between paired side entry frames and shadow slivers at front garage eave recesses. Source PDFs not present in
+    sources/, so elevation overlays were not re-run.

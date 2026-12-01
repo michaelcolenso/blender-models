@@ -69,3 +69,12 @@ checks:
     label: "existing siding clearance above shingles (as photographed, rough)"
     expect: 5.0
     source: P1
+
+review:
+  date: 2026-12-01
+  by: "Antigravity (visual review of CPU Cycles review renders)"
+  views: [cutaway, section, plan]
+  note: >
+    Stepped cutaway clearly separates all 13 layers (5 provisional, 8 assumed) with unclipped callouts and
+    provenance strip. Orthographic section projects along the full sloped roof sweep rather than a thin slice.
+    Source photo P1 not present in sources/, so no photo-overlay verification was performed.

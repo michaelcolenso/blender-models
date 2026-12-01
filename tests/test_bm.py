@@ -336,5 +336,17 @@ class PublishTests(unittest.TestCase):
             project.PROJECTS = old
 
 
+class LintCheckTests(unittest.TestCase):
+    def test_lint_passes_on_src_and_tests(self):
+        self.assertEqual(checks.lint(), [])
+
+    def test_lint_reports_violation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.py"
+            bad.write_text("import os\n")
+            errors = checks.lint((str(bad),))
+            self.assertTrue(any("F401" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

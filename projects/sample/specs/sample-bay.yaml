@@ -77,3 +77,12 @@ checks:
     to: joist.02
     axis: x
     source: S1
+
+review:
+  date: 2026-12-01
+  by: "Antigravity (visual review of CPU Cycles review renders)"
+  views: [iso, plan, front, side]
+  note: >
+    Synthetic pipeline fixture renders cleanly across all four views: 11 confirmed framing elements (green: posts,
+    beam, ledger, 7 joists), 1 provisional rim board (yellow on outer face), and 1 assumed decking slab (orange)
+    seat flush with no gaps or overlaps. Fictional fixture — no real drawing overlay applies.
