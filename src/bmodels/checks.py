@@ -1,7 +1,8 @@
-"""Repo checks behind `bm check`: spec provenance, site/product metadata, file sizes, markdown links."""
+"""Repo checks behind `bm check`: spec provenance, site/product metadata, file sizes, markdown links, ruff lint."""
 import fnmatch
 import re
 import subprocess
+import sys
 
 import yaml
 
@@ -101,3 +102,15 @@ def links():
             if target and not (ROOT / f).parent.joinpath(target).exists():
                 errors.append(f"{f}: broken link {url}")
     return errors
+
+
+def lint(paths=("src", "tests")):
+    """Run ruff over shared code and tests (configured in pyproject.toml)."""
+    p = subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "--output-format=concise", *paths],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    if p.returncode == 0:
+        return []
+    lines = [line for line in (p.stdout + "\n" + p.stderr).splitlines() if line.strip()]
+    return lines or [f"ruff exited with code {p.returncode}"]

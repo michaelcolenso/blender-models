@@ -88,6 +88,8 @@ def component_size(c):
 
 def annotate(png_path, spec, built, cam):
     """Label each component on a cutaway render with its callout (leaders to the far-end face)."""
+    from pathlib import Path
+
     from bpy_extras.object_utils import world_to_camera_view
     from PIL import Image, ImageDraw, ImageFont
     sc = bpy.context.scene
@@ -109,13 +111,15 @@ def annotate(png_path, spec, built, cam):
             txt = txt.split(" (")[0].split(" — ")[0].split(";")[0].split(", extended")[0]
             tag = {"confirmed": "", "provisional": " [P]", "assumed": " [A]"}.get(c.get("status"), "")
             pts.append((u * W, (1 - v) * H, (txt[:46] + tag)))
-    M = 560
-    canvas = Image.new("RGB", (W + 2 * M, H), "white"); canvas.paste(img, (M, 0))
-    d = ImageDraw.Draw(canvas)
     try:
         f = ImageFont.truetype("DejaVuSans.ttf", 22); fb = ImageFont.truetype("DejaVuSans-Bold.ttf", 26)
     except OSError:
         f = fb = ImageFont.load_default()
+    probe = ImageDraw.Draw(img)
+    max_label_w = max((int(probe.textlength(t, font=f)) for _, _, t in pts), default=0)
+    M = max(560, max_label_w + 48)
+    canvas = Image.new("RGB", (W + 2 * M, H), "white"); canvas.paste(img, (M, 0))
+    d = ImageDraw.Draw(canvas)
     for side in ("L", "R"):
         grp = sorted([p for p in pts if (p[0] < W / 2) == (side == "L")], key=lambda p: p[1])
         y_last = -99
@@ -127,7 +131,8 @@ def annotate(png_path, spec, built, cam):
             d.ellipse([x + M - 5, y - 5, x + M + 5, y + 5], fill=(200, 40, 40))
             d.text((lx, ly - 13), t, fill=(20, 20, 20), font=f)
     d.text((16, H - 70), f"{spec.get('project', '')}", fill=(20, 20, 20), font=fb)
-    if el.get("color_by") == "scope":
+    # Scope colors are only rendered in non-review (realistic) mode; review renders use provenance colors.
+    if el.get("color_by") == "scope" and "_review_" not in Path(png_path).name:
         x0 = 16
         for col, t in [((237, 107, 26), "NEW (stated scope)"), ((242, 199, 51), "REQUIRED BY the new work"),
                        ((64, 133, 224), "RECOMMENDED — not in scope"), ((184, 184, 179), "EXISTING TO REMAIN")]:

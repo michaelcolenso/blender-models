@@ -90,3 +90,13 @@ checks:
     warn_tol: 0.0625
   - drawn: {component: rake_board, axis: z, drawn_in: 7.75}
     warn_tol: 0.5
+
+review:
+  date: 2026-12-01
+  by: "Antigravity (visual review of CPU Cycles review renders)"
+  views: [cutaway, section, plan]
+  note: >
+    All 19 built assembly layers (8 confirmed, 7 provisional, 4 assumed) separate cleanly in the stepped cutaway with
+    unclipped callout labels and provenance strip; top corner of 2x blocking slightly touches the upper frame edge,
+    and orthographic section projects along the full sloped sweep. Source drawing AH700 not present in sources/, so
+    section overlay was not re-run.

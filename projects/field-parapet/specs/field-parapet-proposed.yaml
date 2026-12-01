@@ -113,3 +113,13 @@ sequence:
     - {caption: "5. Recommended: self-adhered membrane at the wall (not in stated scope)", install: [membrane_deck, membrane_wall], seconds: 1.4}
     - {caption: "6. Relay shingles and step flashing — one piece per course, woven", weave: {shingles: shingles_relay, flashing: [step_leg_roof, step_leg_wall]}, seconds: 5.0}
     - {caption: "7. New fiber-cement siding, 2 in clear of roof, tucked under coping leg", install: [siding_new], seconds: 1.6}
+
+review:
+  date: 2026-12-01
+  by: "Antigravity (visual review of CPU Cycles review renders)"
+  views: [cutaway, section, plan]
+  note: >
+    Re-rendered and inspected after fixing cutaway callout margin clipping and removing the contradictory scope-color
+    legend on review renders in src/bmodels/detail.py. All 49 built parts (38 provisional including woven step
+    flashing courses, 11 assumed) and all right-hand callout labels read cleanly without clipping. Source photo P1
+    not present in sources/, so no photo-overlay verification was performed.

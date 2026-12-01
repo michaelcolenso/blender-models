@@ -71,3 +71,13 @@ checks:   # internal-consistency checks (builder fidelity + clearances); none ar
   - {kind: hall_width, expect: 36, tol: 0.1}
   - {kind: size_match, note: "every item's built bbox equals its size (+/- tolerance_in)"}
   - {kind: no_overlap, items: [sofa, chaise, coffee_table, armchair, tv_console, ottoman, lamp_table, cat_tree, fridge, range, base_cabs, plant], note: "footprints do not intersect"}
+
+review:
+  date: 2026-12-01
+  by: "Antigravity (visual review of CPU Cycles review renders)"
+  views: [review_plan, review_iso, review_front]
+  note: >
+    Plan and iso views show clean furniture clearance, hallway stub, and provenance split (211 provisional, 83
+    assumed; 0 confirmed). Note in review_front: hiding wall_left leaves the wall-mounted diptych art and string
+    lights floating in front of the camera, partially occluding the center kitchen/sofa view. Reference photo P1
+    not present in sources/, so no photo-match comparison was performed.

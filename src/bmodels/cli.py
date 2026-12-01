@@ -285,6 +285,7 @@ def cmd_check(a):
         sections.append(("large files", checks.large_files(files)))
     if not a.staged:
         sections.append(("markdown links", checks.links()))
+        sections.append(("ruff lint (src, tests)", checks.lint()))
     failed = False
     for name, errors in sections:
         print(f"{'FAIL' if errors else 'ok  '}  {name}" + "".join(f"\n      {e}" for e in errors))
