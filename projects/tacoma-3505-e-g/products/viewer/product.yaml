@@ -1,0 +1,12 @@
+# Steps run from the repo root: uv run bm run tacoma-3505-e-g/viewer <step> [extra args for the last command]
+# Env in every step: $BM_PRODUCT_DIR (this folder), $BM_BUILD (build/<site>/<product>), $BM_DELIVERABLES.
+kind: "viewer+film"
+description: "Interactive 3D viewer of the house as modeled (shell, three floors, listing-photo furniture) with a guided first-person walkthrough, and the walkthrough as an MP4"
+deliverables: ../../deliverables/viewer
+steps:
+  # needs bpy: builds the five specs and writes deliverables/viewer/model.json
+  model: python $BM_PRODUCT_DIR/model.py
+  # needs Node (npm ci here), Playwright Chromium and FFmpeg; checks the tour route first
+  video: bash $BM_PRODUCT_DIR/make_video.sh
+  # CPU, no bpy: model.json matches the committed specs box for box, and the page keeps its required labels
+  check: python $BM_PRODUCT_DIR/check.py

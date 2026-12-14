@@ -1,0 +1,22 @@
+{
+  "video": "tacoma-3505-e-g-walkthrough.mp4",
+  "frames": 2905,
+  "fps": 24,
+  "duration_s": 121.042,
+  "size": [
+    1280,
+    720
+  ],
+  "ffmpeg_full_decode": "passed",
+  "decoded_frames": 2905,
+  "route": {
+    "tour_s": 121,
+    "legs": 21,
+    "boxes": 207,
+    "clearance_in": 5,
+    "collisions": [],
+    "min_eye_above_surface_in": 51.6,
+    "min_eye_at_s": 55.5,
+    "ok": true
+  }
+}
