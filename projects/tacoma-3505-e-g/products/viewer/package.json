@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"route":"node route.cjs ../../deliverables/viewer"},"dependencies":{"three":"0.147.0"},"devDependencies":{"playwright":"1.63.0"}}

@@ -35,5 +35,8 @@ uv run bm build tacoma-3505-e-g            # all specs; or tacoma-3505-e-g/<spec
 `products/<name>/product.yaml` declares bespoke pipelines (film, viewer, report) and their steps:
 `uv run bm run tacoma-3505-e-g/<name> <step>`.
 
+- [`viewer`](products/viewer/README.md): interactive 3D viewer of the shell, floors and furniture, with a guided
+  first-person walkthrough and its MP4 ([deliverable](deliverables/viewer/README.md)).
+
 ## Releases
 Outputs over 1 MB go to GitHub Releases, not git: `uv run bm publish tacoma-3505-e-g/<product> <files…>` uploads them, records checksums in the product's `release-assets.json`, keeps the local copies out of git, and prints links for the deliverable README. `uv run bm assets pull <manifest>` restores them.
