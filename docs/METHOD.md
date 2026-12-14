@@ -58,6 +58,14 @@ All types share: provenance on every element, failing checks, CI rebuild.
 - `palette` (optional): `{<material key>: [r, g, b]}` linear base colors (0..1) that override the repo
   defaults in `build.py` for this spec (realistic renders and the saved `.blend`). Visual only: state where
   the colors came from under `assumptions`.
+- House element `provenance` (optional): `{walls|foundation|roof: {status, source | basis}}`. The house builder
+  makes one mesh per part, each `provisional` from `walls_source` / `roof.source` by default; set a part
+  `assumed` (with `basis`) when it mixes in geometry no source shows, e.g. hidden elevations or a roof pitch
+  solved from one photo. Statuses flow to the review colors, the `.glb` metadata and the takeoff.
+- House element `qto` (optional): the takeoff's citations (`nominal_label`, `nominal` window schedule,
+  `opening_basis` with `{source}`, `wall_method`, `corner_board_note`, `roof_area_method`,
+  `plan_area_method`). `qto.py` cites only these and `qto_checks.plan_area_sf`; leave them out rather than
+  copy another project's sheet numbers.
 - `review` (optional): `{date, by, views: [...], overlays: [{view, verdict: pass|fail|n/a, edge_pct, note}]}`.
   Add it only after you have looked at the renders. Until then the report says "Visual review: NOT RECORDED".
 - Every render gets a strip appended below the image (never over the geometry): "ILLUSTRATIVE: coordination

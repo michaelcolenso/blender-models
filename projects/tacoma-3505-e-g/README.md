@@ -6,6 +6,14 @@ photo is scaled through an assumed 7 in siding exposure, and the depth, roof pit
 See `specs/tacoma-3505-e-g-existing.yaml` (`assumptions`, `field_verify`, `flags`) and the hand takeoff in
 `takeoff/tacoma-3505-e-g.json`.
 
+**Interior** (architecture only, no furniture or contents): one spec per floor, in the shell's frame so they stack
+on it: `specs/tacoma-3505-e-g-interior-lower.yaml`, `-interior-main.yaml` and `-interior-upper.yaml`. The listing has
+no floor plan, so the room arrangement is read from the interior photos (P02-P14) and every room size is an
+assumption fitted inside the shell. Only the front wall and its openings (P00) and the living-room partition at the
+front door (P04) are located from a photo. The lower level is inferred: P12-P14 show a windowless tiled room with a
+second stair. Its `flags` record that this conflicts with the shell's slab-on-grade massing. Field-verify before
+using any room dimension.
+
 ## Sources
 Inventory in `sources/manifest.json` (sheet, detail, revision, scale, photo IDs). Files are not committed.
 

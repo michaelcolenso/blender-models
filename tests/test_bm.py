@@ -54,6 +54,30 @@ class SpecTests(unittest.TestCase):
         house["openings"][0].update(status="confirmd", source="nope")
         self.assertTrue(any("status must be one of" in e for e in spec.check(s)))
 
+    def test_house_part_provenance_and_qto_are_validated(self):
+        def errors(provenance=None, qto=None):
+            s = spec.load(ROOT / "projects/qp-cottage-a/specs/qp-cottage-a.yaml")
+            house = next(e for e in s["elements"] if e.get("type") == "house")
+            if provenance is not None:
+                house["provenance"] = provenance
+            if qto is not None:
+                house["qto"] = qto
+            return spec.check(s)
+
+        self.assertEqual(errors({"walls": {"status": "assumed", "basis": "not photographed"},
+                                 "roof": {"status": "provisional", "source": "AH202"}}), [])
+        bad = {
+            "unknown part": ({"slab": {"status": "assumed", "basis": "x"}}, "unknown part"),
+            "bad status": ({"roof": {"status": "documented"}}, "status must be one of"),
+            "assumed without basis": ({"walls": {"status": "assumed"}}, "needs a 'basis'"),
+            "unknown source": ({"foundation": {"status": "provisional", "source": "Z9"}}, "source id"),
+        }
+        for name, (prov, msg) in bad.items():
+            with self.subTest(name):
+                self.assertTrue(any(msg in e for e in errors(prov)), errors(prov))
+        self.assertTrue(any("qto.wall_methd" in e for e in errors(qto={"wall_methd": "x"})))
+        self.assertTrue(any("qto.nominal" in e for e in errors(qto={"nominal": ["A"]})))
+
     def test_palette_must_be_linear_rgb(self):
         self.assertEqual(self._errors(lambda s: s.update(palette={"siding": [0.6, 0.5, 0.33]})), [])
         for bad in ([1, 2, 3], [0.5, 0.5], "yellow"):

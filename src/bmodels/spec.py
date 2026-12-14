@@ -17,6 +17,12 @@ RECORD_KINDS = {"design_intent", "as_built", "field_photo", "field_survey", "mix
 FIELD_VERIFIED = {"verified", "partial", "not_verified", "unknown"}
 REVIEW_VERDICTS = {"pass", "fail", "n/a"}
 ELEMENT_TYPES = {None, "detail", "house"}  # None = a plain box element
+# House builder parts whose provenance a spec can set (`provenance.<part>`); default provisional from
+# walls_source (walls, foundation) or roof.source (roof, gable panels, soffit).
+HOUSE_PARTS = ("walls", "foundation", "roof")
+# House takeoff citations (`qto.<key>`), so a workbook cites this spec's documents, not another project's.
+QTO_KEYS = {"nominal_label", "nominal", "opening_basis", "wall_method", "corner_board_note", "roof_area_method",
+            "plan_area_method"}
 # Checks build.verify() acts on, and the modifier keys they read. Anything else is a typo that would
 # otherwise be skipped silently and let the spec pass with fewer checks.
 CHECK_KINDS = {"count", "overall", "extents_trade", "ridge", "between", "drawn", "gap"}
@@ -134,6 +140,28 @@ def validate(spec):
                     fail(f"{eid}: {k} must reference a source id", errors)
             if e.get("roof", {}).get("source") not in src_ids:
                 fail(f"{eid}: roof.source must reference a source id", errors)
+            prov = e.get("provenance") or {}
+            for part, p in prov.items() if isinstance(prov, dict) else []:
+                if part not in HOUSE_PARTS:
+                    fail(f"{eid}: provenance.{part}: unknown part (use {', '.join(HOUSE_PARTS)})", errors)
+                    continue
+                st = (p or {}).get("status")
+                if st not in VALID_STATUS:
+                    fail(f"{eid}: provenance.{part}.status must be one of {sorted(VALID_STATUS)}", errors)
+                elif st == "assumed" and not p.get("basis"):
+                    fail(f"{eid}: provenance.{part} is assumed and needs a 'basis'", errors)
+                elif st != "assumed" and "source" in p and p["source"] not in src_ids:
+                    fail(f"{eid}: provenance.{part}.source must reference a source id", errors)
+            if not isinstance(prov, dict):
+                fail(f"{eid}: provenance must map parts ({', '.join(HOUSE_PARTS)}) to a status", errors)
+            q = e.get("qto") or {}
+            if not isinstance(q, dict):
+                fail(f"{eid}: qto must be a mapping of takeoff citations", errors)
+            else:
+                for k in sorted(set(q) - QTO_KEYS):
+                    fail(f"{eid}: qto.{k}: unknown key (use {', '.join(sorted(QTO_KEYS))})", errors)
+                if "nominal" in q and not isinstance(q["nominal"], dict):
+                    fail(f"{eid}: qto.nominal must map opening type to [width_in, height_in]", errors)
             continue
         for k in ("size", "at", "status", "trade"):
             if k not in e:

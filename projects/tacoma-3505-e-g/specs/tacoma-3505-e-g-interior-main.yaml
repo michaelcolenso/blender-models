@@ -1,0 +1,225 @@
+# 3505 E G St, Tacoma WA 98404 (NWMLS 2458543) — EXISTING interior, MAIN FLOOR. Architecture only: floors,
+# walls, openings, stair, kitchen casework and appliances. No furniture or contents (by request: see the house
+# without the clutter). Built from listing photos only: no drawings, no field measurements.
+#
+# Frame, inches (same as tacoma-3505-e-g-existing.yaml, so the levels and the shell register): Blender x = X from the
+# facade centreline (+ = right as seen from the street), y = -Y (rear exterior face 0, front exterior face -274),
+# z = 0 at the main finished floor. Interior faces: sides X ±182.7, rear y -6.5, front y -267.5.
+#
+# What is measured and what is not: the front wall and its three openings come from the P00 takeoff (provisional).
+# Partition A is located against the front door in P04 (provisional). Everything else is read from the interior
+# photos as an arrangement (which room is beside which, what is on which wall) and sized with standard dimensions:
+# listing photos are wide-angle, cluttered and have no scale, so room sizes are assumed. The review renders colour
+# by provenance; nearly everything is orange (assumed) on purpose.
+# Generated box arithmetic: walls are split around openings into disjoint boxes (no overlaps, no coincident faces).
+project: "3505 E G St, Tacoma — interior, main floor (existing, from listing photos)"
+tolerance_in: 0.0625
+
+basis_of_record:
+  documents: "Listing photos P00 and P02-P08 (NWMLS 2458543, retrieved 2026-12-14; sources/manifest.json). No drawings; nothing measured on site."
+  kind: field_photo
+  field_verified: not_verified
+  note: >
+    Room arrangement read from interior listing photos; sizes are standard-dimension assumptions fitted inside the
+    exterior shell (itself scaled from one photo through an assumed siding exposure, depth assumed). Illustrative
+    only — not a survey, not a floor plan of record, not a contract document.
+
+sources:
+  - {id: P00, ref: "Listing photo 00 — front elevation (measurement photo of the exterior spec)", type: photo}
+  - {id: P02, ref: "Listing photo 02 — living room toward the rear (red side wall, rear window, rear door)", type: photo}
+  - {id: P03, ref: "Listing photo 03 — living room toward the rear-right (rear door, orange-wall door, partition A)", type: photo}
+  - {id: P04, ref: "Listing photo 04 — living room toward the front (front door, lower-left window, partition A)", type: photo}
+  - {id: P05, ref: "Listing photo 05 — kitchen toward the front (front room, stair beyond)", type: photo}
+  - {id: P06, ref: "Listing photo 06 — kitchen toward the rear (door, refrigerator, sink window)", type: photo}
+  - {id: P07, ref: "Listing photo 07 — kitchen toward the rear (range run, sink run)", type: photo}
+  - {id: P08, ref: "Listing photo 08 — front-right room corner (front window WR + side window)", type: photo}
+
+assumptions:
+  - {id: shell, basis: "exterior walls, facade openings, 6.5 in wall thickness and the 22'-10\" depth are taken from tacoma-3505-e-g-existing.yaml and carry its assumptions (siding-exposure scale, depth from floor area)."}
+  - {id: datums, basis: "main floor Z 0 (the shell's datum), ceiling 93 in, floor system 12 in, upper floor Z 105: fitted to the shell's second-floor trim band (Z 95.8-106.1 on P00). Typical 2008 framing (8'-1 1/8\" walls, 11 7/8 in joists) would give about 110 in floor to floor; the gap is inside the shell's scale uncertainty."}
+  - {id: partitions, basis: "4.5 in partitions (2x4 + 1/2 in drywall both sides); doors 80 in high; widths 30-36 in as noted."}
+  - {id: room_layout, basis: "living room full depth on the left; stair against partition A rising toward the front (P05: risers face the kitchen); kitchen galley at the rear-right with the sink under a side window and the rear door beside the refrigerator (P06, P07); front room across the front-right with WR and a side window (P08). Room sizes are standard-dimension fits, ±1-2 ft."}
+  - {id: palette, basis: "median pixel samples of each finish in its photo (wood P08, vinyl P07, cabinet P07, counter P06, walls P03), converted to linear RGB. Wall paint varies by room (red, beige, orange, white); one beige is used. Visual only."}
+
+palette:   # linear RGB, visual only (see assumptions.palette)
+  wall_paint: [0.418, 0.386, 0.328]
+  wood_floor: [0.44, 0.246, 0.246]
+  vinyl: [0.386, 0.342, 0.279]
+  floor_unknown: [0.5, 0.5, 0.5]
+  cabinet: [0.392, 0.235, 0.105]
+  countertop: [0.429, 0.301, 0.159]
+  appliance_white: [0.8, 0.8, 0.78]
+  carpet_stair_main: [0.051, 0.037, 0.03]
+
+field_verify:
+  - "Every room dimension — none is measured; tape each room wall to wall"
+  - "Stair position and direction (modeled against partition A, rising toward the front) — the least certain item"
+  - "What the rear-centre space holds (between the living room, stair foot and kitchen): not photographed"
+  - "Where the white rear-wall door in the living room leads (outside, or a rear room)"
+  - "Kitchen width (modeled 7'-0\" clear) and length (9'-2\")"
+  - "Floor-to-floor height (modeled 8'-9\")"
+
+flags:
+  - "Inferred floor plan: the listing has no floor plan and no photo of the rear-centre zone, the stair foot or the entry. The arrangement follows the photos; the sizes do not come from them. Do not quote room areas from this model."
+  - "docs/RUNBOOK.md lists photos as geometry sources but has no interior-from-photos pipeline for houses (room.py is bespoke to one apartment and builds furniture). This is a hand-built element spec of boxes, one spec per floor, registered to the exterior shell."
+  - "Lower level: P12-P14 show a tiled room and a second, differently finished stair below this floor (see tacoma-3505-e-g-interior-lower.yaml). The exterior spec's slab-on-grade massing and its depth basis (1,440 sf / 2 floors) may both be wrong if that level is a basement counted in or excluded from the public area."
+
+elements:
+  # --- floors ---
+  - {id: l1_floor_living, trade: floors, material: wood_floor, size: [149.45, 261.0, 12.0], at: [-182.7, -267.5, -12.0],
+     status: assumed, basis: "living room: red-stained wood strip floor (P02-P04); extent = room assumed"}
+  - {id: l1_floor_landing, trade: floors, material: wood_floor, size: [36.0, 33.5, 12.0], at: [-33.25, -267.5, -12.0],
+     status: assumed, basis: "top of the lower-level stair, under the upper landing; finish not photographed"}
+  - {id: l1_floor_front_a, trade: floors, material: wood_floor, size: [91.45, 163.5, 12.0], at: [2.75, -267.5, -12.0],
+     status: assumed, basis: "front room: red-stained wood strip floor (P05, P08); extent assumed"}
+  - {id: l1_floor_front_b, trade: floors, material: wood_floor, size: [88.5, 147.0, 12.0], at: [94.2, -267.5, -12.0],
+     status: assumed, basis: "front room: red-stained wood strip floor (P05, P08); extent assumed"}
+  - {id: l1_floor_rear_centre, trade: floors, material: floor_unknown, size: [127.45, 97.5, 12.0], at: [-33.25, -104.0, -12.0],
+     status: assumed, basis: "rear-centre space between the living room, stair foot and kitchen: not photographed; finish unknown"}
+  - {id: l1_floor_kitchen, trade: floors, material: vinyl, size: [88.5, 114.0, 12.0], at: [94.2, -120.5, -12.0],
+     status: assumed, basis: "kitchen: stone-look sheet vinyl / tile (P05-P07); extent = galley assumed"}
+  # --- walls ---
+  - {id: l1_ext_front_s1, trade: walls, material: wall_paint, size: [22.2, 6.5, 105.0], at: [-189.2, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_WL_below, trade: walls, material: wall_paint, size: [69.2, 6.5, 49.0], at: [-167.0, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_WL_above, trade: walls, material: wall_paint, size: [69.2, 6.5, 11.5], at: [-167.0, -274.0, 81.5],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_s2, trade: walls, material: wall_paint, size: [21.5, 6.5, 105.0], at: [-97.8, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_door_below, trade: walls, material: wall_paint, size: [35.0, 6.5, 12.0], at: [-76.3, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_door_above, trade: walls, material: wall_paint, size: [35.0, 6.5, 13.0], at: [-76.3, -274.0, 80.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_s3, trade: walls, material: wall_paint, size: [124.4, 6.5, 105.0], at: [-41.3, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_WR_below, trade: walls, material: wall_paint, size: [68.7, 6.5, 49.0], at: [83.1, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_WR_above, trade: walls, material: wall_paint, size: [68.7, 6.5, 11.5], at: [83.1, -274.0, 81.5],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_front_s4, trade: walls, material: wall_paint, size: [37.4, 6.5, 105.0], at: [151.8, -274.0, -12.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l1_ext_rear_s1, trade: walls, material: wall_paint, size: [17.5, 6.5, 105.0], at: [-189.2, -6.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l1_ext_rear_win_living_below, trade: walls, material: wall_paint, size: [27.0, 6.5, 46.0], at: [-171.7, -6.5, -12.0],
+     status: assumed, basis: "window in the living-room rear wall ~11 in from the left corner (P02, P03), size scaled against the 6'-8\" door in the same wall; \u00b16 in"}
+  - {id: l1_ext_rear_win_living_above, trade: walls, material: wall_paint, size: [27.0, 6.5, 23.0], at: [-171.7, -6.5, 70.0],
+     status: assumed, basis: "window in the living-room rear wall ~11 in from the left corner (P02, P03), size scaled against the 6'-8\" door in the same wall; \u00b16 in"}
+  - {id: l1_ext_rear_s2, trade: walls, material: wall_paint, size: [55.0, 6.5, 105.0], at: [-144.7, -6.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l1_ext_rear_door_living_below, trade: walls, material: wall_paint, size: [32.0, 6.5, 12.0], at: [-89.7, -6.5, -12.0],
+     status: assumed, basis: "white panel door in the living-room rear wall (P02, P03); 32 in leaf assumed; leads outside or to an unphotographed space"}
+  - {id: l1_ext_rear_door_living_above, trade: walls, material: wall_paint, size: [32.0, 6.5, 13.0], at: [-89.7, -6.5, 80.0],
+     status: assumed, basis: "white panel door in the living-room rear wall (P02, P03); 32 in leaf assumed; leads outside or to an unphotographed space"}
+  - {id: l1_ext_rear_s3, trade: walls, material: wall_paint, size: [169.9, 6.5, 105.0], at: [-57.7, -6.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l1_ext_rear_door_kitchen_below, trade: walls, material: wall_paint, size: [36.0, 6.5, 12.0], at: [112.2, -6.5, -12.0],
+     status: assumed, basis: "exterior door with half-moon lite at the rear of the galley, beside the refrigerator (P06, P07); 36 in leaf assumed"}
+  - {id: l1_ext_rear_door_kitchen_above, trade: walls, material: wall_paint, size: [36.0, 6.5, 13.0], at: [112.2, -6.5, 80.0],
+     status: assumed, basis: "exterior door with half-moon lite at the rear of the galley, beside the refrigerator (P06, P07); 36 in leaf assumed"}
+  - {id: l1_ext_rear_s4, trade: walls, material: wall_paint, size: [41.0, 6.5, 105.0], at: [148.2, -6.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l1_ext_left_s1, trade: walls, material: wall_paint, size: [6.5, 261.0, 105.0], at: [-189.2, -267.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth; P02 and P04 show the living-room side wall with no openings"}
+  - {id: l1_ext_right_s1, trade: walls, material: wall_paint, size: [6.5, 31.0, 105.0], at: [182.7, -267.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l1_ext_right_win_front_room_below, trade: walls, material: wall_paint, size: [6.5, 47.0, 49.0], at: [182.7, -236.5, -12.0],
+     status: assumed, basis: "second window of the front-right room on the side wall (P08); proportioned across the corner against WR, camera assumed near the corner bisector; \u00b18 in"}
+  - {id: l1_ext_right_win_front_room_above, trade: walls, material: wall_paint, size: [6.5, 47.0, 11.5], at: [182.7, -236.5, 81.5],
+     status: assumed, basis: "second window of the front-right room on the side wall (P08); proportioned across the corner against WR, camera assumed near the corner bisector; \u00b18 in"}
+  - {id: l1_ext_right_s2, trade: walls, material: wall_paint, size: [6.5, 88.5, 105.0], at: [182.7, -189.5, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l1_ext_right_win_kitchen_below, trade: walls, material: wall_paint, size: [6.5, 46.0, 51.0], at: [182.7, -101.0, -12.0],
+     status: assumed, basis: "window over the sink on the side wall (P06, P07); 46 in wide assumed, sill at counter height"}
+  - {id: l1_ext_right_win_kitchen_above, trade: walls, material: wall_paint, size: [6.5, 46.0, 9.0], at: [182.7, -101.0, 84.0],
+     status: assumed, basis: "window over the sink on the side wall (P06, P07); 46 in wide assumed, sill at counter height"}
+  - {id: l1_ext_right_s3, trade: walls, material: wall_paint, size: [6.5, 48.5, 105.0], at: [182.7, -55.0, -12.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  # --- partitions ---
+  - {id: l1_part_A_s1, trade: partitions, material: wall_paint, size: [4.5, 205.5, 93.0], at: [-37.75, -267.5, 0.0],
+     status: provisional, source: P04, note: "face X -37.75 abuts the front-door casing in P04 (door edge -41.3 + 3.5 casing, \u00b13 in); full depth per P03"}
+  - {id: l1_part_A_door_orange_above, trade: partitions, material: wall_paint, size: [4.5, 32.0, 13.0], at: [-37.75, -62.0, 80.0],
+     status: assumed, basis: "white door in the orange-painted wall at the rear-right of the living room (P03); its exact wall plane is unclear (may sit in a short return wall facing front)"}
+  - {id: l1_part_A_s2, trade: partitions, material: wall_paint, size: [4.5, 23.5, 93.0], at: [-37.75, -30.0, 0.0],
+     status: provisional, source: P04, note: "face X -37.75 abuts the front-door casing in P04 (door edge -41.3 + 3.5 casing, \u00b13 in); full depth per P03"}
+  - {id: l1_part_B_s1, trade: partitions, material: wall_paint, size: [4.5, 130.0, 93.0], at: [2.75, -234.0, 0.0],
+     status: assumed, basis: "orange-painted wall flanking the carpeted stair (P05); stair position assumed (see flags)"}
+  - {id: l1_part_C_s1, trade: partitions, material: wall_paint, size: [4.5, 109.5, 93.0], at: [94.2, -116.0, 0.0],
+     status: assumed, basis: "galley wall behind the range run (P05-P07); kitchen clear width 84 in assumed from the rear-wall door + refrigerator (P06), \u00b16 in"}
+  - {id: l1_part_D_s1, trade: partitions, material: wall_paint, size: [5.3, 4.5, 93.0], at: [98.7, -120.5, 0.0],
+     status: assumed, basis: "front end of the galley with a cased opening into the front room (P05); kitchen length 9'-2\" assumed"}
+  - {id: l1_part_D_opening_above, trade: partitions, material: wall_paint, size: [66.0, 4.5, 13.0], at: [104.0, -120.5, 80.0],
+     status: assumed, basis: "cased opening, kitchen to front room (P05); width assumed"}
+  - {id: l1_part_D_s2, trade: partitions, material: wall_paint, size: [12.7, 4.5, 93.0], at: [170.0, -120.5, 0.0],
+     status: assumed, basis: "front end of the galley with a cased opening into the front room (P05); kitchen length 9'-2\" assumed"}
+  # --- stairs ---
+  - {id: l1_stair_up, trade: stairs, material: carpet_stair_main, size: [36.0, 10.0, 7.5], at: [-33.25, -114.0, 0.0], array: {count: 13, step: [0, -10.0, 7.5]},
+     status: assumed, basis: "dark-carpeted stair rising toward the front between orange walls (P05); 36 in clear, 14 x 7.5 in risers, 10 in treads assumed"}
+  # --- casework ---
+  - {id: l1_k_base_range_rear, trade: casework, material: cabinet, size: [24.0, 21.0, 34.5], at: [98.7, -42.5, 0.0],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed; run stops ~15 in short of the rear wall (door swing, P06)"}
+  # --- appliances ---
+  - {id: l1_k_range, trade: appliances, material: appliance_white, size: [26.0, 30.0, 36.0], at: [98.7, -72.5, 0.0],
+     status: assumed, basis: "30 in white gas range with black top (P05-P07)"}
+  # --- casework ---
+  - {id: l1_k_base_range_front, trade: casework, material: cabinet, size: [24.0, 43.5, 34.5], at: [98.7, -116.0, 0.0],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed"}
+  - {id: l1_k_counter_range_rear, trade: casework, material: countertop, size: [25.5, 21.0, 1.5], at: [98.7, -42.5, 34.5],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed"}
+  - {id: l1_k_counter_range_front, trade: casework, material: countertop, size: [25.5, 43.5, 1.5], at: [98.7, -116.0, 34.5],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed"}
+  - {id: l1_k_upper_range_rear, trade: casework, material: cabinet, size: [12.0, 21.0, 30.0], at: [98.7, -42.5, 54.0],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed"}
+  # --- appliances ---
+  - {id: l1_k_microwave, trade: appliances, material: appliance_white, size: [16.0, 30.0, 17.0], at: [98.7, -72.5, 66.0],
+     status: assumed, basis: "white over-the-range microwave (P05-P07)"}
+  # --- casework ---
+  - {id: l1_k_upper_range_front, trade: casework, material: cabinet, size: [12.0, 43.5, 30.0], at: [98.7, -116.0, 54.0],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed"}
+  # --- appliances ---
+  - {id: l1_k_fridge, trade: appliances, material: appliance_white, size: [30.0, 30.0, 69.0], at: [152.7, -36.5, 0.0],
+     status: assumed, basis: "white top-freezer refrigerator against the rear wall beside the door, facing front (P06)"}
+  - {id: l1_k_dishwasher, trade: appliances, material: appliance_white, size: [24.0, 24.0, 34.5], at: [158.7, -60.5, 0.0],
+     status: assumed, basis: "white dishwasher at the rear end of the sink run (P06, P07)"}
+  # --- casework ---
+  - {id: l1_k_base_sink, trade: casework, material: cabinet, size: [24.0, 55.5, 34.5], at: [158.7, -116.0, 0.0],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed; sink under the side window"}
+  - {id: l1_k_counter_sink, trade: casework, material: countertop, size: [25.5, 79.5, 1.5], at: [157.2, -116.0, 34.5],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed"}
+  - {id: l1_k_upper_sink, trade: casework, material: cabinet, size: [12.0, 15.0, 30.0], at: [170.7, -116.0, 54.0],
+     status: assumed, basis: "galley casework (P05-P07): maple shaker cabinets; layout read from the photos, sizes are standard (24 in base, 12 in uppers) and assumed; uppers on the sink side only at the front end (P05, P06)"}
+
+checks:
+  - overall: [378.4, null, null]
+    tol: 0.5
+    source: P00   # exterior walls to the facade width measured on P00 (depth and height are assumed)
+  - gap: 69.2
+    from: l1_ext_front_s1
+    to: l1_ext_front_s2
+    axis: x
+    tol: 0.1
+    source: P00   # opening WL: width from the P00 takeoff (interior model must match the shell)
+  - gap: 35.0
+    from: l1_ext_front_s2
+    to: l1_ext_front_s3
+    axis: x
+    tol: 0.1
+    source: P00   # opening door: width from the P00 takeoff (interior model must match the shell)
+  - gap: 68.7
+    from: l1_ext_front_s3
+    to: l1_ext_front_s4
+    axis: x
+    tol: 0.1
+    source: P00   # opening WR: width from the P00 takeoff (interior model must match the shell)
+
+review:
+  date: 2026-12-14
+  by: "Claude Code (visual review of the CPU Cycles review renders)"
+  views: [iso, plan, front, side]
+  note: >
+    Plan and iso show the intended arrangement: living room full depth on the left behind partition A (yellow, located
+    from P04), stair between A and B rising toward the front, galley kitchen at the rear-right with casework on both
+    sides, front room across the front-right. Front view: WL, the door and WR at their P00 positions; the top tread shows
+    above the wall line at the stairwell because it continues into the floor system to the upper floor (intended). Side
+    view: the kitchen and front-room side windows. No overlapping-box artifacts. No photo overlay: the interior photos
+    have no solvable camera or scale, so the placement is not photo-verified.

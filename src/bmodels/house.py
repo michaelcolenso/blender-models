@@ -150,6 +150,15 @@ def build(el, spec_dir, material, coll_for):
     tk = json.loads((spec_dir / el["takeoff"]).read_text())
     H = el["plate_height_in"]
     meta = lambda i, trade, status, src, **k: dict(id=i, trade=trade, status=status, source=src, **k)
+    prov = el.get("provenance") or {}
+
+    def part(name, default_src):
+        """Provenance of a builder-made part (walls, foundation, roof): the spec's `provenance.<name>`,
+        else provisional from the part's default source."""
+        p = prov.get(name) or {}
+        st = p.get("status", "provisional")
+        src = p.get("source", None if st == "assumed" else default_src)
+        return {"status": st, "src": src, "basis": p.get("basis")}
 
     # --- walls: rectangle decomposition of the plan wall mask (right half + mirror) ---
     # Boolean-free: openings are cut by splitting boxes, so the result is exact and robust.
@@ -206,7 +215,8 @@ def build(el, spec_dir, material, coll_for):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     walls = mesh_from_bm("walls", bm, wc)
     set_mat(walls, material("siding"))
-    built.append((meta("walls", "walls", "provisional", el["walls_source"], boxes=len(boxes)), walls))
+    pw = part("walls", el["walls_source"])
+    built.append((meta("walls", "walls", pw["status"], pw["src"], basis=pw["basis"], boxes=len(boxes)), walls))
 
     # --- windows / doors / garage doors (inserts) ---
     oc = coll_for("openings")
@@ -260,7 +270,8 @@ def build(el, spec_dir, material, coll_for):
     for side, ring in (("R", fp), ("L", [(-x, y) for x, y in reversed(fp)])):
         s_ = prism_from_rings("slab_" + side, [ring], -el.get("slab_t_in", 6), 0, sc)
         set_mat(s_, material("concrete"))
-        built.append((meta(s_.name, "foundation", "provisional", el["walls_source"]), s_))
+        pf = part("foundation", el["walls_source"])
+        built.append((meta(s_.name, "foundation", pf["status"], pf["src"], basis=pf["basis"]), s_))
 
     # --- roof ---
     rc = coll_for("roof")
@@ -280,13 +291,14 @@ def build(el, spec_dir, material, coll_for):
         boolean(a, ri, "INTERSECT"); att.append(a)
     boolean(ro, ri, "DIFFERENCE"); bpy.data.objects.remove(ri)
     set_mat(ro, material("shingles"))
-    built.append((meta("roof", "roof", "provisional", el["roof"]["source"]), ro))
+    pr = part("roof", el["roof"]["source"])
+    built.append((meta("roof", "roof", pr["status"], pr["src"], basis=pr["basis"]), ro))
     for a in att:
         set_mat(a, material("gable_panel"))
-        built.append((meta(a.name, "roof", "provisional", el["roof"]["source"]), a))
+        built.append((meta(a.name, "roof", pr["status"], pr["src"], basis=pr["basis"]), a))
     # soffit
     sof = [box_obj("sof_" + p["id"], *(v * 12 for v in p["rect"][:2]), soffit - 1,
                    *(v * 12 for v in p["rect"][2:]), soffit, rc) for p in pieces]
     so = union_all("soffit", sof, rc); set_mat(so, material("trim"))
-    built.append((meta("soffit", "roof", "provisional", el["roof"]["source"]), so))
+    built.append((meta("soffit", "roof", pr["status"], pr["src"], basis=pr["basis"]), so))
     return built, ridges

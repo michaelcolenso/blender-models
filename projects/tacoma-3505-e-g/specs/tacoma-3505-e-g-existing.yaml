@@ -59,14 +59,26 @@ field_verify:
 
 flags:
   - "docs/RUNBOOK.md lists photos as geometry sources and multi-story buildings as not yet supported by the plan pipeline. This spec is a hand takeoff from one photo through the house builder, which has one plate height: both stories are one 16'-5\" wall with a trim band at the second-floor line. Treat it as massing, not as a takeoff-grade model."
-  - "The house builder tags walls, slab, roof and gable ends as 'provisional' (source P00). The facade width and height are photo-scaled; depth, pitch, foundation and the hidden elevations are assumed (see assumptions)."
-  - "No interior: rooms in P02-P14 (living, kitchen, bedrooms, stair) are not modeled; they would be separate room specs."
+  - "The house builder's walls, slab and roof (with gable ends and soffit) are one mesh each, so each carries one status: all three are set 'assumed' under `provenance` (review color orange, workbook status assumed). The facade width and wall height inside them are photo-scaled from P00; depth, pitch, foundation and the hidden elevations are assumed (see assumptions)."
+  - "Interior: modeled separately, one spec per floor in this frame (tacoma-3505-e-g-interior-lower/-main/-upper.yaml). P12-P14 show a windowless tiled room with its own stair, inferred to be a lower level: that contradicts the slab drawn here and may change the depth basis (1,440 sf / 2 floors). Not changed here; see the interior specs' flags."
 
 elements:
   - id: house
     type: house
     takeoff: ../takeoff/tacoma-3505-e-g.json   # hand takeoff from P00 px readings (not `bm extract`)
     walls_source: P00
+    # One status per builder mesh: each mixes photo-scaled and unseen geometry, so the weaker status governs.
+    provenance:
+      walls: {status: assumed, basis: "facade width and wall height scaled from P00 (assumed siding exposure); depth 22'-10\" from floor area and the rear/side walls are not photographed (assumptions depth_in, hidden_walls)"}
+      foundation: {status: assumed, basis: "6 in slab is a builder convention; the foundation is hidden behind the fence (assumption foundation)"}
+      roof: {status: assumed, basis: "eave height and rake edges from P00; 5/12 pitch from a one-photo solve that depends on the assumed depth; overhangs and thickness assumed (assumptions roof.*)"}
+    # Takeoff citations for the workbook (src/bmodels/qto.py); no drawing governs this house.
+    qto:
+      nominal_label: "Nominal (no schedule)"
+      wall_method: "footprint edge from the P00 hand takeoff (facade width photo-scaled; depth assumed from floor area) × wall height 196.8 in to the soffit line (P00, scale-dependent)"
+      corner_board_note: "corners × wall height; board size not determined (P00 shows white corner boards)"
+      roof_area_method: "sum of roof top faces in model by pitch (5/12 assumed from a one-photo solve; see assumptions roof.pitch)"
+      plan_area_method: "model eave outline (overhangs assumed)"
     plate_height_in: 196.8       # soffit line, P00 px y 229 (provisional, scale-dependent)
     slab_t_in: 6
     ext_wall_t_in: 6.5
@@ -147,3 +159,5 @@ review:
     Earlier renders showed black vertical strips at wall corners and over stacked window infills: overlapping wall boxes
     with coincident faces. Fixed in src/bmodels/house.py (boxes made disjoint); no strips after the fix. The dark band
     under the rakes on the gable ends is the 16 in overhang's shadow (gable faces verified present with outward normals).
+    Re-reviewed (iso, front) after `provenance` set walls, slab and roof assumed: they render orange, openings, trim and
+    shakes stay yellow (provisional 75, assumed 8); geometry unchanged.
