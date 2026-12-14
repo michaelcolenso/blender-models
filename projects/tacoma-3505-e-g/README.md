@@ -14,6 +14,11 @@ front door (P04) are located from a photo. The lower level is inferred: P12-P14 
 second stair. Its `flags` record that this conflicts with the shell's slab-on-grade massing. Field-verify before
 using any room dimension.
 
+**Furniture** (separate spec, `specs/tacoma-3505-e-g-furniture.yaml`): the main pieces the listing photos show
+(sofas, beds, desks, cabinets, crates), each simplified to a few boxes and placed in the interior specs' frame. All
+are `assumed`: a photo shows each piece, but its size is typical and its position is estimated by eye. It was the
+seller's furniture and shows how the rooms were used, not what conveys with the house.
+
 ## Sources
 Inventory in `sources/manifest.json` (sheet, detail, revision, scale, photo IDs). Files are not committed.
 
