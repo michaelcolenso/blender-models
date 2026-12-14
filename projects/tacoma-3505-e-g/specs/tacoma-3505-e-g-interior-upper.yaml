@@ -1,0 +1,190 @@
+# 3505 E G St, Tacoma WA 98404 (NWMLS 2458543) — EXISTING interior, UPPER FLOOR. Architecture only: floor, walls,
+# openings, stairwell, assumed bath fixtures. No furniture or contents. Listing photos only.
+#
+# Frame as tacoma-3505-e-g-existing.yaml and -interior-main.yaml (x = X, y = -Y, z = 0 at the main floor).
+# Measured: the front wall and W1-W4 (P00 takeoff, provisional). Read from photos: bedroom 1 is the front-left room
+# with W1 and W2 on its front wall and the bed against the left side wall (P11); two more bedrooms with one window each
+# (P09, P10). Not photographed: the bath, the hall, the stair top, closets. Their positions are assumptions that
+# make a workable plan (stair top at the front under W3, bath at the rear-left).
+project: "3505 E G St, Tacoma — interior, upper floor (existing, from listing photos)"
+tolerance_in: 0.0625
+
+basis_of_record:
+  documents: "Listing photos P00 and P09-P11 (NWMLS 2458543, retrieved 2026-12-14; sources/manifest.json). No drawings; nothing measured on site."
+  kind: field_photo
+  field_verified: not_verified
+  note: >
+    Three bedrooms are photographed (one window each in P09 and P10, two in P11); the bath, hall and stair top are not.
+    Room sizes are standard-dimension assumptions fitted inside the exterior shell. Illustrative only — not a survey,
+    not a floor plan of record, not a contract document.
+
+sources:
+  - {id: P00, ref: "Listing photo 00 — front elevation (measurement photo of the exterior spec)", type: photo}
+  - {id: P09, ref: "Listing photo 09 — bedroom, lavender walls, one window with a view across to houses (front-right room assumed, W4)", type: photo}
+  - {id: P10, ref: "Listing photo 10 — bedroom, purple/blue walls, one wide window (rear-right room assumed)", type: photo}
+  - {id: P11, ref: "Listing photo 11 — bedroom, purple walls, two windows on the front wall (W1, W2), ceiling fan", type: photo}
+
+assumptions:
+  - {id: shell, basis: "exterior walls, W1-W4, 6.5 in wall thickness and the 22'-10\" depth are taken from tacoma-3505-e-g-existing.yaml and carry its assumptions."}
+  - {id: datums, basis: "floor system Z 93-105 (12 in), upper finished floor Z 105, walls to Z 196.5 (just under the shell's 196.8 plate): 7'-7 1/2\" ceilings. Typical 2008 framing would give 8'-1\"; the gap is inside the shell's scale uncertainty (siding exposure)."}
+  - {id: partitions, basis: "4.5 in partitions; 30 in doors 80 in high; 36 in guards."}
+  - {id: room_layout, basis: "bedroom 1 front-left (P11: two windows = W1, W2). Bedroom 2 front-right with W4 (P09, assumed). Bedroom 3 rear-right (P10, assumed). Bath rear-left (assumed, not photographed). Stair top at the front centre under W3, hall along the stairwell, rear hall and closet (assumed)."}
+  - {id: palette, basis: "carpet = median sample of the P09 floor, linear RGB; walls one beige (rooms are painted lavender/purple/blue in the photos). Visual only."}
+
+palette:   # linear RGB, visual only
+  wall_paint: [0.418, 0.386, 0.328]
+  carpet: [0.527, 0.381, 0.231]
+  bath_floor: [0.6, 0.6, 0.58]
+  fixture_white: [0.85, 0.85, 0.85]
+  cabinet: [0.392, 0.235, 0.105]
+
+field_verify:
+  - "Every room dimension — none is measured"
+  - "Bath location, size and fixtures — no bath photo; the 1-bath count is from an unverified public summary"
+  - "Which walls bedrooms 2 and 3 have their windows on (P09, P10 show one window each, wall not determinable)"
+  - "Stair top and hall arrangement — not photographed"
+  - "Side-wall and rear-wall windows — no photo of those elevations"
+
+flags:
+  - "Inferred floor plan: only the three bedrooms are photographed, and each from one corner. The bath, hall, landing and closets are placed to make a workable plan; treat them as placeholders."
+  - "docs/RUNBOOK.md has no interior-from-photos pipeline for houses; hand-built element spec, one spec per floor, registered to the exterior shell."
+
+elements:
+  # --- floors ---
+  - {id: l2_floor_left_front, trade: floors, material: carpet, size: [149.45, 142.0, 12.0], at: [-182.7, -267.5, 93.0],
+     status: assumed, basis: "bedroom 1 (P11): carpet; floor system 12 in assumed"}
+  - {id: l2_floor_left_rear, trade: floors, material: bath_floor, size: [149.45, 119.0, 12.0], at: [-182.7, -125.5, 93.0],
+     status: assumed, basis: "bath location assumed (1 ba per the unverified public summary; no bath photo); finish unknown"}
+  - {id: l2_floor_landing, trade: floors, material: carpet, size: [36.0, 33.5, 12.0], at: [-33.25, -267.5, 93.0],
+     status: assumed, basis: "stair landing at the front (W3 above it); carpet assumed"}
+  - {id: l2_floor_rear_centre, trade: floors, material: carpet, size: [36.0, 97.5, 12.0], at: [-33.25, -104.0, 93.0],
+     status: assumed, basis: "rear hall / closet; carpet assumed"}
+  - {id: l2_floor_hall, trade: floors, material: carpet, size: [44.5, 261.0, 12.0], at: [2.75, -267.5, 93.0],
+     status: assumed, basis: "hall beside the stairwell; carpet assumed"}
+  - {id: l2_floor_right, trade: floors, material: carpet, size: [135.45, 261.0, 12.0], at: [47.25, -267.5, 93.0],
+     status: assumed, basis: "bedrooms 2 and 3 (P09, P10): carpet"}
+  # --- walls ---
+  - {id: l2_ext_front_s1, trade: walls, material: wall_paint, size: [33.4, 6.5, 103.5], at: [-189.2, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W1_below, trade: walls, material: wall_paint, size: [44.5, 6.5, 52.9], at: [-155.8, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W1_above, trade: walls, material: wall_paint, size: [44.5, 6.5, 9.3], at: [-155.8, -274.0, 187.2],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_s2, trade: walls, material: wall_paint, size: [14.3, 6.5, 103.5], at: [-111.3, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W2_below, trade: walls, material: wall_paint, size: [44.9, 6.5, 52.9], at: [-97.0, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W2_above, trade: walls, material: wall_paint, size: [44.9, 6.5, 9.3], at: [-97.0, -274.0, 187.2],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_s3, trade: walls, material: wall_paint, size: [29.0, 6.5, 103.5], at: [-52.1, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W3_below, trade: walls, material: wall_paint, size: [57.3, 6.5, 52.9], at: [-23.1, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W3_above, trade: walls, material: wall_paint, size: [57.3, 6.5, 9.3], at: [-23.1, -274.0, 187.2],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_s4, trade: walls, material: wall_paint, size: [53.3, 6.5, 103.5], at: [34.2, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W4_below, trade: walls, material: wall_paint, size: [56.8, 6.5, 52.9], at: [87.5, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_W4_above, trade: walls, material: wall_paint, size: [56.8, 6.5, 9.3], at: [87.5, -274.0, 187.2],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_front_s5, trade: walls, material: wall_paint, size: [44.9, 6.5, 103.5], at: [144.3, -274.0, 93.0],
+     status: provisional, source: P00, note: "\u00b11.2 in + scale (P00 takeoff, see exterior spec)"}
+  - {id: l2_ext_rear_s1, trade: walls, material: wall_paint, size: [39.2, 6.5, 103.5], at: [-189.2, -6.5, 93.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l2_ext_rear_win_bath_below, trade: walls, material: wall_paint, size: [24.0, 6.5, 60.0], at: [-150.0, -6.5, 93.0],
+     status: assumed, basis: "bath window: not photographed; size and position assumed"}
+  - {id: l2_ext_rear_win_bath_above, trade: walls, material: wall_paint, size: [24.0, 6.5, 9.3], at: [-150.0, -6.5, 187.2],
+     status: assumed, basis: "bath window: not photographed; size and position assumed"}
+  - {id: l2_ext_rear_s2, trade: walls, material: wall_paint, size: [218.0, 6.5, 103.5], at: [-126.0, -6.5, 93.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l2_ext_rear_win_bed3_below, trade: walls, material: wall_paint, size: [48.0, 6.5, 52.9], at: [92.0, -6.5, 93.0],
+     status: assumed, basis: "bedroom 3 has one window (P10); which wall it is on is not determinable, rear wall assumed; sill/head as the front windows"}
+  - {id: l2_ext_rear_win_bed3_above, trade: walls, material: wall_paint, size: [48.0, 6.5, 9.3], at: [92.0, -6.5, 187.2],
+     status: assumed, basis: "bedroom 3 has one window (P10); which wall it is on is not determinable, rear wall assumed; sill/head as the front windows"}
+  - {id: l2_ext_rear_s3, trade: walls, material: wall_paint, size: [49.2, 6.5, 103.5], at: [140.0, -6.5, 93.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth"}
+  - {id: l2_ext_left_s1, trade: walls, material: wall_paint, size: [6.5, 261.0, 103.5], at: [-189.2, -267.5, 93.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth; openings not photographed"}
+  - {id: l2_ext_right_s1, trade: walls, material: wall_paint, size: [6.5, 261.0, 103.5], at: [182.7, -267.5, 93.0],
+     status: assumed, basis: "X from the P00 facade width; length/position from the shell's assumed 22'-10\" depth; openings not photographed"}
+  # --- partitions ---
+  - {id: l2_part_A_s1, trade: partitions, material: wall_paint, size: [4.5, 3.0, 91.5], at: [-37.75, -267.5, 105.0],
+     status: assumed, basis: "assumed stacked over main-floor partition A; bedroom 1 (P11) spans from the left wall to past W2"}
+  - {id: l2_part_A_door_bed1_above, trade: partitions, material: wall_paint, size: [4.5, 30.0, 11.5], at: [-37.75, -264.5, 185.0],
+     status: assumed, basis: "30 in door from the landing, assumed"}
+  - {id: l2_part_A_s2, trade: partitions, material: wall_paint, size: [4.5, 134.5, 91.5], at: [-37.75, -234.5, 105.0],
+     status: assumed, basis: "assumed stacked over main-floor partition A; bedroom 1 (P11) spans from the left wall to past W2"}
+  - {id: l2_part_A_door_bath_above, trade: partitions, material: wall_paint, size: [4.5, 30.0, 11.5], at: [-37.75, -100.0, 185.0],
+     status: assumed, basis: "30 in door from the rear hall, assumed"}
+  - {id: l2_part_A_s3, trade: partitions, material: wall_paint, size: [4.5, 63.5, 91.5], at: [-37.75, -70.0, 105.0],
+     status: assumed, basis: "assumed stacked over main-floor partition A; bedroom 1 (P11) spans from the left wall to past W2"}
+  - {id: l2_part_J_s1, trade: partitions, material: wall_paint, size: [144.95, 4.5, 91.5], at: [-182.7, -130.0, 105.0],
+     status: assumed, basis: "bedroom 1 / bath wall; bedroom 1 depth 11'-5\" assumed"}
+  - {id: l2_part_F_s1, trade: partitions, material: wall_paint, size: [4.5, 102.5, 91.5], at: [42.75, -267.5, 105.0],
+     status: assumed, basis: "hall / bedrooms 2-3 wall; 40 in hall beside the stairwell assumed"}
+  - {id: l2_part_F_door_bed2_above, trade: partitions, material: wall_paint, size: [4.5, 30.0, 11.5], at: [42.75, -165.0, 185.0],
+     status: assumed, basis: "30 in door from the hall, assumed"}
+  - {id: l2_part_F_s2, trade: partitions, material: wall_paint, size: [4.5, 36.5, 91.5], at: [42.75, -135.0, 105.0],
+     status: assumed, basis: "hall / bedrooms 2-3 wall; 40 in hall beside the stairwell assumed"}
+  - {id: l2_part_F_door_bed3_above, trade: partitions, material: wall_paint, size: [4.5, 30.0, 11.5], at: [42.75, -98.5, 185.0],
+     status: assumed, basis: "30 in door from the rear hall, assumed"}
+  - {id: l2_part_F_s3, trade: partitions, material: wall_paint, size: [4.5, 62.0, 91.5], at: [42.75, -68.5, 105.0],
+     status: assumed, basis: "hall / bedrooms 2-3 wall; 40 in hall beside the stairwell assumed"}
+  - {id: l2_part_G_s1, trade: partitions, material: wall_paint, size: [135.45, 4.5, 91.5], at: [47.25, -130.0, 105.0],
+     status: assumed, basis: "bedroom 2 / bedroom 3 wall; bedroom 2 depth 11'-5\" assumed"}
+  - {id: l2_part_L_s1, trade: partitions, material: wall_paint, size: [23.25, 4.5, 91.5], at: [-33.25, -68.0, 105.0],
+     status: assumed, basis: "rear hall / linen-HVAC closet wall; closet not photographed"}
+  - {id: l2_part_L_door_closet_above, trade: partitions, material: wall_paint, size: [30.0, 4.5, 11.5], at: [-10.0, -68.0, 185.0],
+     status: assumed, basis: "30 in closet door, assumed"}
+  - {id: l2_part_L_s2, trade: partitions, material: wall_paint, size: [22.75, 4.5, 91.5], at: [20.0, -68.0, 105.0],
+     status: assumed, basis: "rear hall / linen-HVAC closet wall; closet not photographed"}
+  - {id: l2_guard_side, trade: partitions, material: trim, size: [3.5, 130.0, 36.0], at: [2.75, -234.0, 105.0],
+     status: assumed, basis: "36 in guard along the open side of the stairwell, assumed (not photographed)"}
+  - {id: l2_guard_rear, trade: partitions, material: trim, size: [36.0, 3.5, 36.0], at: [-33.25, -104.0, 105.0],
+     status: assumed, basis: "36 in guard at the rear end of the stairwell, assumed"}
+  # --- fixtures ---
+  - {id: l2_bath_tub, trade: fixtures, material: fixture_white, size: [30.0, 60.0, 18.0], at: [-182.7, -66.5, 105.0],
+     status: assumed, basis: "bath fixtures: no bath photo; a full bath (1 ba per the unverified public summary) is assumed in this room \u2014 fixture layout illustrative only"}
+  - {id: l2_bath_toilet, trade: fixtures, material: fixture_white, size: [20.0, 28.0, 30.0], at: [-120.0, -34.5, 105.0],
+     status: assumed, basis: "bath fixtures: no bath photo; a full bath (1 ba per the unverified public summary) is assumed in this room \u2014 fixture layout illustrative only"}
+  - {id: l2_bath_vanity, trade: fixtures, material: cabinet, size: [36.0, 21.0, 34.0], at: [-90.0, -27.5, 105.0],
+     status: assumed, basis: "bath fixtures: no bath photo; a full bath (1 ba per the unverified public summary) is assumed in this room \u2014 fixture layout illustrative only"}
+
+checks:
+  - overall: [378.4, null, null]
+    tol: 0.5
+    source: P00   # exterior walls to the facade width measured on P00 (depth and height are assumed)
+  - gap: 44.5
+    from: l2_ext_front_s1
+    to: l2_ext_front_s2
+    axis: x
+    tol: 0.1
+    source: P00   # opening W1: width from the P00 takeoff (interior model must match the shell)
+  - gap: 44.9
+    from: l2_ext_front_s2
+    to: l2_ext_front_s3
+    axis: x
+    tol: 0.1
+    source: P00   # opening W2: width from the P00 takeoff (interior model must match the shell)
+  - gap: 57.3
+    from: l2_ext_front_s3
+    to: l2_ext_front_s4
+    axis: x
+    tol: 0.1
+    source: P00   # opening W3: width from the P00 takeoff (interior model must match the shell)
+  - gap: 56.8
+    from: l2_ext_front_s4
+    to: l2_ext_front_s5
+    axis: x
+    tol: 0.1
+    source: P00   # opening W4: width from the P00 takeoff (interior model must match the shell)
+
+review:
+  date: 2026-12-14
+  by: "Claude Code (visual review of the CPU Cycles review renders)"
+  views: [iso, plan, front, side]
+  note: >
+    Plan: bedroom 1 front-left, bedroom 2 front-right, bedroom 3 rear-right, bath (tub, toilet, vanity) rear-left,
+    stairwell open with guards, landing under W3, hall, rear hall and closet; doors read as gaps. Front: W1-W4 at their
+    P00 positions. Side: blank (no side openings known). No overlapping-box artifacts. No photo overlay.

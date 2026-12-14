@@ -1,0 +1,90 @@
+# 3505 E G St, Tacoma WA 98404 (NWMLS 2458543) — EXISTING interior, LOWER LEVEL. Architecture only, low detail:
+# slab, perimeter walls, stair, the two stair walls, ceiling beam. No furniture or contents. Listing photos only.
+#
+# Frame as tacoma-3505-e-g-existing.yaml and -interior-main.yaml (x = X, y = -Y, z = 0 at the main floor).
+# Why a level below the main floor: P12-P14 show a large white-tiled room with no window in any of three views, a
+# dropped beam with a duct box across its ceiling, and a beige-carpeted stair rising between a white and a green wall.
+# That stair differs in carpet and wall paint from the dark-carpeted stair between orange walls on the main floor
+# (P05), so it is a second stair; a 720 sf-per-floor two-story house has no room for it on the main floor. The front of the
+# house (P00, P01) shows no basement windows; the floor and grade are behind the fence. Location inferred, not seen.
+project: "3505 E G St, Tacoma — interior, lower level (existing, from listing photos)"
+tolerance_in: 0.0625
+
+basis_of_record:
+  documents: "Listing photos P00 and P12-P14 (NWMLS 2458543, retrieved 2026-12-14; sources/manifest.json). No drawings; nothing measured on site."
+  kind: field_photo
+  field_verified: not_verified
+  note: >
+    The tiled room, its stair and its beam are photographed; the level's position under the main floor, its extent and
+    its walls are inferred. Illustrative only — not a survey, not a floor plan of record, not a contract document.
+
+sources:
+  - {id: P00, ref: "Listing photo 00 — front elevation (measurement photo of the exterior spec)", type: photo}
+  - {id: P12, ref: "Listing photo 12 — tiled room toward the stair (green and white stair walls, white door, carpeted area left)", type: photo}
+  - {id: P13, ref: "Listing photo 13 — tiled room toward the blue accent wall, dropped beam with duct box", type: photo}
+  - {id: P14, ref: "Listing photo 14 — tiled room toward a green room with shelving and a white door", type: photo}
+
+assumptions:
+  - {id: datums, basis: "lower finished floor Z -102 (90 in to the underside of the 12 in main-floor system at Z -12), 4 in slab. Not measured; the stair is drawn with 14 x 7.29 in risers to match."}
+  - {id: extent, basis: "full footprint under the house, foundation walls in line with the walls above (6.5 in drawn). Partial basement, crawl space or a daylight wall at the rear are all possible; P15 does not show the rear of the house."}
+  - {id: stair, basis: "stacked under the main stair, rising the same way (toward the front), the usual arrangement; P12 shows it rising away from the tiled room between a white wall (left) and a green wall (right)."}
+  - {id: palette, basis: "median samples: tile and white wall P13, green wall and carpet P12, linear RGB. Visual only."}
+
+palette:   # linear RGB, visual only
+  tile: [0.418, 0.418, 0.376]
+  wall_lower: [0.434, 0.434, 0.423]
+  wall_stair_green: [0.235, 0.27, 0.089]
+  carpet_lower: [0.216, 0.147, 0.102]
+
+field_verify:
+  - "Whether this level is a basement, and its extent (full, partial, daylight at the rear)"
+  - "Stair location and direction"
+  - "The white door at the stair foot (P12), the green room (P14) and the carpeted area under the sloped ceiling (P12): not located"
+  - "Ceiling height and the beam's position"
+  - "Egress windows, if any room down here is used as a bedroom"
+
+flags:
+  - "Inferred level: the photos show the rooms, not where they are. Everything here is assumed (orange in the review renders) except that the tiled room, its stair and its beam exist."
+  - "Conflicts with the exterior spec's assumptions, which are not changed here: tacoma-3505-e-g-existing.yaml draws a slab on grade and takes its 22'-10\" depth from 1,440 sf / 2 floors. If this level is a basement and the public 1,440 sf counts it, the depth would be about 15 ft, which the main-floor rooms (living room about as deep as the house) do not support; field-verify."
+  - "Partitions other than the two stair walls are not drawn: the white door at the stair foot, the green room (P14) and the carpeted area cannot be placed from the photos."
+
+elements:
+  # --- floors ---
+  - {id: l0_slab_tile, trade: floors, material: tile, size: [185.45, 261.0, 4.0], at: [-182.7, -267.5, -106.0],
+     status: assumed, basis: "12 in white ceramic tile (P12-P14); slab 4 in and floor 8'-6\" below the main floor assumed"}
+  - {id: l0_slab_carpet, trade: floors, material: carpet_lower, size: [179.95, 261.0, 4.0], at: [2.75, -267.5, -106.0],
+     status: assumed, basis: "carpeted area beside the stair (P12, left); its extent and the green room (P14) are not determinable"}
+  # --- walls ---
+  - {id: l0_ext_front_s1, trade: walls, material: wall_lower, size: [378.4, 6.5, 94.0], at: [-189.2, -274.0, -106.0],
+     status: assumed, basis: "lower level: its location below the main floor is inferred (see flags); foundation walls drawn in line with the walls above; no windows visible in P12-P14"}
+  - {id: l0_ext_rear_s1, trade: walls, material: wall_lower, size: [378.4, 6.5, 94.0], at: [-189.2, -6.5, -106.0],
+     status: assumed, basis: "lower level: its location below the main floor is inferred (see flags); foundation walls drawn in line with the walls above; no windows visible in P12-P14"}
+  - {id: l0_ext_left_s1, trade: walls, material: wall_lower, size: [6.5, 261.0, 94.0], at: [-189.2, -267.5, -106.0],
+     status: assumed, basis: "lower level: its location below the main floor is inferred (see flags); foundation walls drawn in line with the walls above; no windows visible in P12-P14"}
+  - {id: l0_ext_right_s1, trade: walls, material: wall_lower, size: [6.5, 261.0, 94.0], at: [182.7, -267.5, -106.0],
+     status: assumed, basis: "lower level: its location below the main floor is inferred (see flags); foundation walls drawn in line with the walls above; no windows visible in P12-P14"}
+  # --- partitions ---
+  - {id: l0_part_A_s1, trade: partitions, material: wall_stair_green, size: [4.5, 130.0, 90.0], at: [-37.75, -234.0, -102.0],
+     status: assumed, basis: "green-painted wall on the right of the lower stair (P12); stacked under main-floor partition A, assumed"}
+  - {id: l0_part_B_s1, trade: partitions, material: wall_lower, size: [4.5, 130.0, 90.0], at: [2.75, -234.0, -102.0],
+     status: assumed, basis: "white wall on the left of the lower stair (P12); stacked under main-floor partition B, assumed"}
+  # --- stairs ---
+  - {id: l0_stair_up, trade: stairs, material: carpet_lower, size: [36.0, 10.0, 7.29], at: [-33.25, -114.0, -102.0], array: {count: 13, step: [0, -10.0, 7.2857]},
+     status: assumed, basis: "beige-carpeted stair rising toward the main floor between a white and a green wall (P12); assumed stacked under the main stair, same direction; 14 x 7.29 in risers"}
+  # --- structure ---
+  - {id: l0_beam_soffit, trade: structure, material: wall_lower, size: [12.0, 261.0, 10.0], at: [-116.0, -267.5, -22.0],
+     status: assumed, basis: "dropped beam with a duct box running front-to-rear across the tiled room ceiling (P13); position and size assumed"}
+
+checks:
+  - overall: [378.4, null, null]
+    tol: 0.5
+    source: P00   # walls drawn in line with the facade measured on P00 (consistency only; the foundation is not visible)
+
+review:
+  date: 2026-12-14
+  by: "Claude Code (visual review of the CPU Cycles review renders)"
+  views: [iso, plan, front, side]
+  note: >
+    Plan and iso: perimeter walls, beam soffit front-to-rear over the tiled area, the stair between its green and white
+    walls rising toward the front; its top treads show above the wall line where they meet the main-floor opening
+    (intended). Front and side are blank walls (no windows were seen). No photo overlay.

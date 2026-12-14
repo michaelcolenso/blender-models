@@ -4,8 +4,11 @@ Called by build.py after verification. Measured geometry is written as blue inpu
 with a method + status on every row; everything derived (net siding, squares, casing LF,
 totals) is an Excel formula so the sheet recalculates if an input is corrected.
 
-Status vocabulary (same as the model): documented / provisional (measured from a drawing
-at a verified scale) / assumed.
+Status vocabulary (same as the model): documented / provisional (measured from a drawing or
+photo at a stated scale) / assumed. Walls and roof rows take the status of the house element's
+`provenance.walls` / `provenance.roof` (default provisional), and every document citation comes
+from the spec (`qto:` block, `qto_checks.plan_area_sf`), so a workbook never cites another
+project's sheets.
 """
 import json
 import math
@@ -124,14 +127,17 @@ def gable_areas(objs):
     return res
 
 
-NOMINAL = {  # AH500 cottage window schedule (documented)
-    "A": "(3) 2-8 x 5-6 casement", "B": "(2) 2-8 x 5-6 casement",
-    "C": "(1) 3-0 x 5-6 casement", "D": "(1) 2-6 x 5-6 casement",
-}
+def part_status(el, name):
+    """Status of a builder-made part (walls, foundation, roof) as the spec sets it; house.build uses the same."""
+    return ((el.get("provenance") or {}).get(name) or {}).get("status", "provisional")
 
 
 def run(spec, built, out_dir, house_mod):
     el = next(e for e in spec["elements"] if e.get("type") == "house")
+    q = el.get("qto") or {}  # this spec's takeoff citations (spec.QTO_KEYS)
+    nominal = q.get("nominal") or {}
+    walls_st, roof_st = part_status(el, "walls"), part_status(el, "roof")
+    pa_chk = (spec.get("qto_checks") or {}).get("plan_area_sf")
     tk = json.loads((Path(spec["_dir"]) / el["takeoff"]).read_text())
     H = el["plate_height_in"]
     wall_rows, corners = walls_by_elevation(tk["footprint"], H)
@@ -158,7 +164,7 @@ def run(spec, built, out_dir, house_mod):
 
     # ---------- Openings ----------
     wo = wb.active; wo.title = "Openings"
-    header(wo, ["ID", "Unit", "Elevation", "Mark", "Kind", "Nominal (AH500 schedule)", "Width (in)",
+    header(wo, ["ID", "Unit", "Elevation", "Mark", "Kind", q.get("nominal_label", "Nominal (schedule)"), "Width (in)",
                 "Sill (in)", "Head (in)", "Height (in)", "Area (sf)", "Casing (LF)", "Status", "Source / basis"],
            [16, 6, 11, 6, 8, 24, 10, 8, 8, 10, 10, 11, 12, 48])
     for o in ops:
@@ -169,11 +175,14 @@ def run(spec, built, out_dir, house_mod):
             el_ = "Right side" if o.get("face", 1) > 0 else "Left side"; w = o["y1"] - o["y0"]
         r = wo.max_row + 1
         mark = o.get("mark", "")
-        wo.append([o["id"], unit, el_, mark, o["kind"], NOMINAL.get(mark, ""), round(w, 1), o["sill"], o["head"],
+        nom = nominal.get(mark, "")
+        wo.append([o["id"], unit, el_, mark, o["kind"], nom if isinstance(nom, str) else str(nom), round(w, 1),
+                   o["sill"], o["head"],
                    f"=I{r}-H{r}", f"=G{r}*J{r}/144",
                    f"=2*(G{r}+J{r})/12" if o["kind"] == "window" else f"=(G{r}+2*J{r})/12",
                    o.get("status", "provisional"),
-                   (o.get("basis") or f"width: AH201 plan extraction @2px/in; heights: {o.get('source', 'AH500')} scaled"),
+                   (o.get("basis") or q.get("opening_basis", "measured from {source}").format(
+                       source=o.get("source", el["walls_source"]))),
                    ])
         for col in "GHI":
             wo[f"{col}{r}"].font = blue
@@ -181,7 +190,7 @@ def run(spec, built, out_dir, house_mod):
     wo.append([]); wo.append(["Totals"]); tr = wo.max_row
     wo[f"A{tr}"].font = bold
     wo[f"K{tr}"] = f"=SUM(K2:K{n_op})"; wo[f"L{tr}"] = f"=SUM(L2:L{n_op})"
-    wo.append(["Widths are the rough gap measured in the plan (frame to frame), not catalog unit sizes."])
+    wo.append(["Widths are the rough gap measured in the source (frame to frame), not catalog unit sizes."])
 
     # ---------- Walls ----------
     ww = wb.create_sheet("Walls")
@@ -189,8 +198,8 @@ def run(spec, built, out_dir, house_mod):
            [12, 6, 14, 14, 14, 12, 60])
     for row in wall_rows:
         r = ww.max_row + 1
-        ww.append([row["elevation"], row["unit"], row["length_in"], H, f"=C{r}*D{r}/144", "provisional",
-                   "footprint edge from AH201 extraction (±1 in) × FF-to-truss-bearing 109 1/8\" (documented)"])
+        ww.append([row["elevation"], row["unit"], row["length_in"], H, f"=C{r}*D{r}/144", walls_st,
+                   q.get("wall_method", f"footprint edge from {el['walls_source']} takeoff × plate height {H} in")])
         ww[f"C{r}"].font = blue; ww[f"D{r}"].font = blue
     n_w = ww.max_row
     # summary by elevation
@@ -214,7 +223,8 @@ def run(spec, built, out_dir, house_mod):
         c.font = bold
     ww.append([]); ww.append(["Outside corners (count)", "", corners, "", "", "", "convex footprint corners after removing <4 in jogs"])
     cr_ = ww.max_row; ww[f"C{cr_}"].font = blue
-    ww.append(["Corner boards (LF)", "", f"=C{cr_}*{H}/12", "", "", "", "corners × wall height; 5/4x4 per AH500 notes"])
+    ww.append(["Corner boards (LF)", "", f"=C{cr_}*{H}/12", "", "", "",
+               q.get("corner_board_note", "corners × wall height")])
     cb_ = ww.max_row
 
     # ---------- Roof ----------
@@ -228,22 +238,25 @@ def run(spec, built, out_dir, house_mod):
         if pitch_area[p][0] < 1:
             continue  # sliver faces from boolean seams
         r = wr.max_row + 1
-        wr.append([f"Sloped area {p:g}/12", f"{p:g}/12", round(pitch_area[p][0], 1), "sf", "provisional",
-                   "sum of roof top faces in model by pitch (pitches documented AH202)"])
+        wr.append([f"Sloped area {p:g}/12", f"{p:g}/12", round(pitch_area[p][0], 1), "sf", roof_st,
+                   q.get("roof_area_method",
+                         f"sum of roof top faces in model by pitch (pitches per {el['roof']['source']})")])
         wr[f"C{r}"].font = blue; pa_rows.append(r)
     r = wr.max_row + 1
-    wr.append(["Sloped area total", "", f"=SUM(C{pa_rows[0]}:C{pa_rows[-1]})", "sf", "provisional", ""]); tot_r = r
-    wr.append(["Squares (with waste)", "", f"=C{tot_r}*(1+C2)/100", "sq", "provisional", "sloped area × (1 + waste) ÷ 100"])
+    wr.append(["Sloped area total", "", f"=SUM(C{pa_rows[0]}:C{pa_rows[-1]})", "sf", roof_st, ""]); tot_r = r
+    wr.append(["Squares (with waste)", "", f"=C{tot_r}*(1+C2)/100", "sq", roof_st, "sloped area × (1 + waste) ÷ 100"])
     sq_r = wr.max_row
     r = wr.max_row + 1
-    wr.append(["Plan (horizontal) area", "", round(plan_total, 1), "sf", "provisional",
-               "model eave outline; AH202 venting calc states 3,935 sf of roof area (documented)"])
+    wr.append(["Plan (horizontal) area", "", round(plan_total, 1), "sf", roof_st,
+               q.get("plan_area_method", "model eave outline")])
     wr[f"C{r}"].font = blue; plan_r = r
-    wr.append(["  difference vs AH202 3,935 sf", "", f"=C{plan_r}-3935", "sf", "", "check"])
+    if pa_chk:  # only a spec that states a documented plan area gets a difference row
+        wr.append([f"  difference vs {pa_chk.get('source', 'documents')} {pa_chk['expect']:,} sf", "",
+                   f"=C{plan_r}-{pa_chk['expect']}", "sf", "", "check"])
     for k, lbl in [("ridge", "Ridge"), ("hip", "Hip"), ("valley", "Valley"), ("eave", "Eave (gutter/fascia)"),
                    ("rake", "Rake")]:
         r = wr.max_row + 1
-        wr.append([lbl, "", round(lines[k], 1), "LF", "provisional", "roof mesh edges classified by convexity/slope"])
+        wr.append([lbl, "", round(lines[k], 1), "LF", roof_st, "roof mesh edges classified by convexity/slope"])
         wr[f"C{r}"].font = blue
 
     # ---------- Summary ----------
@@ -261,7 +274,8 @@ def run(spec, built, out_dir, house_mod):
         ("Corner boards", f"=Walls!C{cb_}", "LF", "Walls"),
         ("Roof sloped area", f"=Roof!C{tot_r}", "sf", "Roof"),
         ("Roofing squares incl. waste", f"=Roof!C{sq_r}", "sq", "Roof (waste is an input)"),
-        ("Roof plan area (AH202 says 3,935 sf)", f"=Roof!C{plan_r}", "sf", "Roof"),
+        ("Roof plan area" + (f" ({pa_chk.get('source', 'documents')} says {pa_chk['expect']:,} sf)" if pa_chk else ""),
+         f"=Roof!C{plan_r}", "sf", "Roof"),
     ]
     for q in rows:
         s.append(list(q))
@@ -270,7 +284,7 @@ def run(spec, built, out_dir, house_mod):
     s.append([]); s.append(["Legend"]); s[f"A{s.max_row}"].font = bold
     for t in ["Blue = measured/input value (edit to correct); black = formula.",
               "Yellow = assumption you should set (roof waste).",
-              "Status: documented = shown on a sheet; provisional = measured from a drawing at a verified scale;",
+              "Status: documented = shown on a sheet; provisional = measured from a drawing or photo at a stated scale;",
               "  assumed = not in documents (see basis). Openings are rough gap sizes, not catalog sizes.",
               "Not included: pergolas/porches, bay mini-roofs, gutters/downspouts, trim bands, interior."]:
         s.append([t])

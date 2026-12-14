@@ -1,0 +1,203 @@
+{
+  "note": "Listing photos for NWMLS 2458543 (Redfin), retrieved from the Redfin photo CDN. Files stay out of git (sources/ is ignored). Photo dates, camera and lens are unknown; photos may be edited by the listing photographer (vertical correction would move the horizon).",
+  "listing": {
+    "mls": "NWMLS 2458543",
+    "address": "3505 E G St, Tacoma WA 98404",
+    "public_facts_unverified": "3 bd / 1 ba, 1,440 sq ft, built 2008, 0.05 ac (third-party listing summary via web search; not read from the MLS record)"
+  },
+  "documents": [],
+  "photos": [
+    {
+      "id": "P00",
+      "file": "photos/00.jpg",
+      "sha256": "c35821aa2f0e832686dfc6a32e355710a487edf7d4cfed10ee2ea93bd3afef27",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "front elevation, near-frontal from the street (primary measurement photo)",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_0.jpg"
+    },
+    {
+      "id": "P01",
+      "file": "photos/01.jpg",
+      "sha256": "7db1bfbac7805d886ff6b4195623fbbadbec7bfd74cd20f95bf22694ab277e6c",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "front + left side, oblique from front-left (shows left gable end)",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_1_0.jpg"
+    },
+    {
+      "id": "P02",
+      "file": "photos/02.jpg",
+      "sha256": "be3d94c0cd9fe4ba629fab7ae01ab56e3601cdac608be2e11879ad7a601509a0",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "living room",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_2_0.jpg"
+    },
+    {
+      "id": "P03",
+      "file": "photos/03.jpg",
+      "sha256": "af5473ac9431aec85cff5c495d0e01d7799f3bba76563fefd8f0245da5a39ce9",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "living room",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_3_0.jpg"
+    },
+    {
+      "id": "P04",
+      "file": "photos/04.jpg",
+      "sha256": "2bab1872c73bb73b2460c52966ead2a0aec83aaba446abb1f15d91666727fc57",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "living room / front door",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_4_0.jpg"
+    },
+    {
+      "id": "P05",
+      "file": "photos/05.jpg",
+      "sha256": "c65822be49c14a0d106ce484d3997f939af6c9726c5b3ad1493a876d9b78b37e",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "kitchen",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_5_0.jpg"
+    },
+    {
+      "id": "P06",
+      "file": "photos/06.jpg",
+      "sha256": "fa29594a00513f246744981be96d659f643e8e3b79d9de2de7e49ba36524bc62",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "kitchen",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_6_0.jpg"
+    },
+    {
+      "id": "P07",
+      "file": "photos/07.jpg",
+      "sha256": "b5db5ec7850a4b40ecdab409fb1897011749ce88ad135e07d0962fbaa12b7915",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "kitchen",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_7_0.jpg"
+    },
+    {
+      "id": "P08",
+      "file": "photos/08.jpg",
+      "sha256": "b0d5297b2496374349937fe6226d6ede005389fd9b688451142314fd27cc5f0d",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "room off kitchen",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_8_0.jpg"
+    },
+    {
+      "id": "P09",
+      "file": "photos/09.jpg",
+      "sha256": "bab6b3759670cde2ac8bfce13db34b9f1009f92224aa0b27c06fe69cfa077f30",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "room with shelving",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_9_0.jpg"
+    },
+    {
+      "id": "P10",
+      "file": "photos/10.jpg",
+      "sha256": "cbfce8c1ee9923259e38e26279ae93ba87222fbdca1bd67bc5e6a701bc143e4e",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "bedroom",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_10_0.jpg"
+    },
+    {
+      "id": "P11",
+      "file": "photos/11.jpg",
+      "sha256": "1772031e2fe395345bbbf5c0c834d3d6f7de77eed12fbd3c715dec7eb1464842",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "bedroom",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_11_0.jpg"
+    },
+    {
+      "id": "P12",
+      "file": "photos/12.jpg",
+      "sha256": "76b7efdc427e3b8492da9799a54b561b9575625f1e5991a42c6243935d25380c",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "tiled room with stair",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_12_0.jpg"
+    },
+    {
+      "id": "P13",
+      "file": "photos/13.jpg",
+      "sha256": "62e07760f8b5b04a65a2e19628fcd32632a70966b0a1fd83e0097c84e4e811c4",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "tiled room with stair",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_13_0.jpg"
+    },
+    {
+      "id": "P14",
+      "file": "photos/14.jpg",
+      "sha256": "abd5f1be022a87f6fc53afcd9ae6baa688e7011cb762fc2cff8e94ac894819c3",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "tiled room with stair",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_14_0.jpg"
+    },
+    {
+      "id": "P15",
+      "file": "photos/15.jpg",
+      "sha256": "b20f922d10fd6269a7a717f0b3947ed4c186ac032f80b7597c30abf069645d0a",
+      "size_px": [
+        1280,
+        853
+      ],
+      "subject": "rear yard (shed, patio cover); house rear not visible",
+      "retrieved": "2026-12-14",
+      "url": "https://ssl.cdn-redfin.com/photo/1/bigphoto/543/2458543_15_0.jpg"
+    }
+  ]
+}

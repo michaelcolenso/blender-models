@@ -60,11 +60,15 @@ PATTERN = {  # (axis, period_in, duty, bump_strength): procedural relief for rea
     "shingles": ("z", 1.7, 0.15, 0.4),      # course lines (visual only)
     "garage_door": ("z", 19.5, 0.03, 0.4),
 }
+PALETTE = {}  # per-spec base-color overrides from the spec's `palette:` block (visual only)
+
+
 def material(key):
     name = f"mat_{key}"
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     rgb, rough = MATERIALS.get(key, MATERIALS["default"])
+    rgb = tuple(PALETTE.get(key, rgb))
     m = bpy.data.materials.new(name)
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*rgb, 1)
@@ -363,6 +367,7 @@ def main():
         print("SPEC INVALID:\n  " + "\n  ".join(errors)); sys.exit(1)
 
     spec["_dir"], spec["_path"] = str(spec_path.parent), str(spec_path)
+    PALETTE.clear(); PALETTE.update(spec.get("palette") or {})
     built = build(spec, spec_path.parent)
     results, overall, bounds = verify(spec, built)
     if any(e.get("type") == "house" for e in spec["elements"]):
