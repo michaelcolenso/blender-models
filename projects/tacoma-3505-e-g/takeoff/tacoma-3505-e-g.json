@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "site": "tacoma-3505-e-g",
+    "method": "Hand takeoff from listing photo P00 (near-frontal, 1280x853). Scale 0.795 in/px on the facade plane from lap-siding course period 8.77 px (FFT/autocorrelation, 3 patches) at an ASSUMED 7 in exposure. Facade corner boards at px x 449 and 925; centerline px x 687. Verticals in P00 parallel within ~2 px over 230 px (no keystone correction applied). Depth is ASSUMED (not visible): 1,440 sf / 2 floors / facade width.",
+    "scale_in_per_px": 0.795,
+    "centerline_px_x": 687,
+    "first_floor_px_y": 476.5,
+    "first_floor_basis": "ASSUMED: 6'-8\" door (head at px y 376) and lower window heads aligned with upper heads give px y 476-477",
+    "units": "inches; X from facade centerline (+ = right as seen from the street), Y from rear wall face toward the front",
+    "half_width_in": 189.2,
+    "depth_in": 274.0,
+    "wall_t_in": 6.5,
+    "camera_solve_P00": {
+      "depth_vanishing_point_px_x": 719.3,
+      "rake_ratio": 0.814,
+      "distance_to_facade_in": 676,
+      "focal_px": 849,
+      "hfov_deg": 74,
+      "camera_X_in": 25.7,
+      "camera_Z_in": 39.75,
+      "horizon_px_y": 426.5,
+      "basis": "rake edges at the fascia (px x 423 / 951, y 217) and at the ridge (px x 478 / 908) share X but differ in depth; equal left/right depth ratios put the vanishing point at px x 719.3; ratio 0.814 = (d - 14) / (d + 137) with the ASSUMED depth gives d = 676 in; f = d / 0.795 in/px. Horizon at the image centre is ASSUMED (no vertical correction in post).",
+      "overlay": "model rendered from this camera matches P00 walls (px 449-924 vs 449-925), rake edges (423-949 vs 423-951), ridge top (y 190 vs 188-191) and the left rake slope within ~3 px; right ridge end ~10 px high (unexplained step, see field_verify)."
+    }
+  },
+  "wall_rects": [
+    [
+      0,
+      0,
+      189.2,
+      6.5
+    ],
+    [
+      0,
+      267.5,
+      189.2,
+      274.0
+    ],
+    [
+      182.7,
+      0,
+      189.2,
+      274.0
+    ]
+  ],
+  "footprint": [
+    [
+      0,
+      0
+    ],
+    [
+      189.2,
+      0
+    ],
+    [
+      189.2,
+      274.0
+    ],
+    [
+      0,
+      274.0
+    ]
+  ],
+  "px_readings_P00": {
+    "upper_windows_outer_trim_x": {
+      "W1": [
+        485.5,
+        552.5
+      ],
+      "W2": [
+        559.5,
+        627
+      ],
+      "W3": [
+        652.5,
+        735.5
+      ],
+      "W4": [
+        791.5,
+        874
+      ]
+    },
+    "upper_windows_outer_trim_y": [
+      235.5,
+      298.5
+    ],
+    "lower_left_outer_trim": {
+      "x": [
+        471.7,
+        569.3
+      ],
+      "y": [
+        369,
+        433
+      ]
+    },
+    "lower_right_outer_trim": {
+      "x": [
+        786,
+        883.3
+      ],
+      "y": [
+        369,
+        435
+      ]
+    },
+    "door": {
+      "x": [
+        591,
+        635
+      ],
+      "head_y": 376,
+      "note": "right jamb hidden by shrub; width from lite centred in leaf"
+    },
+    "floor_band_y": [
+      343,
+      356
+    ],
+    "soffit_y": 229,
+    "fascia_y": [
+      217,
+      227
+    ],
+    "rake_edge_x_at_fascia": [
+      423,
+      951
+    ],
+    "ridge_silhouette": "x 478-548 @ y191; 548-832 @ y188; 855-908 @ y201",
+    "porch_hood": {
+      "x": [
+        553,
+        669
+      ],
+      "peak_y": 329,
+      "eave_y": 357
+    },
+    "trim_casing_px": 5.5
+  },
+  "converted_in": {
+    "frames_note": "window/door frames = outer trim inset 5.5 px (house builder adds 5.5 in casing back)",
+    "W1": [
+      -155.8,
+      -111.3
+    ],
+    "W2": [
+      -97.0,
+      -52.1
+    ],
+    "W3": [
+      -23.1,
+      34.2
+    ],
+    "W4": [
+      87.5,
+      144.3
+    ],
+    "upper_sill_head": [
+      145.9,
+      187.2
+    ],
+    "LL": [
+      -167.0,
+      -97.8
+    ],
+    "LR": [
+      83.1,
+      151.8
+    ],
+    "lower_sill_head": [
+      37.0,
+      81.5
+    ],
+    "door": [
+      -76.3,
+      -41.3
+    ],
+    "door_head": 79.9,
+    "band_z": [
+      95.8,
+      106.1
+    ],
+    "soffit_z": 196.8,
+    "hood_x": [
+      -106.5,
+      -14.3
+    ],
+    "hood_z": [
+      95.0,
+      117.3
+    ]
+  }
+}

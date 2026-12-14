@@ -1,0 +1,26 @@
+# 3505 E G St, Tacoma WA (listing photos)
+
+**Purpose:** massing model of the existing exterior shell of a two-story single-family house, built from the MLS
+listing photos (NWMLS 2458543) for visualization. Not a survey: no drawings and no site visit. One near-frontal
+photo is scaled through an assumed 7 in siding exposure, and the depth, roof pitch, rear and right side are assumed.
+See `specs/tacoma-3505-e-g-existing.yaml` (`assumptions`, `field_verify`, `flags`) and the hand takeoff in
+`takeoff/tacoma-3505-e-g.json`.
+
+## Sources
+Inventory in `sources/manifest.json` (sheet, detail, revision, scale, photo IDs). Files are not committed.
+
+## Specs
+`specs/*.yaml` — one per area or detail. Every element is `confirmed` (with `source`), `provisional`
+(with `source` + reference/tolerance) or `assumed` (with `basis`). Build and verify:
+
+```bash
+uv run bm check
+uv run bm build tacoma-3505-e-g            # all specs; or tacoma-3505-e-g/<spec>
+```
+
+## Products
+`products/<name>/product.yaml` declares bespoke pipelines (film, viewer, report) and their steps:
+`uv run bm run tacoma-3505-e-g/<name> <step>`.
+
+## Releases
+Outputs over 1 MB go to GitHub Releases, not git: `uv run bm publish tacoma-3505-e-g/<product> <files…>` uploads them, records checksums in the product's `release-assets.json`, keeps the local copies out of git, and prints links for the deliverable README. `uv run bm assets pull <manifest>` restores them.

@@ -186,6 +186,15 @@ def build(el, spec_dir, material, coll_for):
         else:
             xc = (o["x0"] + o["x1"]) / 2; c = [xc - t, o["y0"], o["sill"], xc + t, o["y1"], o["head"]]
         boxes = [q for bx in boxes for q in minus(bx, c)]
+    # Make the boxes disjoint: overlaps (corner rects, full-height infills of stacked openings) leave
+    # coincident faces that Cycles shades black. Same volume, so extents and checks are unchanged.
+    disjoint = []
+    for bx in boxes:
+        parts = [bx]
+        for d in disjoint:
+            parts = [q for p in parts for q in minus(p, d)]
+        disjoint += parts
+    boxes = disjoint
     bm = bmesh.new()
     for x0, y0, z0, x1, y1, z1 in boxes:
         if min(x1 - x0, y1 - y0, z1 - z0) <= 1e-6:

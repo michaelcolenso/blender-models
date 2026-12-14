@@ -54,6 +54,12 @@ class SpecTests(unittest.TestCase):
         house["openings"][0].update(status="confirmd", source="nope")
         self.assertTrue(any("status must be one of" in e for e in spec.check(s)))
 
+    def test_palette_must_be_linear_rgb(self):
+        self.assertEqual(self._errors(lambda s: s.update(palette={"siding": [0.6, 0.5, 0.33]})), [])
+        for bad in ([1, 2, 3], [0.5, 0.5], "yellow"):
+            with self.subTest(rgb=bad):
+                self.assertTrue(any("palette.siding" in e for e in self._errors(lambda s, bad=bad: s.update(palette={"siding": bad}))))
+
     def test_assumed_needs_basis(self):
         s = {"sources": [], "elements": [{"id": "a", "size": [1, 1, 1], "at": [0, 0, 0], "trade": "t", "status": "assumed"}]}
         self.assertTrue(any("basis" in e for e in spec.check(s)))

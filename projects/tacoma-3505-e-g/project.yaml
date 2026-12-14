@@ -1,0 +1,8 @@
+# Site metadata.
+name: "3505 E G St, Tacoma WA (listing photos)"
+address: "3505 E G St, Tacoma WA 98404"
+client: ""
+building_type: "single-family, two-story wood-frame (built 2008 per an unverified public summary)"
+scope: "existing exterior shell, massing level, from MLS listing photos (NWMLS 2458543); no drawings, no site visit"
+units: imperial        # specs are in inches
+release_tag_prefix: "tacoma-3505-e-g"   # GitHub Release tags for large outputs: <prefix>-<product>-<yyyy-mm-dd>

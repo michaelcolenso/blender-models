@@ -1,0 +1,149 @@
+# 3505 E G St, Tacoma WA 98404 (NWMLS 2458543) — EXISTING exterior shell, massing level.
+# Built from two listing photos: P00 (near-frontal front elevation, the measurement photo) and P01 (oblique, front
+# + left gable end, used for roof form only). No drawings, no field measurements.
+# Frame, inches: X from the front facade centerline (+ = right as seen from the street), Y from the rear wall face
+# toward the front (front wall face at Y = 274), Z = 0 at the first-floor level (ASSUMED datum, see takeoff meta).
+# Blender: x = X, y = -Y, z = Z.
+#
+# Scale chain (everything horizontal and vertical hangs on this): lap-siding course period on P00 = 8.77 px
+# (FFT + autocorrelation, three patches) at an ASSUMED 7 in exposure → 0.795 in/px on the facade plane.
+# A 6 in or 8 in exposure would scale every dimension by -14 % / +14 %. Cross-check (weak): band to soffit
+# ≈ 96 in, consistent with an 8 ft upper-story wall.
+# Px readings and conversions: ../takeoff/tacoma-3505-e-g.json.
+project: "3505 E G St, Tacoma — existing exterior shell (from listing photos)"
+tolerance_in: 0.5
+
+basis_of_record:
+  documents: "Listing photos P00 and P01 (NWMLS 2458543, retrieved 2026-12-14 from the Redfin photo CDN). No drawings; nothing measured on site."
+  kind: field_photo
+  field_verified: not_verified
+  note: >
+    Every dimension is scaled from one near-frontal photo through an assumed siding exposure; depth, rear, right side,
+    roof pitch, first-floor datum and foundation are not visible and are assumed. Illustrative massing only — not a
+    survey, not a contract document.
+
+sources:
+  - {id: P00, ref: "Listing photo 00 (sources/photos/00.jpg) — front elevation, near-frontal, 1280x853", type: photo}
+  - {id: P01, ref: "Listing photo 01 (sources/photos/01.jpg) — front + left side, oblique from front-left", type: photo}
+
+assumptions:
+  - {id: scale, basis: "7 in lap-siding exposure (common 8 1/4 in plank). Sets 0.795 in/px; not measured."}
+  - {id: depth_in, basis: "274 in (22'-10\") front-to-rear = 1,440 sf (unverified public summary) / 2 floors / 31'-6\" width. Not visible in any photo."}
+  - {id: first_floor_datum, basis: "Z = 0 placed so the front door is a 6'-8\" leaf (head at P00 px y 376); lower window heads aligned with upper-window head height agree within 10 px. Floor and grade are hidden behind the fence."}
+  - {id: roof.pitch, basis: "5/12 from a one-photo camera solve on P00: the two rake lines converge to a depth vanishing point at px x 719 (camera ~26 in right of the centreline), giving a camera 676 in from the facade with ~74 deg hfov; horizon assumed at the image centre (level camera, no vertical correction in post). Depends on the assumed depth; 4/12-5.5/12 over 50-75 deg hfov."}
+  - {id: roof.overhangs, basis: "front/rear eave 14 in (incl. gutter) assumed; rake 16 in from P00 rake edges at the solved camera."}
+  - {id: roof.thickness_in, basis: "4 in massing thickness (sheathing + shingles + fascia), builder convention."}
+  - {id: ext_wall_t_in, basis: "6.5 in exterior wall (2x6 + sheathing) for opening infill; not visible."}
+  - {id: hidden_walls, basis: "rear, right and left side walls drawn plain: no photo shows their openings (P01 shows the left gable end without readable openings)."}
+  - {id: foundation, basis: "the house builder draws a 6 in slab under the footprint; actual foundation (crawlspace likely for 2008 Tacoma infill, unconfirmed) is hidden."}
+  - {id: palette, basis: "colors are median pixel samples from P00 (overcast, camera-processed) converted to linear RGB: siding between W3/W4, floor band, shakes under W2, roof field. Door uses the trim color (white per P01, not sampled). The builder's gable_panel batten pattern is visual only; P01 shows lap siding on the gable end. Visual only."}
+
+palette:   # linear RGB base colors, median samples from P00 (see assumptions.palette) — visual only
+  siding: [0.604, 0.497, 0.332]
+  gable_panel: [0.604, 0.497, 0.332]
+  trim: [0.631, 0.631, 0.617]
+  door: [0.631, 0.631, 0.617]
+  shakes: [0.156, 0.065, 0.024]
+  shingles: [0.212, 0.188, 0.100]
+
+field_verify:
+  - "Siding exposure (one course, tape) — it sets the whole model's scale"
+  - "Facade width corner board to corner board — modeled 31'-6 3/8\""
+  - "Front-to-rear depth — modeled 22'-10\", assumed from floor area"
+  - "Roof pitch — modeled 5/12 from a single-photo solve"
+  - "First-floor height above grade and foundation type — hidden behind the fence"
+  - "Rear and right elevations, and any rear projection or addition — not photographed"
+  - "Ridge line in P00 steps: ~3 in up over the middle 60 % (ridge vent?) and ~10 in down at the right end — unexplained"
+  - "Porch hood projection and gable — modeled as a flat 30 in canopy"
+  - "Window and door unit sizes — scaled from trim at about ±1.5 px (±1.2 in) before the scale error"
+
+flags:
+  - "docs/RUNBOOK.md lists photos as geometry sources and multi-story buildings as not yet supported by the plan pipeline. This spec is a hand takeoff from one photo through the house builder, which has one plate height: both stories are one 16'-5\" wall with a trim band at the second-floor line. Treat it as massing, not as a takeoff-grade model."
+  - "The house builder tags walls, slab, roof and gable ends as 'provisional' (source P00). The facade width and height are photo-scaled; depth, pitch, foundation and the hidden elevations are assumed (see assumptions)."
+  - "No interior: rooms in P02-P14 (living, kitchen, bedrooms, stair) are not modeled; they would be separate room specs."
+
+elements:
+  - id: house
+    type: house
+    takeoff: ../takeoff/tacoma-3505-e-g.json   # hand takeoff from P00 px readings (not `bm extract`)
+    walls_source: P00
+    plate_height_in: 196.8       # soffit line, P00 px y 229 (provisional, scale-dependent)
+    slab_t_in: 6
+    ext_wall_t_in: 6.5
+    roof:
+      source: P00
+      eave_surface_z_in: 203     # top of fascia/gutter, P00 px y 217 at the solved camera (provisional)
+      soffit_z_in: 196.8         # P00 px y 229
+      thickness_in: 4            # assumed massing thickness
+      pieces:                    # rect in FEET (X0, Y0, X1, Y1) = eave/rake outline
+        - {id: main_gable, kind: gable, pitch: 5, ridge: x, rect: [-17.125, -1.1667, 17.125, 24.0]}
+    # Openings: front wall only. Frames = P00 outer trim inset by the 5.5 px casing; heads/sills from P00 px rows.
+    openings:
+      - {id: up_W1, kind: window, axis: x, face: 1, mirror: false, x0: -155.8, x1: -111.3, y0: 267.5, y1: 274.0, sill: 145.9, head: 187.2, unit_w: 22.25,
+         status: provisional, source: P00, basis: "P00 trim px x 485.5-552.5, y 235.5-298.5; ±1.2 in + scale"}
+      - {id: up_W2, kind: window, axis: x, face: 1, mirror: false, x0: -97.0, x1: -52.1, y0: 267.5, y1: 274.0, sill: 145.9, head: 187.2, unit_w: 22.5,
+         status: provisional, source: P00, basis: "P00 trim px x 559.5-627"}
+      - {id: up_W3, kind: window, axis: x, face: 1, mirror: false, x0: -23.1, x1: 34.2, y0: 267.5, y1: 274.0, sill: 145.9, head: 187.2, unit_w: 28.6,
+         status: provisional, source: P00, basis: "P00 trim px x 652.5-735.5"}
+      - {id: up_W4, kind: window, axis: x, face: 1, mirror: false, x0: 87.5, x1: 144.3, y0: 267.5, y1: 274.0, sill: 145.9, head: 187.2, unit_w: 28.4,
+         status: provisional, source: P00, basis: "P00 trim px x 791.5-874"}
+      - {id: lo_WL, kind: window, axis: x, face: 1, mirror: false, x0: -167.0, x1: -97.8, y0: 267.5, y1: 274.0, sill: 37.0, head: 81.5, unit_w: 34.6,
+         status: provisional, source: P00, basis: "P00 trim px x 471.7-569.3, y 369-433; Z relative to the assumed floor datum"}
+      - {id: lo_WR, kind: window, axis: x, face: 1, mirror: false, x0: 83.1, x1: 151.8, y0: 267.5, y1: 274.0, sill: 37.0, head: 81.5, unit_w: 34.4,
+         status: provisional, source: P00, basis: "P00 trim px x 786-883.3, y 369-435"}
+      - {id: front_door, kind: door, axis: x, face: 1, mirror: false, x0: -76.3, x1: -41.3, y0: 267.5, y1: 274.0, sill: 0, head: 80, unit_w: 36,
+         status: provisional, source: P00, basis: "P00 px x 591-635 (right jamb hidden by shrub; width from the lite centred in the leaf). Head defines the assumed floor datum (6'-8\" leaf). 9-lite glass door per P01."}
+
+  # --- facade trim and cladding accents (boxes; at = min corner in Blender coords, inches) ---
+  - {id: floor_band, trade: trim, material: trim, size: [380.4, 1.0, 10.3], at: [-190.2, -275.0, 95.8],
+     status: provisional, source: P00, basis: "white band at the second-floor line, P00 px y 343-356; front only (sides not checked)"}
+  - {id: shakes_W1, trade: cladding, material: shakes, size: [55.5, 0.75, 34.3], at: [-161.3, -274.75, 106.1],
+     status: provisional, source: P00, basis: "cedar-shake panel under W1, P00 px y 302-343; width = window trim"}
+  - {id: shakes_W2, trade: cladding, material: shakes, size: [55.9, 0.75, 34.3], at: [-102.5, -274.75, 106.1],
+     status: provisional, source: P00, basis: "shake panel under W2"}
+  - {id: shakes_W3, trade: cladding, material: shakes, size: [68.3, 0.75, 34.3], at: [-28.6, -274.75, 106.1],
+     status: provisional, source: P00, basis: "shake panel under W3"}
+  - {id: shakes_W4, trade: cladding, material: shakes, size: [67.8, 0.75, 34.3], at: [82.0, -274.75, 106.1],
+     status: provisional, source: P00, basis: "shake panel under W4"}
+  - {id: shakes_WL, trade: cladding, material: shakes, size: [80.2, 0.75, 31.5], at: [-172.5, -274.75, 0.0],
+     status: provisional, source: P00, basis: "shake panel under the lower-left window; P00 shows it continuing below the floor datum behind the fence (not modeled below Z 0)"}
+  - {id: shakes_WR, trade: cladding, material: shakes, size: [79.7, 0.75, 31.5], at: [77.6, -274.75, 0.0],
+     status: provisional, source: P00, basis: "shake panel under the lower-right window; continues below Z 0 behind the fence"}
+  - {id: porch_hood, trade: porch, material: trim, size: [92.2, 30.0, 6.0], at: [-106.5, -305.0, 95.0],
+     status: assumed, basis: "width X -106.5..-14.3 and eave Z 95 from P00 (px x 553-669, y 357); projection 30 in assumed; the 5.8/12 gable (peak Z 117) is simplified to a flat canopy"}
+
+checks:
+  - extents_trade: walls
+    label: "facade 31'-6 3/8\" corner board to corner board (P00 px 449-925) x [depth assumed] x 16'-4 3/4\" floor datum to soffit (P00 px y 229)"
+    expect: [378.4, null, 196.8]
+    tol: 1.0
+    source: P00
+  - extents_trade: roof
+    label: "rake edge to rake edge 34'-3\" (P00 px 423-951 at the fascia plane, perspective-corrected with the solved camera)"
+    expect: [411.0, null, null]
+    tol: 1.0
+    source: P00
+  - ridge: main_gable
+    label: "consistency check only — P00 ridge silhouette px y 191 → Z 265 with the solved camera; depends on the assumed depth"
+    expect: 265.0
+    tol: 6.0
+    source: P00
+
+review:
+  date: 2026-12-14
+  by: "Claude Code (visual review of CPU Cycles review and realistic renders, plus a P00 photo-matched overlay)"
+  views: [iso, plan, front, side, hero_front, hero_rear]
+  overlays:
+    - view: "P00, model rendered from the camera solved from the photo (vanishing point px x 719, 676 in, 74 deg hfov)"
+      verdict: pass
+      edge_pct: 71.5
+      note: >
+        Share of model edge pixels within 3 px of a photo edge (noisy 16-sample render, so the share understates the fit).
+        Walls px 449-924 vs photo 449-925; rake edges 423-949 vs 423-951; ridge top y 190 vs 188-191; left rake slope
+        within ~3 px; all six window outlines, the floor band and the shake panels land on the photo. Misses: right ridge
+        end ~10 px high (unexplained step in the photo), porch hood (flat canopy vs gable), door lite not modeled. The
+        front fit is partly circular (same photo used to measure); it checks the conversions and the camera solve, not the scale.
+  note: >
+    Earlier renders showed black vertical strips at wall corners and over stacked window infills: overlapping wall boxes
+    with coincident faces. Fixed in src/bmodels/house.py (boxes made disjoint); no strips after the fix. The dark band
+    under the rakes on the gable ends is the 16 in overhang's shadow (gable faces verified present with outward normals).

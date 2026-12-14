@@ -92,6 +92,9 @@ def validate(spec):
         fail(f"sources: duplicate id '{dup}'", errors)
     validate_record(spec, src_ids, errors)
     validate_checks(spec, errors)
+    for key, rgb in (spec.get("palette") or {}).items():
+        if not _triple(rgb) or not all(0 <= c <= 1 for c in rgb):
+            fail(f"palette.{key}: must be [r, g, b] linear values in 0..1", errors)
     if not spec.get("elements"):
         fail("elements: required and non-empty", errors)
     seen = set()

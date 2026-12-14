@@ -55,6 +55,9 @@ All types share: provenance on every element, failing checks, CI rebuild.
 - `conflicts` (optional): `{topic, note, modeled_per: <source id>, sources: [...]}`, one per source
   conflict. `modeled_per` must name the governing source. Listed under "Source conflicts" in the report.
 - `assumptions` (optional): `{id, basis}` for assumed parameters not tied to one element.
+- `palette` (optional): `{<material key>: [r, g, b]}` linear base colors (0..1) that override the repo
+  defaults in `build.py` for this spec (realistic renders and the saved `.blend`). Visual only: state where
+  the colors came from under `assumptions`.
 - `review` (optional): `{date, by, views: [...], overlays: [{view, verdict: pass|fail|n/a, edge_pct, note}]}`.
   Add it only after you have looked at the renders. Until then the report says "Visual review: NOT RECORDED".
 - Every render gets a strip appended below the image (never over the geometry): "ILLUSTRATIVE: coordination
