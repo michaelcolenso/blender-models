@@ -333,6 +333,34 @@ class NewSiteTests(unittest.TestCase):
     def test_paths_point_at_repo(self):
         self.assertTrue((ROOT / "pyproject.toml").exists())
 
+    def test_run_tool_preserves_caller_cwd(self):
+        with patch.object(cli.subprocess, "run") as mock_run:
+            mock_run.return_value.returncode = 0
+            self.assertEqual(cli.run_tool("calibrate", ["foo.pdf"]), 0)
+        self.assertEqual(mock_run.call_args.args[0], [cli.sys.executable, "-m", "bmodels.calibrate", "foo.pdf"])
+        self.assertNotIn("cwd", mock_run.call_args.kwargs)
+
+    def test_cmd_build_resolves_relative_spec_path(self):
+        import argparse
+        rel_spec = Path("specs/sample-bay.yaml")
+        old_cwd = Path.cwd()
+        os.chdir(ROOT / "projects/sample")
+        try:
+            with patch.object(cli.subprocess, "run") as mock_run:
+                mock_run.return_value.returncode = 0
+                rc = cli.cmd_build(argparse.Namespace(
+                    targets=[str(rel_spec)],
+                    changed=None,
+                    realistic=False,
+                    no_render=True,
+                ))
+        finally:
+            os.chdir(old_cwd)
+        self.assertEqual(rc, 0)
+        cmd_args = mock_run.call_args.args[0]
+        self.assertEqual(cmd_args[3], str((ROOT / "projects/sample/specs/sample-bay.yaml").resolve()))
+        self.assertEqual(mock_run.call_args.kwargs["cwd"], ROOT)
+
 
 FAKE_GH = """#!/bin/sh
 echo "$@" >> "$GH_LOG"

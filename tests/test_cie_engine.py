@@ -211,6 +211,59 @@ def test_scenario_engine_errors_provenance_and_meydenbauer_dag():
     assert s3.status("allowance_status") == Status.PROVISIONAL
 
 
+def test_explain_stops_at_overrides_and_reports_intermediate_constraints():
+    # Confirmed leaf -> provisional intermediate estimate -> unannotated total
+    eng = ScenarioEngine()
+    eng.add_node("source", lambda _: 10, status=Status.CONFIRMED, source_ids=("doc:A1",))
+    eng.add_node(
+        "estimate",
+        lambda ctx: ctx["source"] * 2,
+        deps=("source",),
+        status=Status.PROVISIONAL,
+        source_ids=("photo:P1",),
+    )
+    eng.add_node("total", lambda ctx: ctx["estimate"] + 5, deps=("estimate",))
+
+    base = eng.evaluate()
+    assert base.status("total") == Status.PROVISIONAL
+    base_exp = explain(base, "total")
+    assert base_exp["limiting_nodes"] == ["estimate"]
+    assert [n["id"] for n in base_exp["chain"]] == ["source", "estimate", "total"]
+
+    # Overridden intermediate node cuts off upstream dependencies
+    eng2 = ScenarioEngine()
+    eng2.add_node("source", lambda _: 10, status=Status.ASSUMED, source_ids=("assumption:A",))
+    eng2.add_node("estimate", lambda ctx: ctx["source"] * 2, deps=("source",), status=Status.PROVISIONAL)
+    eng2.add_node("total", lambda ctx: ctx["estimate"] + 5, deps=("estimate",))
+
+    over_default = eng2.evaluate(overrides={"estimate": 40})
+    exp_default = explain(over_default, "total")
+    assert [n["id"] for n in exp_default["chain"]] == ["estimate", "total"]
+    assert exp_default["limiting_nodes"] == ["estimate"]
+    assert exp_default["chain"][0]["deps"] == ()
+
+    over_conf = eng2.evaluate(overrides={"estimate": 40}, override_statuses={"estimate": Status.CONFIRMED})
+    assert over_conf.status("total") == Status.CONFIRMED
+    exp_conf = explain(over_conf, "total")
+    assert [n["id"] for n in exp_conf["chain"]] == ["estimate", "total"]
+    assert exp_conf["limiting_nodes"] == ["estimate"]
+
+    # Diamond DAG: assumed root feeding an overridden branch AND a live branch remains visible via the live branch
+    diamond = ScenarioEngine()
+    diamond.add_node("root", lambda _: 1, status=Status.ASSUMED)
+    diamond.add_node("overridden_branch", lambda ctx: ctx["root"] + 1, deps=("root",), status=Status.CONFIRMED)
+    diamond.add_node("live_branch", lambda ctx: ctx["root"] + 2, deps=("root",), status=Status.CONFIRMED)
+    diamond.add_node(
+        "out",
+        lambda ctx: ctx["overridden_branch"] + ctx["live_branch"],
+        deps=("overridden_branch", "live_branch"),
+    )
+    res_d = diamond.evaluate(overrides={"overridden_branch": 99}, override_statuses={"overridden_branch": Status.CONFIRMED})
+    exp_d = explain(res_d, "out")
+    assert "root" in [n["id"] for n in exp_d["chain"]]
+    assert exp_d["limiting_nodes"] == ["root"]
+
+
 def test_python_m_cie_validate_cli(tmp_path):
     ok_proc = subprocess.run(
         [sys.executable, "-m", "cie", "validate", str(MEYDENBAUER_STATE)],

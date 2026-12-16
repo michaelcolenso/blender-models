@@ -183,7 +183,7 @@ def cmd_build(a):
         out = project.build_dir(sp)
         gh = bool(os.environ.get("GITHUB_ACTIONS"))
         print(f"::group::{rel(sp)}" if gh else f"== {rel(sp)} -> {rel(out)}/{sp.stem}/", flush=True)
-        code = subprocess.run([sys.executable, "-m", "bmodels.build", str(sp), "--out", str(out), *flags], cwd=ROOT, check=False).returncode
+        code = subprocess.run([sys.executable, "-m", "bmodels.build", str(sp.resolve()), "--out", str(out), *flags], cwd=ROOT, check=False).returncode
         if gh:
             print("::endgroup::")
         if code:
@@ -247,7 +247,7 @@ def cmd_check_products(a):
 
 
 def run_tool(module, args):
-    return subprocess.run([sys.executable, "-m", f"bmodels.{module}", *args], cwd=ROOT, check=False).returncode
+    return subprocess.run([sys.executable, "-m", f"bmodels.{module}", *args], check=False).returncode
 
 
 # ----------------------------------------------------------------------------- assets / check

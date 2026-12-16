@@ -68,6 +68,7 @@ class ScenarioResult:
     overrides: dict[str, Any] = field(default_factory=dict)
     descriptions: dict[str, str] = field(default_factory=dict)
     sources: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    node_statuses: dict[str, Status | None] = field(default_factory=dict)
 
     def value(self, node_id: str) -> Any:
         return self.values[node_id]
@@ -91,21 +92,30 @@ def explain(result: ScenarioResult, target_id: str) -> dict[str, Any]:
         if nid in ancestors:
             continue
         ancestors.add(nid)
-        stack.extend(result.deps.get(nid, ()))
+        if nid not in result.overrides:
+            stack.extend(result.deps.get(nid, ()))
 
     ordered = [nid for nid in result.order if nid in ancestors]
     target_status = result.statuses[target_id]
-    limiting = [
-        nid
-        for nid in ordered
-        if result.statuses[nid] == target_status and (not result.deps[nid] or nid in result.overrides)
-    ]
+    limiting: list[str] = []
+    for nid in ordered:
+        if result.statuses[nid] != target_status:
+            continue
+        is_causal_root = not result.deps[nid] or nid in result.overrides
+        explicit_status = result.node_statuses.get(nid)
+        introduces_constraint = (
+            explicit_status is not None
+            and explicit_status != Status.DERIVED
+            and explicit_status == target_status
+        )
+        if is_causal_root or introduces_constraint:
+            limiting.append(nid)
     chain = [
         {
             "id": nid,
             "value": result.values[nid],
             "status": result.statuses[nid].value,
-            "deps": result.deps[nid],
+            "deps": () if nid in result.overrides else result.deps[nid],
             "overridden": nid in result.overrides,
             "sources": result.sources.get(nid, ()),
             "description": result.descriptions.get(nid, ""),
@@ -223,6 +233,7 @@ class ScenarioEngine:
             overrides=ov,
             descriptions={nid: node.description for nid, node in self._nodes.items()},
             sources={nid: node.source_ids for nid, node in self._nodes.items()},
+            node_statuses={nid: node.status for nid, node in self._nodes.items()},
         )
 
     @staticmethod
