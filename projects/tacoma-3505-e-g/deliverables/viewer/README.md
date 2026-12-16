@@ -10,9 +10,17 @@ furniture is the seller's, as photographed, sized and placed by eye.
 
 ## Downloads and files
 
-- [Walkthrough video (MP4, 2:01, 1280 × 720, 24 fps)](https://github.com/michaelcolenso/blender-models/releases/download/tacoma-3505-e-g-viewer-2026-12-14/tacoma-3505-e-g-walkthrough.mp4)
-  on the [`tacoma-3505-e-g-viewer-2026-12-14` release](https://github.com/michaelcolenso/blender-models/releases/tag/tacoma-3505-e-g-viewer-2026-12-14).
-  Checksums are in [`release-assets.json`](../../products/viewer/release-assets.json).
+- **Walkthrough video (MP4, 2:01, 1280 × 720, 24 fps): not published yet.** It is too large for git and goes to
+  the GitHub release `tacoma-3505-e-g-viewer-2026-12-14`, which doesn't exist yet. To publish it, from a checkout
+  with `gh` signed in:
+
+  ```bash
+  uv run bm run tacoma-3505-e-g/viewer video   # writes tacoma-3505-e-g-walkthrough.mp4 into this folder
+  uv run bm publish tacoma-3505-e-g/viewer projects/tacoma-3505-e-g/deliverables/viewer/tacoma-3505-e-g-walkthrough.mp4
+  ```
+
+  Then commit [`release-assets.json`](../../products/viewer/release-assets.json), which `bm publish` fills in with
+  the file's size and checksum, and replace this item with the download link `bm publish` prints.
 - [`index.html`](index.html) and [`model.json`](model.json): the viewer. Serve the folder, then open
   http://127.0.0.1:8000/ (it loads three.js from jsDelivr, so it needs a connection):
 
