@@ -21,7 +21,7 @@ description: Upgrade a VDC/BIM/CAD scene in Blender 5.x into a high-end path-tra
 - **Where it runs:** `scene.cycles.device = 'GPU'` only on RunPod (`products/*/runpod_*.sh`). This laptop and CI
   render on CPU; for CPU previews set the device to `'CPU'` and lower the resolution and samples.
 - **`device = 'GPU'` alone is not enough headless.** Script 2 never enables a compute device, so Cycles quietly
-  renders on CPU. Use `configure_device()` in `projects/highland/products/walkthrough/cinema.py`: it sets
+  renders on CPU. Use `configure_device()` in `src/bmodels/blender_util.py` (or `projects/highland/products/walkthrough/cinema.py`): it sets
   `compute_device_type` (`OPTIX`/`CUDA`), enables the devices and exits if none is found, so it never falls back
   silently.
 - **House example:** `projects/highland/products/walkthrough/` (`CINEMA.md`, `cinema.shots.json`, `cinema.py`,
@@ -55,7 +55,7 @@ You are a visual artist, not just a code generator. A Python script that execute
 For EVERY camera shot and lighting setup you create, you MUST execute this closed-loop verification cycle before moving on:
 
 1. **Render a Fast Diagnostic Frame:**
-   Programmatically render the start, middle, and end frames of each shot at 50% resolution (`1920x1080`, `32` Cycles samples with OIDN enabled) to a temporary directory (`/tmp/vdc_audit_frame_XXXX.png`).
+   Programmatically render the start, middle, and end frames of each shot at 50% resolution (`1920x1080`, `32` Cycles samples with OIDN enabled) to your build diagnostics directory (`$BM_BUILD/diagnostics/vdc_audit_frame_XXXX.png`).
 2. **Visually Inspect the Output (Multimodal Vision + Histogram Check):**
    Load and inspect the rendered PNG image. Audit it against five strict visual criteria:
    - **Obstruction Check:** Is the camera clipped inside a wall, mullion, door, or ceiling?
@@ -620,7 +620,7 @@ API named below was checked against bpy 5.0.1 on 2026-11-06.
   walking slowly, motion-blurred. Never more than the space would really hold. In occupied-building films, people
   must not suggest residents in unsafe positions near work zones.
 - **Vegetation:** scatter with Geometry Nodes using Poly Haven or licensed plant assets, with density and scale
-  variation (±15%), and wind as a slow noise on a GN rotation. See the `scenario-blender-geometry-nodes` skill.
+  variation (±15%), and wind as a slow noise on a GN rotation.
 - **Licensing:** record every downloaded asset's source, license and checksum (`bmodels.polyhaven` writes the lock
   for Poly Haven). Prefer CC0 (Poly Haven, ambientCG). Megascans/Fab and paid people libraries have
   per-project terms, so check them before they appear in a client deliverable.
