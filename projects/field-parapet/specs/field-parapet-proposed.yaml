@@ -42,7 +42,7 @@ elements:
          status: assumed, basis: "5/8\" deck typical; not visible"}
       - {id: underlayment, label: "underlayment (REMAIN)", trade: roofing, material: membrane, rect: [12.0, -0.28, 36.0, -0.25],
          status: assumed, basis: "not visible"}
-      - {id: membrane_deck, label: "REC: self-adhered membrane at wall, 6\" on deck", peel: 1, trade: roofing, material: membrane,
+      - {id: membrane_deck, label: "REC: self-adhered membrane at wall, 12\" on deck", peel: 1, trade: roofing, material: membrane,
          rect: [0.0, -0.28, 12.0, -0.25], status: assumed, basis: "recommendation, not in stated scope"}
       - {id: membrane_wall, label: "REC: membrane turned up wall 4\"", peel: 1, trade: roofing, material: membrane,
          rect: [0.0, -0.25, 0.04, 4.0], status: assumed, basis: "recommendation, not in stated scope"}
@@ -91,7 +91,7 @@ checks:
     min: 1.5
     source: MFR
   - between: [coping_leg_roof, z0, siding_new, z1]
-    label: "siding top above coping leg bottom (siding must tuck under the drip) "
+    label: "siding top above coping leg bottom (siding must tuck under the drip)"
     min: 0.5
     source: S1
 

@@ -17,13 +17,13 @@ from typing import ClassVar
 
 import bmesh
 import bpy
-import yaml
 from mathutils import Vector
+from shapely.geometry import MultiPoint
 
+from bmodels import spec as spec_mod
 from bmodels.spec import FACE_ROT, STATUS_COLORS
 from bmodels.spec import validate_room as validate
-
-IN = 0.0254
+from bmodels.util import IN, validate_image_nonblank
 
 # ----------------------------------------------------------------------------- materials
 _M = {}
@@ -438,7 +438,7 @@ def build_armchair(spec):
     leg = 7
     for sx in (-1, 1):
         for sy in (-1, 1):
-            f.c("chair_leg", "wood_legs", sx * (w / 2 - 4), sy * (d / 2 - 4), 0, 1.0, leg + 1, r2=0.6, seg=10, rot=(sy * 7, -sx * 7, 0))
+            f.c("chair_leg", "wood_legs", sx * (w / 2 - 4), sy * (d / 2 - 4), 0.2, 1.0, leg + 0.8, r2=0.6, seg=10, rot=(sy * 7, -sx * 7, 0))
     f.b("chair_seat", "fabric_light", 0, 2, leg, w - 2, d - 6, 8, bevel=2.0, seg=3)
     f.b("chair_back", "fabric_light", 0, -(d / 2 - 4), leg + 2, w, 8, it["size"][2] - leg - 2, bevel=3.0, seg=3, rot=(-8, 0, 0))
     for sx in (-1, 1):
@@ -508,13 +508,13 @@ def build_plant(spec):
     import random
     rnd = random.Random(7)
     for i in range(11):
-        a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(1, 5)
+        a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0.8, 2.8)
         top = rnd.uniform(26, 42)
         sx, sy = r * math.cos(a), r * math.sin(a)
         f.c("stem", "stem", sx / 2, sy / 2, 11, 0.4, top - 11, seg=6)
-        lx, ly = sx + math.cos(a) * 3.0, sy + math.sin(a) * 3.0
+        lx, ly = sx + math.cos(a) * 1.6, sy + math.sin(a) * 1.6
         rotz = math.degrees(a)
-        f.p("leaf", sph_bm(5.8, 4.4, 0.35, 14, 8), "leaf", lx, ly, top, rot=(rnd.uniform(-25, 15), rnd.uniform(-20, 20), rotz), smooth=True)
+        f.p("leaf", sph_bm(3.8, 2.8, 0.35, 14, 8), "leaf", lx, ly, top, rot=(rnd.uniform(-25, 15), rnd.uniform(-20, 20), rotz), smooth=True)
 
 
 def build_art(spec):
@@ -720,20 +720,30 @@ def render(cam, path, res, samples, engine_opts=None):
     bpy.ops.render.render(write_still=True)
 
 
-def img_stats(path):
-    img = bpy.data.images.load(str(path))
-    px = list(img.pixels)[:: 4 * 11]
-    bpy.data.images.remove(img)
-    mean = sum(px) / len(px)
-    var = sum((p - mean) ** 2 for p in px) / len(px)
-    return mean, var
-
-
 # ----------------------------------------------------------------------------- verification
+def body_verts_in(objs):
+    dg = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for o in objs:
+        if o.type != "MESH" or o.data is None:
+            continue
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        try:
+            if len(me.vertices):
+                mw = o.matrix_world
+                pts.extend((mw @ v.co) / IN for v in me.vertices)
+        finally:
+            ev.to_mesh_clear()
+    if not pts:
+        pts = [(o.matrix_world @ Vector(c)) / IN for o in objs for c in o.bound_box]
+    return pts
+
+
 def bbox_in(objs):
-    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
-    lo = [min(p[i] for p in pts) / IN for i in range(3)]
-    hi = [max(p[i] for p in pts) / IN for i in range(3)]
+    pts = body_verts_in(objs)
+    lo = [min(p[i] for p in pts) for i in range(3)]
+    hi = [max(p[i] for p in pts) for i in range(3)]
     return lo, hi
 
 
@@ -741,7 +751,7 @@ def verify(spec):
     res = []
     tol = spec.get("tolerance_in", 0.25)
     by_item = {}
-    for name, o, iid, g in Ctx.built:
+    for _name, o, iid, _g in Ctx.built:
         by_item.setdefault(iid, []).append(o)
     for c in spec["checks"]:
         k = c["kind"]
@@ -749,58 +759,120 @@ def verify(spec):
             for it in spec["items"]:
                 objs = by_item.get(it["id"], [])
                 if not objs:
-                    res.append({"check": f"built {it['id']}", "ok": False, "expected": "objects", "actual": 0}); continue
-                body = [o for o in objs if o["group"] != "living_detail"] or objs
+                    res.append({"check": f"built {it['id']}", "ok": False, "expected": "objects", "actual": 0})
+                    continue
+                body = [o for o in objs if o.get("group") != "living_detail"] or objs
                 lo, hi = bbox_in(body)
                 if it.get("yaw"):      # rotated item: check the center only (3in), not the axis-aligned box
-                    cx = (lo[0] + hi[0]) / 2; cy = (lo[1] + hi[1]) / 2
-                    ex = it["at"][0] + it["size"][0] / 2; ey = it["at"][1] + it["size"][1] / 2
-                    res.append({"check": f"center {it['id']} (in)", "expected": [ex, ey], "actual": [round(cx, 1), round(cy, 1)], "ok": abs(cx - ex) <= 3 and abs(cy - ey) <= 3})
+                    cx = (lo[0] + hi[0]) / 2
+                    cy = (lo[1] + hi[1]) / 2
+                    ex = it["at"][0] + it["size"][0] / 2
+                    ey = it["at"][1] + it["size"][1] / 2
+                    res.append({
+                        "check": f"center {it['id']} (in)",
+                        "expected": [ex, ey],
+                        "actual": [round(cx, 1), round(cy, 1)],
+                        "ok": abs(cx - ex) <= 3 and abs(cy - ey) <= 3,
+                    })
                     continue
                 t = it.get("env_tol", tol)
-                exp_lo = it["at"]; exp_hi = [a_ + s_ for a_, s_ in zip(it["at"], it["size"])]
+                exp_lo = it["at"]
+                exp_hi = [a_ + s_ for a_, s_ in zip(it["at"], it["size"])]
                 ok = all(abs(l - e) <= t for l, e in zip(lo, exp_lo)) and all(abs(h - e) <= t for h, e in zip(hi, exp_hi))
-                res.append({"check": f"body {it['id']} min/max corner (in)" + (f" tol {t}" if t != tol else ""), "expected": [exp_lo, exp_hi],
-                            "actual": [[round(v, 2) for v in lo], [round(v, 2) for v in hi]], "ok": ok})
+                res.append({
+                    "check": f"body {it['id']} min/max corner (in)" + (f" tol {t}" if t != tol else ""),
+                    "expected": [exp_lo, exp_hi],
+                    "actual": [[round(v, 2) for v in lo], [round(v, 2) for v in hi]],
+                    "ok": ok,
+                })
         elif k == "room_extents":
-            fl = next(o for n, o, i, g in Ctx.built if n == "floor"); ce = next(o for n, o, i, g in Ctx.built if n == "ceiling")
-            wl = next(o for n, o, i, g in Ctx.built if n == "wall_left_TV"); wr = next(o for n, o, i, g in Ctx.built if n == "wall_right_kitchen")
-            wf = next(o for n, o, i, g in Ctx.built if n == "wall_front_UNSEEN"); wa = next(o for n, o, i, g in Ctx.built if n == "wall_art_a")
+            fl = next(o for n, o, i, g in Ctx.built if n == "floor")
+            ce = next(o for n, o, i, g in Ctx.built if n == "ceiling")
+            wl = next(o for n, o, i, g in Ctx.built if n == "wall_left_TV")
+            wr = next(o for n, o, i, g in Ctx.built if n == "wall_right_kitchen")
+            wf = next(o for n, o, i, g in Ctx.built if n == "wall_front_UNSEEN")
+            wa = next(o for n, o, i, g in Ctx.built if n == "wall_art_a")
             (_l1, h1), (l2, _h2) = bbox_in([wl]), bbox_in([wr])
             (_l3, h3), (l4, _h4) = bbox_in([wf]), bbox_in([wa])
             (_l5, h5), (l6, _h6) = bbox_in([fl]), bbox_in([ce])
             got = [round(l2[0] - h1[0], 2), round(l4[1] - h3[1], 2), round(l6[2] - h5[2], 2)]
-            res.append({"check": "interior clear x,y,z (in)", "expected": c["expect"], "actual": got, "ok": all(abs(a - b) <= tol for a, b in zip(got, c["expect"]))})
+            res.append({
+                "check": "interior clear x,y,z (in)",
+                "expected": c["expect"],
+                "actual": got,
+                "ok": all(abs(a - b) <= tol for a, b in zip(got, c["expect"])),
+            })
         elif k == "gap":
-            bbox_in(by_item[c["a"]]); bbox_in(by_item[c["b"]])
+            a_objs = [o for o in by_item[c["a"]] if o.get("group") != "living_detail"] or by_item[c["a"]]
+            b_objs = [o for o in by_item[c["b"]] if o.get("group") != "living_detail"] or by_item[c["b"]]
+            a_lo, a_hi = bbox_in(a_objs)
+            b_lo, b_hi = bbox_in(b_objs)
             ax = {"x": 0, "y": 1}[c["axis"]]
-            it_a, it_b = item(spec, c["a"]), item(spec, c["b"])
-            a_max = it_a["at"][ax] + it_a["size"][ax]; b_min = it_b["at"][ax]
-            got = round(b_min - a_max if b_min >= a_max else it_a["at"][ax] - (it_b["at"][ax] + it_b["size"][ax]), 2)
-            res.append({"check": f"gap {c['a']}→{c['b']} along {c['axis']} (in) — {c.get('note','')}", "expected": c["expect"], "actual": got, "ok": abs(got - c["expect"]) <= c.get("tol", tol)})
+            a_mid = (a_lo[ax] + a_hi[ax]) / 2
+            b_mid = (b_lo[ax] + b_hi[ax]) / 2
+            got = round(b_lo[ax] - a_hi[ax] if a_mid <= b_mid else a_lo[ax] - b_hi[ax], 2)
+            res.append({
+                "check": f"gap {c['a']}→{c['b']} along {c['axis']} (in) — {c.get('note', '')}",
+                "expected": c["expect"],
+                "actual": got,
+                "ok": abs(got - c["expect"]) <= c.get("tol", tol),
+            })
         elif k == "hall_width":
-            a = next(o for n, o, i, g in Ctx.built if n == "hall_wall_L"); b = next(o for n, o, i, g in Ctx.built if n == "hall_wall_R")
+            a = next(o for n, o, i, g in Ctx.built if n == "hall_wall_L")
+            b = next(o for n, o, i, g in Ctx.built if n == "hall_wall_R")
             got = round(bbox_in([b])[0][0] - bbox_in([a])[1][0], 2)
-            res.append({"check": "hall clear width (in)", "expected": c["expect"], "actual": got, "ok": abs(got - c["expect"]) <= c.get("tol", tol)})
+            res.append({
+                "check": "hall clear width (in)",
+                "expected": c["expect"],
+                "actual": got,
+                "ok": abs(got - c["expect"]) <= c.get("tol", tol),
+            })
         elif k == "no_overlap":
-            boxes = {i: item(spec, i) for i in c["items"]}
+            hulls = {}
             bad = []
-            ids = list(boxes)
+            for iid in c["items"]:
+                objs = by_item.get(iid, [])
+                if not objs:
+                    bad.append(f"missing:{iid}")
+                    continue
+                pts = [(p.x, p.y) for p in body_verts_in(objs)]
+                hulls[iid] = MultiPoint(pts).convex_hull
+            ids = [iid for iid in c["items"] if iid in hulls]
             for a in range(len(ids)):
                 for b in range(a + 1, len(ids)):
-                    A, B = boxes[ids[a]], boxes[ids[b]]
-                    ov = all(A["at"][ax] < B["at"][ax] + B["size"][ax] and B["at"][ax] < A["at"][ax] + A["size"][ax] for ax in (0, 1))
-                    if ov:
-                        bad.append(f"{ids[a]}×{ids[b]}")
-            res.append({"check": "footprints do not intersect", "expected": "none", "actual": bad or "none", "ok": not bad})
-    # inside-room containment
+                    area = hulls[ids[a]].intersection(hulls[ids[b]]).area
+                    if area > 1e-2:
+                        bad.append(f"{ids[a]}×{ids[b]} ({area:.2f} sq.in)")
+            res.append({
+                "check": "footprints do not intersect",
+                "expected": "none",
+                "actual": bad or "none",
+                "ok": not bad,
+            })
+    # inside-room containment (from built mesh vertices)
     R = spec["room"]
     inside_bad = []
     for it in spec["items"]:
-        x, y, z = it["at"]; sx, sy, sz = it["size"]
-        if x < -0.01 or y < -0.01 or x + sx > R["width_in"] + 0.01 or y + sy > R["depth_in"] + 0.01 or z + sz > R["ceiling_in"]:
+        objs = by_item.get(it["id"], [])
+        if not objs:
             inside_bad.append(it["id"])
-    res.append({"check": "all items inside the room envelope", "expected": "none outside", "actual": inside_bad or "none", "ok": not inside_bad})
+            continue
+        lo, hi = bbox_in(objs)
+        if (
+            lo[0] < -0.01
+            or lo[1] < -0.01
+            or lo[2] < -0.01
+            or hi[0] > R["width_in"] + 0.01
+            or hi[1] > R["depth_in"] + 0.01
+            or hi[2] > R["ceiling_in"] + 0.01
+        ):
+            inside_bad.append(it["id"])
+    res.append({
+        "check": "all items inside the room envelope",
+        "expected": "none outside",
+        "actual": inside_bad or "none",
+        "ok": not inside_bad,
+    })
     return res
 
 
@@ -826,7 +898,7 @@ def main():
     ap.add_argument("--only", default="", help="comma list of render names to run")
     a = ap.parse_args()
     sp = Path(a.spec)
-    spec = yaml.safe_load(sp.read_text())
+    spec = spec_mod.load(sp)
     name = sp.stem
     out = Path(a.out) / name; out.mkdir(parents=True, exist_ok=True)
     errs = validate(spec)
@@ -945,9 +1017,10 @@ def render_all(spec, out, name, quality, only):
     set_visibility(set())
     # sanity: no blank render
     for fn in files:
-        _mean, var = img_stats(out / fn)
-        if var < 1e-5:
-            print("BLANK RENDER:", fn); sys.exit(1)
+        try:
+            validate_image_nonblank(out / fn)
+        except ValueError as exc:
+            print("BLANK RENDER:", fn, exc); sys.exit(1)
     return files
 
 

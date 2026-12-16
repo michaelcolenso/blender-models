@@ -3,6 +3,6 @@ name: "3505 E G St, Tacoma WA (listing photos)"
 address: "3505 E G St, Tacoma WA 98404"
 client: ""
 building_type: "single-family, two-story wood-frame (built 2008 per an unverified public summary)"
-scope: "existing exterior shell (massing) and interior architecture by floor (no furniture), from MLS listing photos (NWMLS 2458543); no drawings, no site visit"
+scope: "existing exterior shell (massing), interior architecture by floor, and seller's furniture from MLS listing photos (NWMLS 2458543); no drawings, no site visit"
 units: imperial        # specs are in inches
 release_tag_prefix: "tacoma-3505-e-g"   # GitHub Release tags for large outputs: <prefix>-<product>-<yyyy-mm-dd>

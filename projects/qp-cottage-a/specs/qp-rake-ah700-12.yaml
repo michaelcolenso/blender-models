@@ -1,13 +1,13 @@
 # AH700 detail 12 — RAKE DETAIL (1 1/2" = 1'-0"), QP Cottage Duplex A.
 # Section frame, inches: X from fascia outer face (0) toward the wall; Z = 0 at underside of roof
-# sheathing (top of lookouts), plumb. Swept 48" along the rake at the side-gable pitch.
+# sheathing (top of lookouts), plumb. Swept 60" along the rake at the side-gable pitch.
 # Sizes are the CALLOUT actual sizes; positions come from the drawing (raster at 16 px/in,
 # scale verified from the 1'-6" string: 106.5 pt/ft vs 108 nominal — sheet plots 1.4% small).
 project: QP Cottage A — rake detail AH700/12
 tolerance_in: 0.125
 
 basis_of_record:
-  documents: "AH700 detail 12, AH202, SH202, AT300, SH412. Drawings only; revision/date not recorded in this spec."
+  documents: "AH700 detail 12, AH202, SH202, AT300, SH412 (Construction Documents, 2nd review 26 JUN 2017). Drawings only."
   kind: design_intent
   field_verified: unknown
   note: "Section detail from the QP Cottage A drawing set. No field measurement recorded in this spec."
@@ -29,11 +29,11 @@ elements:
          status: confirmed, source: SH202, callout: "5/8\" APA rated roof sheathing"}
       - {id: underlayment, peel: 5, trade: roofing, material: membrane, rect: [0.0, 0.625, 34.0, 0.685],
          status: confirmed, source: AH700, callout: "ice & water shield at roof edge + 15# felt (thickness visual)"}
-      - {id: rake_edge_flashing, peel: 6, label: "prefinished metal rake edge flashing", peel: 4, trade: roofing, material: flashing, source: AH700, status: provisional,
+      - {id: rake_edge_flashing, peel: 5, label: "prefinished metal rake edge flashing", trade: roofing, material: flashing, source: AH700, status: provisional,
          callout: "prefinished metal rake edge flashing over 15# felt",
          basis: "leg lengths not dimensioned — 2\" deck leg, 2 1/2\" face leg with kick, typical",
          polygon: [[2.0, 0.725], [-0.04, 0.725], [-0.04, -1.9], [-0.45, -2.2], [-0.42, -2.24], [0.0, -1.94], [0.0, 0.685], [2.0, 0.685]]}
-      - {id: shingles, peel: 6, label: "asphalt shingles", peel: 5, trade: roofing, material: shingles, rect: [-0.375, 0.725, 34.0, 0.975],
+      - {id: shingles, peel: 6, label: "asphalt shingles", trade: roofing, material: shingles, rect: [-0.375, 0.725, 34.0, 0.975],
          status: assumed, basis: "asphalt shingles (AH500 'A'); 1/4\" thickness and 3/8\" overhang past flashing are typical, not drawn to scale"}
       # --- rake framing ---
       - {id: fascia, peel: 3, trade: trim, material: trim, rect: [0.0, -8.625, 1.0, 0.625],

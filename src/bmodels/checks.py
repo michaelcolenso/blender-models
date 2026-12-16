@@ -1,5 +1,6 @@
 """Repo checks behind `bm check`: spec provenance, site/product metadata, file sizes, markdown links, ruff lint."""
 import fnmatch
+import json
 import re
 import subprocess
 import sys
@@ -29,6 +30,30 @@ def specs():
         except (yaml.YAMLError, KeyError, TypeError, AttributeError) as e:  # malformed YAML / missing top-level keys
             errs = [f"unreadable: {e}"]
         errors += [f"{sp.relative_to(ROOT)}: {e}" for e in errs]
+    return errors
+
+
+def cie_states():
+    from cie.model import ProjectState
+    from cie.validate import validate_project_state, validate_schema
+
+    errors = []
+    for path in sorted((ROOT / "projects").glob("*/state/project-state.json")):
+        rel = path.relative_to(ROOT)
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError) as e:
+            errors.append(f"{rel}: unreadable JSON: {e}")
+            continue
+        schema_errs = validate_schema(data)
+        if schema_errs:
+            errors += [f"{rel}: {e}" for e in schema_errs]
+            continue
+        try:
+            errs = validate_project_state(ProjectState.from_dict(data))
+        except (KeyError, TypeError, ValueError) as e:
+            errs = [f"invalid state: {e}"]
+        errors += [f"{rel}: {e}" for e in errs]
     return errors
 
 
@@ -93,7 +118,10 @@ def links():
     for f in _git("ls-files", "*.md"):
         if not f or f in allow or f.startswith("templates/"):  # templates hold {{placeholder}} links
             continue
-        text = re.sub(r"```.*?```", "", (ROOT / f).read_text(errors="ignore"), flags=re.DOTALL)
+        path = ROOT / f
+        if not path.is_file():
+            continue
+        text = re.sub(r"```.*?```", "", path.read_text(errors="ignore"), flags=re.DOTALL)
         for m in LINK.finditer(text):
             url = m.group(1)
             if re.match(r"[a-z][a-z0-9+.-]*:", url) or url.startswith("#"):

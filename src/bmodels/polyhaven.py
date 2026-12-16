@@ -21,7 +21,6 @@ from bmodels.paths import ROOT
 
 LOCK = None  # set by the project before lock()/fetch()
 CACHE = ROOT/'build/assets/polyhaven'
-I = .0254
 TEXTURES = {}  # id: resolution
 MAPS = {'diff': 'Diffuse', 'rough': 'Rough', 'disp': 'Displacement'}
 MODELS = {}    # id: resolution
@@ -30,7 +29,7 @@ API = 'https://api.polyhaven.com'
 
 
 def api(path):
-    req = urllib.request.Request(API+path, headers={'User-Agent': 'highland-cinema-build'})
+    req = urllib.request.Request(API+path, headers={'User-Agent': 'bmodels'})
     return json.loads(urllib.request.urlopen(req, timeout=60).read())
 
 
@@ -79,14 +78,14 @@ def fetch():
             have = tmp.stat().st_size if tmp.exists() else 0
             if have >= f['size']:
                 break
-            req = urllib.request.Request(f['url'], headers={'User-Agent': 'highland-cinema-build', 'Range': f'bytes={have}-'})
+            req = urllib.request.Request(f['url'], headers={'User-Agent': 'bmodels', 'Range': f'bytes={have}-'})
             try:
                 with urllib.request.urlopen(req, timeout=300) as r, open(tmp, 'ab' if have and r.status == 206 else 'wb') as out:
                     out.writelines(iter(lambda: r.read(1 << 20), b''))
             except (OSError, http.client.HTTPException) as e:
                 print(f'retry {attempt+1} {f["path"]}: {e}', flush=True)
-        if md5(tmp) != f['md5']:
-            tmp.unlink(); raise SystemExit(f'Checksum mismatch for {f["url"]}')
+        if not tmp.exists() or md5(tmp) != f['md5']:
+            tmp.unlink(missing_ok=True); raise SystemExit(f'Download/checksum failed for {f["url"]}')
         tmp.rename(path)
     return data
 
@@ -181,13 +180,13 @@ def library(scene, data):
             if o is not None and o.type in ('MESH', 'EMPTY', 'CURVE') and keep(o.name):
                 col.objects.link(o)
         # Instance origin at the footprint centre, on the lowest point.
+        bpy.context.view_layer.update()
         meshes = [o for o in col.objects if o.type == 'MESH']
         pts = [o.matrix_world@__import__('mathutils').Vector(c) for o in meshes for c in o.bound_box]
         lo = [min(p[k] for p in pts) for k in range(3)]; hi = [max(p[k] for p in pts) for k in range(3)]
         col.instance_offset = ((lo[0]+hi[0])/2, (lo[1]+hi[1])/2, lo[2])
         col['source'] = f'Poly Haven {mid} ({res}), CC0'
         out[mid] = (col, [hi[k]-lo[k] for k in range(3)])
-    bpy.context.view_layer.update()
     for lc in bpy.context.view_layer.layer_collection.children:
         if lc.collection == root:
             lc.exclude = True
