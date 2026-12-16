@@ -47,7 +47,7 @@ items:   # main footprints. 'faces' = direction the front faces. at = min corner
   - {id: rug,          group: living, at: [12, 46, 0],   size: [76, 108, 0.5], faces: "+y"}
   - {id: tv_console,   group: living, at: [0, 100, 0],   size: [18, 48, 24], faces: "+x"}
   - {id: tv,           group: living, at: [6, 95.5, 28], size: [2, 57, 33.5], faces: "+x"}
-  - {id: armchair,     group: living, at: [4, 44, 0],    size: [34, 34, 31], faces: "+x", yaw: 30}
+  - {id: armchair,     group: living, at: [6.5, 41, 0],  size: [34, 34, 31], faces: "+x", yaw: 30}
   - {id: side_basket,  group: living_detail, at: [3, 82, 0], size: [15, 15, 14], faces: "+x"}
   - {id: ottoman,      group: living, at: [106, 70, 0],  size: [22, 24, 17], faces: "-x"}
   - {id: lamp_table,   group: living, at: [102, 146, 0], size: [14, 14, 36], faces: "-x"}   # 22in table + ~14in lamp
@@ -73,11 +73,12 @@ checks:   # internal-consistency checks (builder fidelity + clearances); none ar
   - {kind: no_overlap, items: [sofa, chaise, coffee_table, armchair, tv_console, ottoman, lamp_table, cat_tree, fridge, range, base_cabs, plant], note: "footprints do not intersect"}
 
 review:
-  date: 2026-12-01
+  date: 2026-12-16
   by: "Antigravity (visual review of CPU Cycles review renders)"
   views: [review_plan, review_iso, review_front]
   note: >
-    Plan and iso views show clean furniture clearance, hallway stub, and provenance split (211 provisional, 83
-    assumed; 0 confirmed). Note in review_front: hiding wall_left leaves the wall-mounted diptych art and string
-    lights floating in front of the camera, partially occluding the center kitchen/sofa view. Reference photo P1
-    not present in sources/, so no photo-match comparison was performed.
+    Plan, iso, and front renders inspected after shifting armchair to [6.5, 41, 0], raising tilted chair leg bases,
+    and tightening plant leaf spread: armchair clears wall_left_TV and coffee_table cleanly, chair legs seat flush
+    above z=0, plant foliage stays clear of cat_tree, and provenance counts match (211 provisional, 83 assumed,
+    0 confirmed). Note in review_front: hiding wall_left_TV still leaves art_diptych and string lights floating
+    between camera and kitchen. Reference photo P1 not present in sources/, so no photo-match comparison ran.

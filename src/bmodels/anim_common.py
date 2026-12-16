@@ -2,18 +2,7 @@
 import subprocess
 from pathlib import Path
 
-
-def fit_font(draw, text, path, size, max_w, min_size=12):
-    from PIL import ImageFont
-    while size >= min_size:
-        try:
-            f = ImageFont.truetype(path, size)
-        except OSError:
-            return ImageFont.load_default()
-        if draw.textlength(text, font=f) <= max_w:
-            return f
-        size -= 1
-    return ImageFont.truetype(path, min_size)
+from bmodels.util import fit_font
 
 
 def current_step(timeline, fr):
@@ -25,7 +14,7 @@ def current_step(timeline, fr):
     return idx
 
 
-def caption(png, fr, timeline, title, footer="model — see report for provenance"):
+def caption(png, fr, timeline, title, footer="Illustrative, not a contract document — see report for provenance"):
     from PIL import Image, ImageDraw
     im = Image.open(png).convert("RGB"); d = ImageDraw.Draw(im)
     rx, ry = im.size
@@ -33,10 +22,10 @@ def caption(png, fr, timeline, title, footer="model — see report for provenanc
     cap = timeline[i][2]
     band = ry // 6
     d.rectangle([0, ry - band, rx, ry], fill=(255, 255, 255))
-    fb = fit_font(d, cap, "DejaVuSans-Bold.ttf", max(18, ry // 22), rx - 32)
+    fb = fit_font(d, cap, max(18, ry // 22), rx - 32, bold=True)
     d.text((16, ry - band + 8), cap, fill=(20, 20, 20), font=fb)
     sub = f"{title}   ·   step {i}/{len(timeline) - 1}   ·   {footer}"
-    fs = fit_font(d, sub, "DejaVuSans.ttf", max(14, ry // 34), rx - 32, 10)
+    fs = fit_font(d, sub, max(14, ry // 34), rx - 32, min_size=10)
     d.text((16, ry - ry // 14), sub, fill=(110, 110, 110), font=fs)
     im.save(png)
 

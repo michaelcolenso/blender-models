@@ -14,13 +14,15 @@ not proof.
 import argparse
 import math
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import bpy
 import cv2
 import numpy as np
 import pymupdf as fitz
 
-IN = 0.0254
+from bmodels.util import IN
 
 
 def elevation(pdf, page, clip, pt_per_ft):
@@ -39,7 +41,10 @@ def render_view(blend, view, width_in, height_in, z_floor_px):
     sc.view_settings.view_transform = "Standard"
     sc.render.resolution_x, sc.render.resolution_y = int(width_in), int(height_in)
     sc.render.film_transparent = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
     cd = bpy.data.cameras.new("ov"); cd.type = "ORTHO"; cd.ortho_scale = width_in * IN
+    cd.sensor_fit = "HORIZONTAL"
     cam = bpy.data.objects.new("ov", cd); sc.collection.objects.link(cam); sc.camera = cam
     # image row z_floor_px corresponds to z=0 ; camera centred vertically on image
     zc = (z_floor_px - height_in / 2) * IN  # z at image centre
@@ -47,11 +52,17 @@ def render_view(blend, view, width_in, height_in, z_floor_px):
         cam.location = (0, -60, zc); cam.rotation_euler = (math.radians(90), 0, 0)
     elif view == "rear":
         cam.location = (0, 60, zc); cam.rotation_euler = (math.radians(90), 0, math.radians(180))
+    elif view == "left":
+        cam.location = (-60, 0, zc); cam.rotation_euler = (math.radians(90), 0, math.radians(-90))
     elif view == "right":
         cam.location = (60, 0, zc); cam.rotation_euler = (math.radians(90), 0, math.radians(90))
-    sc.render.filepath = "/tmp/_ov.png"
-    bpy.ops.render.render(write_still=True)
-    img = cv2.imread("/tmp/_ov.png", cv2.IMREAD_UNCHANGED)
+    else:
+        raise ValueError(f"Unsupported view {view!r}; expected front, rear, left, or right")
+    with TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "_ov.png"
+        sc.render.filepath = str(tmp)
+        bpy.ops.render.render(write_still=True)
+        img = cv2.imread(str(tmp), cv2.IMREAD_UNCHANGED)
     rgb = cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2GRAY)
     edges = cv2.Canny(rgb, 20, 60) > 0
     sil = img[:, :, 3] > 0
@@ -70,9 +81,19 @@ def main():
     H, W = ink.shape
     fr = a.floor_row if a.floor_row is not None else int(np.argmax(ink.sum(1)))
     cc = a.center_col if a.center_col is not None else W // 2
-    # render with building centre at image centre column, then shift
+    # render with building centre at image centre column, then shift without wraparound
     edges = render_view(a.blend, a.view, W, H, fr)
-    edges = np.roll(edges, cc - W // 2, axis=1)
+    shift = cc - W // 2
+    if abs(shift) >= W:
+        edges = np.zeros_like(edges)
+    elif shift > 0:
+        shifted = np.zeros_like(edges)
+        shifted[:, shift:] = edges[:, : W - shift]
+        edges = shifted
+    elif shift < 0:
+        shifted = np.zeros_like(edges)
+        shifted[:, : W + shift] = edges[:, -shift:]
+        edges = shifted
     near = cv2.dilate(ink.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0  # within 2 in
     agree = (edges & near).sum() / max(edges.sum(), 1)
     out = np.full((H, W, 3), 255, np.uint8)

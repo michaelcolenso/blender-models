@@ -9,13 +9,16 @@ Reports: share of model edge pixels within 1/8 in of drawing ink.
      --out build/<name>/overlay_section.png
 """
 import argparse
+import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import bpy
 import cv2
 import numpy as np
 import pymupdf as fitz
 
-IN = 0.0254
+from bmodels.util import IN
 
 
 def main():
@@ -43,17 +46,21 @@ def main():
     sc.render.engine = "CYCLES"; sc.cycles.samples = 8; sc.cycles.device = "CPU"
     sc.view_settings.view_transform = "Standard"; sc.render.film_transparent = True
     sc.render.resolution_x, sc.render.resolution_y = W, H
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
     w = bpy.data.worlds.new("w"); sc.world = w
     w.node_tree.nodes["Background"].inputs[1].default_value = 1.5
     cd = bpy.data.cameras.new("sec"); cd.type = "ORTHO"; cd.ortho_scale = (W / ppi) * IN
+    cd.sensor_fit = "HORIZONTAL"
     d = 1.0
     cd.clip_start = d - 0.0005; cd.clip_end = d + 0.3 * IN
     cam = bpy.data.objects.new("sec", cd); sc.collection.objects.link(cam); sc.camera = cam
     cx_in = (W / 2 - ocol) / ppi; cz_in = (orow - H / 2) / ppi
-    import math
     cam.location = (cx_in * IN, -d, cz_in * IN); cam.rotation_euler = (math.radians(90), 0, 0)
-    sc.render.filepath = "/tmp/_sec.png"; bpy.ops.render.render(write_still=True)
-    img = cv2.imread("/tmp/_sec.png", cv2.IMREAD_UNCHANGED)
+    with TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "_sec.png"
+        sc.render.filepath = str(tmp); bpy.ops.render.render(write_still=True)
+        img = cv2.imread(str(tmp), cv2.IMREAD_UNCHANGED)
     alpha = img[:, :, 3] > 0
     gray = cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2GRAY)
     edges = (cv2.Canny(gray, 15, 45) > 0) | (cv2.morphologyEx(alpha.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 0)

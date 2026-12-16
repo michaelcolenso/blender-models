@@ -1,37 +1,23 @@
 """Render a cataloged .blend scene using the pinned bpy Python runtime."""
 import argparse
-import hashlib
 import json
 import os
 import sys
 import time
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFont
 
+from bmodels.blender_util import configure_device
 from bmodels.render_assets import validate_scene_assets
 from bmodels.render_plan import CATALOG, PROFILES, ROOT, load_shots, select_shots
+from bmodels.util import sha256_file, validate_image_nonblank
 
-
-def sha256(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+sha256 = sha256_file
 
 
 def validate_image(path, width, height):
-    with Image.open(path) as image:
-        image.load()
-        if image.size != (width, height):
-            raise ValueError(f"Wrong image size: {image.size}, expected {(width, height)}")
-        if image.convert("RGBA").getchannel("A").getextrema()[1] == 0:
-            raise ValueError("Render is fully transparent")
-        deviation = max(ImageStat.Stat(image.convert("RGB").resize((128, 128))).stddev) / 255
-        if deviation < 0.003:
-            raise ValueError("Render appears blank (near-uniform pixels)")
-    return {"dimensions_ok": True, "nonblank": True, "pixel_stddev": round(deviation, 6)}
+    return validate_image_nonblank(path, expected_size=(width, height))
 
 
 def add_notice(source, destination, notice):
@@ -41,7 +27,7 @@ def add_notice(source, destination, notice):
         font = ImageFont.load_default(size=13)
         draw = ImageDraw.Draw(image)
         lines = []
-        for text in ("Illustrative coordination model - field verification required.", notice):
+        for text in ("Illustrative coordination model, not a contract document — field verification required.", notice):
             line = ""
             for word in text.split():
                 candidate = f"{line} {word}".strip()
@@ -58,22 +44,6 @@ def add_notice(source, destination, notice):
             draw.text((12, image.height + 8 + index * 18), line, font=font, fill="#222222")
         output.save(destination)
         return list(output.size)
-
-
-def configure_device(bpy, scene, backend):
-    scene.cycles.device = "CPU"
-    if backend == "CPU":
-        return
-    preferences = bpy.context.preferences.addons["cycles"].preferences
-    preferences.compute_device_type = backend
-    preferences.get_devices()
-    found = False
-    for device in preferences.devices:
-        device.use = device.type == backend
-        found |= device.use
-    if not found:
-        raise ValueError(f"No {backend} device found; refusing to fall back to CPU")
-    scene.cycles.device = "GPU"
 
 
 def render(args, report):

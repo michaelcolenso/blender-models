@@ -29,6 +29,7 @@ from cie.model import (
 )
 from cie.scenario import aggregate_unit_case, allowance_delta
 from cie.validate import assert_valid_project_state
+from cie.version import SCHEMA_VERSION
 
 PROJECT = "meydenbauer-b"
 ROOT = Path(__file__).parents[1]
@@ -537,7 +538,7 @@ def build() -> ProjectState:
     )
 
     state = ProjectState(
-        schema_version="0.1.0",
+        schema_version=SCHEMA_VERSION,
         project_id=PROJECT,
         name="101 Meydenbauer, Building B",
         evidence=evidence,

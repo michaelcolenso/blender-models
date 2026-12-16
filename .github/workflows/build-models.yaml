@@ -2,10 +2,10 @@ name: Build & verify models
 
 on:
   pull_request:
-    paths: ["projects/*/specs/**", "projects/*/takeoff/**", "projects/*/project.yaml", "projects/*/products/**", "src/**", ".github/workflows/build-models.yaml", ".github/actions/**", "pyproject.toml", "uv.lock"]
+    paths: ["projects/*/specs/**", "projects/*/takeoff/**", "projects/*/project.yaml", "projects/*/products/**", "projects/*/state/**", "schema/**", "templates/**", "src/**", ".github/workflows/build-models.yaml", ".github/actions/**", "pyproject.toml", "uv.lock"]
   push:
     branches: [main]
-    paths: ["projects/*/specs/**", "projects/*/takeoff/**", "projects/*/project.yaml", "projects/*/products/**", "src/**", ".github/workflows/build-models.yaml", ".github/actions/**", "pyproject.toml", "uv.lock"]
+    paths: ["projects/*/specs/**", "projects/*/takeoff/**", "projects/*/project.yaml", "projects/*/products/**", "projects/*/state/**", "schema/**", "templates/**", "src/**", ".github/workflows/build-models.yaml", ".github/actions/**", "pyproject.toml", "uv.lock"]
   workflow_dispatch:
     inputs:
       spec:
@@ -16,6 +16,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 concurrency:
   group: models-${{ github.ref }}
   cancel-in-progress: true
@@ -25,9 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-blender-env
 
@@ -55,7 +59,7 @@ jobs:
         run: |
           if [ "$EVENT" = "pull_request" ]; then bm check-products --changed "origin/$BASE_REF"; else bm check-products; fi
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: models-${{ github.sha }}

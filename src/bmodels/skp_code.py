@@ -12,12 +12,13 @@ by scope label prefix: NEW / REQ'D / REC.
 import json
 import sys
 
-import yaml
+from bmodels import spec as spec_mod
+from bmodels.util import scope_material_key
 
 MAT = {"osb": (184, 148, 97), "membrane": (38, 38, 41), "shingles": (80, 80, 84), "df_lumber": (196, 160, 110),
        "wrb": (237, 237, 242), "siding": (170, 168, 155), "flashing": (90, 84, 78), "pt_lumber": (150, 130, 90),
        "trim": (230, 227, 217), "rigid": (140, 179, 217), "gable_panel": (140, 145, 133)}
-SCOPE = {"NEW": (237, 107, 26), "REQ'D": (242, 199, 51), "REC": (64, 133, 224)}
+SCOPE = {"scope_new": (237, 107, 26), "scope_new_light": (237, 107, 26), "scope_req": (242, 199, 51), "scope_rec": (64, 133, 224)}
 
 BODY = r'''
 L = DATA["L"]; s = DATA["slope"]; step = DATA["step"]
@@ -73,24 +74,29 @@ result = {"parts": len(DATA["items"]), "instances": counts, "non_solid": bad}
 '''
 
 
+def _comp_rect(c):
+    if "rect" not in c:
+        raise ValueError(f"skp_code only supports rect components; {c.get('id')} uses polygon geometry")
+    return c["rect"]
+
+
 def main(ex_path, pr_path):
-    with open(ex_path) as f:
-        ex = yaml.safe_load(f)["elements"][0]
-    with open(pr_path) as f:
-        pr = yaml.safe_load(f)["elements"][0]
-    key = lambda c: (c["id"], tuple(c["rect"]), json.dumps(c.get("repeat")))
+    ex = spec_mod.load(ex_path)["elements"][0]
+    pr = spec_mod.load(pr_path)["elements"][0]
+    def key(c):
+        return (c["id"], tuple(_comp_rect(c)), json.dumps(c.get("repeat")))
     exk = {key(c) for c in ex["components"]}; prk = {key(c) for c in pr["components"]}
     items = []
     def add(c, layer, color):
         items.append({"id": c["id"], "label": c.get("label", c["id"]), "status": c["status"], "layer": layer,
-                      "rect": c["rect"], "repeat": c.get("repeat"), "color": list(color), "peel": c.get("peel", 0)})
+                      "rect": _comp_rect(c), "repeat": c.get("repeat"), "color": list(color), "peel": c.get("peel", 0)})
     for c in ex["components"]:
         add(c, "Shared" if key(c) in prk else "Existing", MAT.get(c.get("material"), (200, 200, 200)))
     for c in pr["components"]:
         if key(c) in exk:
             continue
-        lab = c.get("label", "")
-        col = next((v for k, v in SCOPE.items() if lab.startswith(k)), MAT.get(c.get("material"), (200, 200, 200)))
+        k_mat = scope_material_key(c.get("label", ""), c.get("material"))
+        col = SCOPE.get(k_mat, MAT.get(c.get("material"), (200, 200, 200)))
         add(c, "Proposed", col)
     data = {"name": ex["id"].replace("_existing", ""), "L": ex["path"]["length_in"],
             "slope": ex["path"].get("pitch", 0) / 12.0, "step": ex.get("cutaway_step_in", 0), "items": items}
