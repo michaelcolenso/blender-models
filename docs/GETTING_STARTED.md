@@ -27,12 +27,13 @@ uv run bm build sample/sample-bay --no-render   # checks only, fast
 uv run bm build sample/sample-bay               # checks + review renders (about a minute on the machine used for the 2026-11-08 run)
 ```
 
-Expected: `**PASS** — 20/20 checks` (11 confirmed, 1 provisional, 1 assumed element) and, in
+Expected: `**PASS** — 20/20 checks` (`16/16 checks` with `--no-render`, before the 4 blank-render guards; 11 confirmed, 1 provisional, 1 assumed element) and, in
 `build/sample/sample-bay/`: `report.md`, `report.json`, `.blend`, `.glb`, and four review PNGs. `build/` is git-ignored.
 
 Read `report.md`. It lists each check with its expected and actual value and `source`, the elements that are
-assumed, and a **Visual review** section. That section says `NOT RECORDED` until a person looks at the renders and
-records it in the spec's `review:` block. Passing checks is not a visual review.
+assumed, and a **Visual review** section. (`sample-bay.yaml` already records a visual review; a new spec created
+with `bm new` shows `Visual review: NOT RECORDED` until someone looks at its renders and records it in the spec's
+`review:` block. Passing checks is not a visual review.)
 
 Then open the PNGs. Each carries a strip under the image: "ILLUSTRATIVE: coordination model, not a contract document",
 the record kind, the field-verification status and the provenance counts. Colors: green confirmed, yellow provisional,
@@ -48,7 +49,7 @@ More in [media/README.md](media/README.md).
 
 ```bash
 uv run bm new onboarding-demo --name "SYNTHETIC onboarding demo" --type element
-uv run bm build onboarding-demo --no-render      # 20/20 checks
+uv run bm build onboarding-demo --no-render      # 16/16 checks
 ```
 
 In `projects/onboarding-demo/specs/onboarding-demo-element.yaml`, change the `rim` element from provisional to assumed
@@ -56,8 +57,10 @@ In `projects/onboarding-demo/specs/onboarding-demo-element.yaml`, change the `ri
 
 ```yaml
   - id: rim
+    trade: framing
     size: [97.5, 1.5, 9.25]
     at: [0, 121.5, 96]
+    material: pt_lumber
     status: assumed          # was: provisional + source: S2
 ```
 

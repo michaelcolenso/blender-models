@@ -91,7 +91,9 @@ class SpecTests(unittest.TestCase):
 
 class AssetTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmpdir.cleanup)
+        self.tmp = Path(self._tmpdir.name)
         self.downloads = self.tmp / "downloads"
         self.downloads.mkdir()
         (self.downloads / "film.mp4").write_bytes(b"film")
@@ -123,35 +125,54 @@ class AssetTests(unittest.TestCase):
         (self.downloads / "film.mp4").write_bytes(b"flim")
         self.assertFalse(assets.verify(self.manifest, [self.downloads]))
 
+    def test_pull_blocks_path_traversal(self):
+        bad_dest = self.tmp / "bad-dest.json"
+        data = json.loads(self.manifest.read_text())
+        data["assets"][0]["dest"] = "../escape.mp4"
+        bad_dest.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            assets.pull(bad_dest, extra_dirs=[self.downloads])
+        self.assertFalse((self.tmp.parent / "escape.mp4").exists())
+
+        bad_extract = self.tmp / "bad-extract.json"
+        data = json.loads(self.manifest.read_text())
+        data["assets"][1]["extract"] = {"pkg/model.blend": "../escape.blend"}
+        bad_extract.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            assets.pull(bad_extract, extra_dirs=[self.downloads])
+        self.assertFalse((self.tmp.parent / "escape.blend").exists())
+
 
 class NewSiteTests(unittest.TestCase):
     def test_new_site_from_template_validates(self):
-        tmp = Path(tempfile.mkdtemp())
-        old = cli.PROJECTS
-        cli.PROJECTS = tmp
-        try:
-            for kind in ("element", "detail"):
-                self.assertEqual(cli.main(["new", f"demo-{kind}", "--type", kind, "--name", "Demo"]), 0)
-                site = tmp / f"demo-{kind}"
-                self.assertIn('name: "Demo"', (site / "project.yaml").read_text())
-                self.assertTrue((site / "products/.gitkeep").exists())
-                s = spec.load(site / "specs" / f"demo-{kind}-{kind}.yaml")
-                self.assertEqual(spec.kind(s), kind)
-                self.assertEqual(spec.check(s), [])
-                self.assertNotIn("{{", (site / "README.md").read_text())
-        finally:
-            cli.PROJECTS = old
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            old = cli.PROJECTS
+            cli.PROJECTS = tmp
+            try:
+                for kind in ("element", "detail"):
+                    self.assertEqual(cli.main(["new", f"demo-{kind}", "--type", kind, "--name", "Demo"]), 0)
+                    site = tmp / f"demo-{kind}"
+                    self.assertIn('name: "Demo"', (site / "project.yaml").read_text())
+                    self.assertTrue((site / "products/.gitkeep").exists())
+                    s = spec.load(site / "specs" / f"demo-{kind}-{kind}.yaml")
+                    self.assertEqual(spec.kind(s), kind)
+                    self.assertEqual(spec.check(s), [])
+                    self.assertNotIn("{{", (site / "README.md").read_text())
+            finally:
+                cli.PROJECTS = old
 
     def test_large_new_file_is_blocked(self):
         BUILD.mkdir(exist_ok=True)
-        big = Path(tempfile.mkdtemp(dir=BUILD)) / "render.mp4"
-        big.write_bytes(b"0" * (2 * 1024 * 1024))
-        small = big.with_name("poster.png")
-        small.write_bytes(b"0" * 1024)
-        rel = lambda p: str(p.relative_to(ROOT))
-        errors = checks.large_files([rel(big), rel(small)])
-        self.assertEqual(len(errors), 1)
-        self.assertIn("bm publish", errors[0])
+        with tempfile.TemporaryDirectory(dir=BUILD) as tmp_str:
+            big = Path(tmp_str) / "render.mp4"
+            big.write_bytes(b"0" * (2 * 1024 * 1024))
+            small = big.with_name("poster.png")
+            small.write_bytes(b"0" * 1024)
+            rel = lambda p: str(p.relative_to(ROOT))
+            errors = checks.large_files([rel(big), rel(small)])
+            self.assertEqual(len(errors), 1)
+            self.assertIn("bm publish", errors[0])
 
     def test_inventory_lists_every_site_with_steps_and_deliverables(self):
         inv = {s["site"]: s for s in cli.inventory()}
@@ -268,18 +289,28 @@ class NewSiteTests(unittest.TestCase):
             run.assert_not_called()
 
     def test_add_product_scaffolds_a_runnable_check(self):
-        tmp = Path(tempfile.mkdtemp())
-        old = (project.PROJECTS, cli.PROJECTS)
-        project.PROJECTS = cli.PROJECTS = tmp
-        try:
-            cli.main(["new", "demo"])
-            self.assertEqual(cli.main(["add-product", "demo/film", "--kind", "film"]), 0)
-            p = project.product("demo/film")
-            self.assertEqual(p.meta["kind"], "film")
-            self.assertTrue(p.deliverables.is_dir())
-            self.assertEqual(cli.main(["run", "demo/film", "check"]), 0)
-        finally:
-            project.PROJECTS, cli.PROJECTS = old
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            old = (project.PROJECTS, cli.PROJECTS)
+            project.PROJECTS = cli.PROJECTS = tmp
+            try:
+                cli.main(["new", "demo"])
+                self.assertEqual(cli.main(["add-product", "demo/film", "--kind", "film"]), 0)
+                p = project.product("demo/film")
+                self.assertEqual(p.meta["kind"], "film")
+                self.assertTrue(p.deliverables.is_dir())
+                self.assertEqual(cli.main(["run", "demo/film", "check"]), 0)
+            finally:
+                project.PROJECTS, cli.PROJECTS = old
+
+    def test_invalid_site_or_product_slug_fails(self):
+        with self.assertRaises(SystemExit):
+            cli.main(["new", "../evil"])
+        with self.assertRaises(SystemExit):
+            cli.main(["add-product", "sample/Bad_Name"])
+
+    def test_repo_cie_states_validate(self):
+        self.assertEqual(checks.cie_states(), [])
 
     def test_changed_products_include_dependents(self):
         site = project.Site("demo", ROOT / "projects/demo")
@@ -314,7 +345,9 @@ esac
 
 class PublishTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmpdir.cleanup)
+        self.tmp = Path(self._tmpdir.name)
         bin_ = self.tmp / "bin"
         bin_.mkdir()
         (bin_ / "gh").write_text(FAKE_GH)

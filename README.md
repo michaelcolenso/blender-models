@@ -20,7 +20,7 @@ uvx pre-commit install                    # once per clone: blocks oversized or 
 uv run bm list                            # sites, specs, products
 uv run bm new <site> --type detail        # start a project from templates/project/
 uv run bm build <site>                    # build + verify every spec of a site (or <site>/<spec>)
-uv run bm check                           # provenance, metadata, large files, links, tests
+uv run bm check                           # specs, CIE states, metadata, large files, links, lint, tests
 ```
 
 Linux needs the X11 libraries bpy links against:
@@ -55,6 +55,7 @@ docs/                        METHOD.md, RUNBOOK.md, GETTING_STARTED.md, BLENDER_
 | [qp-cottage-a](projects/qp-cottage-a/) | Quail Park of Lynnwood — Cottage Duplex A | qp-cottage-a, qp-rake-ah700-12 | — |
 | [room-living-kitchen](projects/room-living-kitchen/) | Living room / kitchen (occupied apartment) | room-living-kitchen | — |
 | [sample](projects/sample/) | SAMPLE — pipeline fixture (not a real project) | sample-bay | — |
+| [tacoma-3505-e-g](projects/tacoma-3505-e-g/) | 3505 E G St, Tacoma WA (listing photos) | tacoma-3505-e-g-existing, tacoma-3505-e-g-furniture, tacoma-3505-e-g-interior-lower, tacoma-3505-e-g-interior-main, tacoma-3505-e-g-interior-upper | — |
 
 Regenerate with `uv run bm list --markdown`. Highlights: Highland
 [archviz walkthrough](projects/highland/deliverables/archviz/README.md),
@@ -89,7 +90,7 @@ stay there and may be updated; nothing new goes to LFS.
 | Workflow | When | What |
 |---|---|---|
 | `build-models` | specs, takeoff, products, `src/`, lock change | `bm build --changed` (every spec when code or the lock changes) and `bm check-products` (changed products and their `depends_on` dependents); reports in the job summary, `build/` as artifact |
-| `checks` | every PR and push to main | `bm check --base …` (provenance, metadata, large files, links, tests) and `bm audit-blends` |
+| `checks` | every PR and push to main | `bm check --base …` (specs, CIE project states, metadata, large files, links, Ruff lint, tests) and `bm audit-blends` |
 | `render-scenes` | `render/`, renderer or project changes | render each shot in `render/scenes.json` on CPU and validate the pixels |
 | `highland-*` | manual | Highland native film, archviz review and preview renders |
 
@@ -99,6 +100,6 @@ without the `workflow` scope cannot.
 
 ## License
 
-[MIT](LICENSE), covering the code in this repo. The shared HDRI in `assets/hdri/` is CC0 (see its README). Skills vendored
-under `.claude/skills/` come from third-party sources (`skills-lock.json`) and keep their own terms, which have not been
-audited here. Project drawings, photos and client-site material are not licensed by this file; see each project.
+[MIT](LICENSE), covering the code in this repo (including the repo-authored skills under `.claude/skills/`). The shared
+HDRI in `assets/hdri/` is CC0 (see its README). Project drawings, photos and client-site material are not licensed by this
+file; see each project.
