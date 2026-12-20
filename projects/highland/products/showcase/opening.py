@@ -154,10 +154,10 @@ def main():
     a = p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:])
     scene = build()
     a.out.mkdir(parents=True, exist_ok=True)
-    if a.save:
-        bpy.ops.wm.save_as_mainfile(filepath=str(a.out/'opening.blend'), compress=True)
     w, h = (int(x) for x in a.size.split('x'))
     settings(scene, w, h, a.samples)
+    if a.save:  # after settings, so the saved scene renders at the requested size and samples
+        bpy.ops.wm.save_as_mainfile(filepath=str(a.out/'opening.blend'), compress=True)
     frames = list(range(1, FRAMES+1, a.step))
     # Frame files are named by sample index, so reuse them only for the same frames, size, samples and
     # scene code; anything else would splice renders from another configuration into the sequence.
