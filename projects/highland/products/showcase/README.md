@@ -5,8 +5,8 @@ real geometry. The plan is in [`shots.json`](shots.json) (about 60 s, 16:9 with 
 
 | # | Movement | Capability | Status |
 |---|---|---|---|
-| 1 | Ink | Grease Pencil v3 draw-on, Geometry Nodes extrusion | proof rendered |
-| 2 | Assembly | Geometry Nodes simulation zone, XPBD solver | planned |
+| 1 | Ink | Grease Pencil v3 draw-on | proof animation (`opening.py`) |
+| 2 | Assembly | one animated shader cut across every material, sky and camera crane | proof animation (`opening.py`) |
 | 3 | Light | physical sky, light groups, light linking | planned |
 | 4 | Matter | Cycles, CC0 scans, bevel, depth of field | planned |
 | 5 | X-ray | animated section, flow along curves | planned |
@@ -36,7 +36,9 @@ physics solver.
 ```bash
 uv sync --project projects/highland/products/showcase/env --frozen
 uv run --project projects/highland/products/showcase/env --frozen --no-sync \
-  python projects/highland/products/showcase/proto.py          # proof frames -> build/highland/showcase/proof/
+  python projects/highland/products/showcase/proto.py          # Truth and Ink stills -> build/highland/showcase/proof/
+uv run --project projects/highland/products/showcase/env --frozen --no-sync \
+  python projects/highland/products/showcase/opening.py        # movements 1+2, every 6th frame + real-time MP4
 uv run bm run highland/showcase check                          # shot list check (bpy-free, root env)
 ```
 
@@ -44,6 +46,16 @@ uv run bm run highland/showcase check                          # shot list check
 so without `libEGL.so.1` the process aborts. Software EGL works: `apt-get install libegl1 libegl-mesa0
 libgl1-mesa-dri libgbm1`, then it renders with harmless `EGL_BAD_MATCH` warnings. RunPod's NVIDIA driver
 provides EGL natively. Freestyle needs nothing extra.
+
+## The opening (movements 1 and 2, 16.5 s)
+
+One continuous shot. The plan outline of every level, taken from the model's own slabs, draws itself in
+white Grease Pencil ink on black (frames 1–60). Then the building rises out of the lines (84–300). Every
+material runs through one shared shader group whose animated height hides everything above it, with a glowing
+band on vertical faces just below the cut. Meanwhile the sky and sun come up (120–300), the lines fade
+(180–260), and the camera cranes from a high oblique to a level three-quarter view. It ends exactly level, so
+verticals are vertical. Nothing is added to or moved in the model. `common.py` holds the helpers shared with
+`proto.py`.
 
 ## Proof frames (2026-11-25, CPU, 960 × 540, 16 samples)
 
