@@ -9,6 +9,8 @@ white edge where the cut passes, while the dusk sky comes up and the camera cran
 three-quarter view. All geometry is the exterior study's own; nothing is added or moved.
 """
 import argparse
+import hashlib
+import json
 import math
 import subprocess
 from pathlib import Path
@@ -157,6 +159,18 @@ def main():
     w, h = (int(x) for x in a.size.split('x'))
     settings(scene, w, h, a.samples)
     frames = list(range(1, FRAMES+1, a.step))
+    # Frame files are named by sample index, so reuse them only for the same frames, size, samples and
+    # scene code; anything else would splice renders from another configuration into the sequence.
+    code = hashlib.sha256(b''.join((Path(__file__).parent/n).read_bytes() for n in ('opening.py', 'common.py'))).hexdigest()
+    want = {'frames': frames, 'size': [w, h], 'samples': a.samples, 'code_sha256': code, 'blender': bpy.app.version_string}
+    manifest = a.out/'frames.json'
+    if not manifest.exists() or json.loads(manifest.read_text()) != want:
+        stale = list(a.out.glob('[0-9][0-9][0-9][0-9].png'))
+        for old in stale:
+            old.unlink()
+        if stale:
+            print(f'CLEARED {len(stale)} frames from another configuration', flush=True)
+        manifest.write_text(json.dumps(want)+'\n')
     for i, f in enumerate(frames):
         path = a.out/f'{i:04d}.png'
         if path.exists():
