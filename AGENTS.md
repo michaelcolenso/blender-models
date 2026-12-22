@@ -19,7 +19,7 @@ has a `README.md` next to its `product.yaml`.
 
 | Work | This laptop (WSL, 8 CPU threads, no GPU) | CI (GitHub Actions) | RunPod GPU |
 |---|---|---|---|
-| `bm check`, specs, links, metadata, tests without bpy | yes | `checks` | — |
+| `bm check`, specs, CIE states, links, metadata, Ruff lint, tests without bpy | yes | `checks` | — |
 | bpy builds/renders (`bm build`, `bm render`, `audit-blends`), bpy tests | yes, CPU Cycles (`bm doctor`: bpy 5.0.1 imports) | `build-models`, `checks`, `render-scenes` | yes |
 | product `check` steps | bpy-free ones | `build-models` | — |
 | prepare/extract from source PDFs | only if PDFs are in `projects/<site>/sources/` | never (not committed) | if copied |
@@ -63,7 +63,7 @@ If something can only be verified in CI, say so, push a branch, and read the run
   so bpy builds, renders and bpy tests run here on CPU. There is no GPU or Unreal: GPU renders run on RunPod
   (`products/*/runpod_*.sh`), and CI is still the reference run for every spec. On another machine,
   `bm doctor` prints the apt line if bpy can't import. `cycles.device = 'GPU'` alone falls back to CPU silently
-  in headless Blender; enable devices explicitly (`configure_device()` in
+  in headless Blender; enable devices explicitly (`configure_device()` in `src/bmodels/blender_util.py` and
   `projects/highland/products/walkthrough/cinema.py`).
 - Presentation films (archviz, owner and marketing walkthroughs): follow
   `.claude/skills/archviz-film-upgrade/SKILL.md` (Blender 5 APIs, cinematography rules, the visual verification

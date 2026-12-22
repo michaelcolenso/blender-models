@@ -21,17 +21,85 @@ ELEMENT_TYPES = {None, "detail", "house"}  # None = a plain box element
 # walls_source (walls, foundation) or roof.source (roof, gable panels, soffit).
 HOUSE_PARTS = ("walls", "foundation", "roof")
 # House takeoff citations (`qto.<key>`), so a workbook cites this spec's documents, not another project's.
-QTO_KEYS = {"nominal_label", "nominal", "opening_basis", "wall_method", "corner_board_note", "roof_area_method",
-            "plan_area_method"}
+QTO_KEYS = {
+    "nominal_label", "nominal", "opening_basis", "wall_method",
+    "corner_board_note", "roof_area_method", "plan_area_method",
+}
+QTO_CHECK_KEYS = {"plan_area_sf"}
 # Checks build.verify() acts on, and the modifier keys they read. Anything else is a typo that would
 # otherwise be skipped silently and let the spec pass with fewer checks.
 CHECK_KINDS = {"count", "overall", "extents_trade", "ridge", "between", "drawn", "gap"}
 CHECK_MODIFIERS = {"element", "expect", "tol", "label", "source", "from", "to", "axis", "min", "warn_tol", "note"}
+ROOM_CHECK_KINDS = {"room_extents", "gap", "hall_width", "size_match", "no_overlap"}
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """YAML SafeLoader that rejects duplicate keys within any mapping."""
+
+
+def _construct_mapping_no_dups(loader, node, deep=False):
+    seen = set()
+    for key_node, _value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        try:
+            key_key = key
+            hash(key_key)
+        except TypeError:
+            key_key = repr(key)
+        if key_key in seen:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                f"duplicate key {key!r}",
+                key_node.start_mark,
+            )
+        seen.add(key_key)
+    return loader.construct_mapping(node, deep=deep)
+
+
+UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping_no_dups)
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
 def _triple(v):
-    return (isinstance(v, (list, tuple)) and len(v) == 3
-            and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v))
+    return isinstance(v, (list, tuple)) and len(v) == 3 and all(_num(x) for x in v)
+
+
+def _quad(v):
+    return isinstance(v, (list, tuple)) and len(v) == 4 and all(_num(x) for x in v)
+
+
+def _check_not_photo(label, status, source_id, basis_kind, src_types, errors):
+    if status != "confirmed":
+        return
+    if basis_kind == "field_photo":
+        fail(f"{label}: status 'confirmed' is not allowed when basis_of_record.kind is 'field_photo'", errors)
+    elif src_types.get(source_id) == "photo":
+        fail(f"{label}: status 'confirmed' cannot rely on photo source '{source_id}'", errors)
+
+
+def _collect_sources(spec, errors):
+    sources = spec.get("sources")
+    if sources is None:
+        return [], set(), {}
+    if not isinstance(sources, list):
+        fail("sources: must be a list", errors)
+        return [], set(), {}
+    src_list = []
+    src_types = {}
+    for i, s in enumerate(sources):
+        if not isinstance(s, dict) or not s.get("id"):
+            fail(f"sources[{i}]: needs 'id'", errors)
+            continue
+        sid = s["id"]
+        src_list.append(sid)
+        src_types[sid] = s.get("type")
+    for dup in sorted({s for s in src_list if src_list.count(s) > 1}, key=str):
+        fail(f"sources: duplicate id '{dup}'", errors)
+    return src_list, set(src_list), src_types
 
 
 def validate_checks(spec, errors):
@@ -40,7 +108,25 @@ def validate_checks(spec, errors):
     if not isinstance(checks, list):
         fail("checks: must be a list", errors)
         return
-    if not checks and not spec.get("qto_checks"):
+    qto_checks = spec.get("qto_checks")
+    has_house = any(isinstance(e, dict) and e.get("type") == "house" for e in (spec.get("elements") or []))
+    valid_qto_checks = False
+    if qto_checks is not None:
+        if not isinstance(qto_checks, dict) or not qto_checks:
+            fail("qto_checks: must be a non-empty mapping", errors)
+        else:
+            unknown_q = sorted(set(qto_checks) - QTO_CHECK_KEYS)
+            if unknown_q:
+                fail(f"qto_checks: unknown key(s) {unknown_q}", errors)
+            elif not has_house:
+                fail("qto_checks: only valid on a spec with a 'house' element", errors)
+            else:
+                pa = qto_checks.get("plan_area_sf")
+                if not isinstance(pa, dict) or not _num(pa.get("expect")):
+                    fail("qto_checks.plan_area_sf: requires numeric 'expect'", errors)
+                else:
+                    valid_qto_checks = True
+    if not checks and not valid_qto_checks:
         fail("checks: required; a spec with no document-driven check verifies only that the builder "
              "reproduced the spec", errors)
     for i, c in enumerate(checks):
@@ -50,6 +136,28 @@ def validate_checks(spec, errors):
         unknown = set(c) - CHECK_KINDS - CHECK_MODIFIERS
         if unknown:
             fail(f"checks[{i}]: unknown key(s) {sorted(unknown)}", errors)
+        if "count" in c and not c.get("element"):
+            fail(f"checks[{i}]: count check requires 'element'", errors)
+        if "overall" in c:
+            ov = c.get("overall")
+            if not (isinstance(ov, (list, tuple)) and len(ov) == 3 and all(v is None or _num(v) for v in ov) and any(_num(v) for v in ov)):
+                fail(f"checks[{i}]: overall check requires [x, y, z] list (numbers or null)", errors)
+        if "extents_trade" in c and "expect" not in c:
+            fail(f"checks[{i}]: extents_trade check requires 'expect'", errors)
+        if "ridge" in c and "expect" not in c:
+            fail(f"checks[{i}]: ridge check requires 'expect'", errors)
+        if "between" in c:
+            b = c["between"]
+            if not (isinstance(b, (list, tuple)) and len(b) == 4):
+                fail(f"checks[{i}]: between requires [comp_a, face_a, comp_b, face_b]", errors)
+            if "expect" not in c and "min" not in c:
+                fail(f"checks[{i}]: between check requires 'expect' or 'min'", errors)
+        if "drawn" in c:
+            d = c["drawn"]
+            if not isinstance(d, dict) or not d.get("component") or d.get("axis") not in ("x", "z") or not _num(d.get("drawn_in")):
+                fail(f"checks[{i}]: drawn check requires {{component, axis: x|z, drawn_in}}", errors)
+        if "gap" in c and (not c.get("from") or not c.get("to") or c.get("axis") not in ("x", "y", "z")):
+            fail(f"checks[{i}]: gap check requires 'from', 'to', and 'axis' in x|y|z", errors)
 
 
 def fail(msg, errors):
@@ -81,22 +189,23 @@ def validate_record(spec, src_ids, errors):
             fail(f"conflicts[{i}]: modeled_per must be a source id from 'sources' (the governing document)", errors)
     r = spec.get("review")
     if r is not None:
-        if not isinstance(r, dict) or not r.get("date") or not r.get("by") or not r.get("views"):
+        views = r.get("views") if isinstance(r, dict) else None
+        if not isinstance(r, dict) or not r.get("date") or not r.get("by") or not isinstance(views, list) or not views:
             fail("review: needs 'date', 'by' and a non-empty 'views' list "
                  "(omit the block until the visual review has actually been done)", errors)
         else:
             for i, o in enumerate(r.get("overlays") or []):
-                if not o.get("view") or o.get("verdict") not in REVIEW_VERDICTS:
+                if not isinstance(o, dict) or not o.get("view") or o.get("verdict") not in REVIEW_VERDICTS:
                     fail(f"review.overlays[{i}]: needs 'view' and a verdict in {sorted(REVIEW_VERDICTS)}", errors)
 
 
 def validate(spec):
     errors = []
-    src_list = [s["id"] for s in spec.get("sources", [])]
-    src_ids = set(src_list)
-    for dup in sorted({s for s in src_list if src_list.count(s) > 1}, key=str):
-        fail(f"sources: duplicate id '{dup}'", errors)
+    if not isinstance(spec, dict):
+        return ["spec must be a YAML mapping"]
+    _src_list, src_ids, src_types = _collect_sources(spec, errors)
     validate_record(spec, src_ids, errors)
+    basis_kind = (spec.get("basis_of_record") or {}).get("kind") if isinstance(spec.get("basis_of_record"), dict) else None
     validate_checks(spec, errors)
     for key, rgb in (spec.get("palette") or {}).items():
         if not _triple(rgb) or not all(0 <= c <= 1 for c in rgb):
@@ -105,6 +214,9 @@ def validate(spec):
         fail("elements: required and non-empty", errors)
     seen = set()
     for e in spec.get("elements") or []:
+        if not isinstance(e, dict):
+            fail("elements: each element must be a mapping", errors)
+            continue
         eid = e.get("id", "?")
         if e.get("type") not in ELEMENT_TYPES:
             fail(f"{eid}: unknown type '{e.get('type')}' (use 'detail', 'house', or omit for a box element)", errors)
@@ -113,28 +225,47 @@ def validate(spec):
             fail(f"{eid}: duplicate id", errors)
         seen.add(eid)
         if e.get("type") == "detail":
+            path = e.get("path")
+            if not isinstance(path, dict) or not _num(path.get("length_in")) or path.get("length_in", 0) <= 0:
+                fail(f"{eid}: detail path requires length_in > 0", errors)
+            comp_seen = set()
             for c in e.get("components", []):
                 cid = c.get("id", "?")
+                if cid in comp_seen:
+                    fail(f"{eid}/{cid}: duplicate component id", errors)
+                comp_seen.add(cid)
                 if c.get("status") not in VALID_STATUS:
                     fail(f"{eid}/{cid}: status must be one of {sorted(VALID_STATUS)}", errors)
                 if c.get("status") in ("confirmed", "provisional") and c.get("source") not in src_ids:
                     fail(f"{eid}/{cid}: needs a source id from 'sources'", errors)
                 if c.get("status") == "assumed" and not c.get("basis"):
                     fail(f"{eid}/{cid}: assumed component needs a 'basis'", errors)
+                _check_not_photo(f"{eid}/{cid}", c.get("status"), c.get("source"), basis_kind, src_types, errors)
                 if "rect" not in c and "polygon" not in c:
                     fail(f"{eid}/{cid}: needs rect or polygon", errors)
+                if "rect" in c:
+                    r = c["rect"]
+                    if not _quad(r) or r[2] <= r[0] or r[3] <= r[1]:
+                        fail(f"{eid}/{cid}: rect must be [x0, z0, x1, z1] with x1 > x0 and z1 > z0", errors)
+                if "repeat" in c:
+                    rep = c["repeat"]
+                    if not isinstance(rep, dict) or not _num(rep.get("width_in")) or rep.get("width_in", 0) <= 0 or not _num(rep.get("spacing_in")) or rep.get("spacing_in", 0) <= 0:
+                        fail(f"{eid}/{cid}: repeat requires width_in > 0 and spacing_in > 0", errors)
             continue
         if e.get("type") == "house":
             for k in ("takeoff", "walls_source", "plate_height_in", "roof", "openings"):
                 if k not in e:
                     fail(f"{eid}: missing '{k}'", errors)
             for o in e.get("openings", []):
-                if o.get("status", "provisional") not in VALID_STATUS:
+                ost = o.get("status", "provisional")
+                osrc = o.get("source", e.get("walls_source"))
+                if ost not in VALID_STATUS:
                     fail(f"{eid}/{o.get('id')}: status must be one of {sorted(VALID_STATUS)}", errors)
-                if o.get("status", "provisional") in ("confirmed", "provisional") and o.get("source", e.get("walls_source")) not in src_ids:
+                if ost in ("confirmed", "provisional") and osrc not in src_ids:
                     fail(f"{eid}/{o.get('id')}: source not in 'sources'", errors)
-                if o.get("status") == "assumed" and not o.get("basis"):
+                if ost == "assumed" and not o.get("basis"):
                     fail(f"{eid}/{o.get('id')}: assumed opening needs 'basis'", errors)
+                _check_not_photo(f"{eid}/{o.get('id')}", ost, osrc, basis_kind, src_types, errors)
             for k in ("walls_source",):
                 if e.get(k) not in src_ids:
                     fail(f"{eid}: {k} must reference a source id", errors)
@@ -150,8 +281,12 @@ def validate(spec):
                     fail(f"{eid}: provenance.{part}.status must be one of {sorted(VALID_STATUS)}", errors)
                 elif st == "assumed" and not p.get("basis"):
                     fail(f"{eid}: provenance.{part} is assumed and needs a 'basis'", errors)
-                elif st != "assumed" and "source" in p and p["source"] not in src_ids:
+                elif (st == "confirmed" or (st != "assumed" and "source" in p)) and p.get("source") not in src_ids:
                     fail(f"{eid}: provenance.{part}.source must reference a source id", errors)
+                default_src = e.get("roof", {}).get("source") if part == "roof" else e.get("walls_source")
+                _check_not_photo(
+                    f"{eid}: provenance.{part}", st, (p or {}).get("source", default_src), basis_kind, src_types, errors
+                )
             if not isinstance(prov, dict):
                 fail(f"{eid}: provenance must map parts ({', '.join(HOUSE_PARTS)}) to a status", errors)
             q = e.get("qto") or {}
@@ -161,7 +296,7 @@ def validate(spec):
                 for k in sorted(set(q) - QTO_KEYS):
                     fail(f"{eid}: qto.{k}: unknown key (use {', '.join(sorted(QTO_KEYS))})", errors)
                 if "nominal" in q and not isinstance(q["nominal"], dict):
-                    fail(f"{eid}: qto.nominal must map opening type to [width_in, height_in]", errors)
+                    fail(f"{eid}: qto.nominal must map opening mark to a schedule description (dict)", errors)
             continue
         for k in ("size", "at", "status", "trade"):
             if k not in e:
@@ -172,6 +307,7 @@ def validate(spec):
             fail(f"{eid}: status '{e.get('status')}' requires a source id from 'sources'", errors)
         if e.get("status") == "assumed" and not e.get("basis"):
             fail(f"{eid}: assumed elements need a 'basis' explaining the assumption", errors)
+        _check_not_photo(eid, e.get("status"), e.get("source"), basis_kind, src_types, errors)
         for k in ("size", "at"):
             if k in e and not _triple(e[k]):
                 fail(f"{eid}: '{k}' must be three numbers [x, y, z] in inches", errors)
@@ -182,9 +318,27 @@ def validate(spec):
 
 def validate_room(spec):
     errs = []
-    src = {s["id"] for s in spec["sources"]}
+    if not isinstance(spec, dict):
+        return ["spec must be a YAML mapping"]
+    _src_list, src, src_types = _collect_sources(spec, errs)
     validate_record(spec, src, errs)
-    for gid, g in spec["groups"].items():
+    basis_kind = (spec.get("basis_of_record") or {}).get("kind") if isinstance(spec.get("basis_of_record"), dict) else None
+    room = spec.get("room")
+    if not isinstance(room, dict):
+        errs.append("room: required mapping")
+    else:
+        for dim in ("width_in", "depth_in", "ceiling_in", "wall_t_in"):
+            val = room.get(dim)
+            if not _num(val) or val <= 0:
+                errs.append(f"room: {dim} must be > 0")
+    groups = spec.get("groups")
+    if not isinstance(groups, dict):
+        errs.append("groups: required mapping")
+        groups = {}
+    for gid, g in groups.items():
+        if not isinstance(g, dict):
+            errs.append(f"group {gid}: must be a mapping")
+            continue
         if g.get("status") not in STATUS_COLORS:
             errs.append(f"group {gid}: bad status")
         if g.get("status") in ("confirmed", "provisional") and g.get("source") not in src:
@@ -193,22 +347,67 @@ def validate_room(spec):
             errs.append(f"group {gid}: assumed needs basis")
         if "trade" not in g:
             errs.append(f"group {gid}: missing trade")
+        _check_not_photo(f"group {gid}", g.get("status"), g.get("source"), basis_kind, src_types, errs)
+    items = spec.get("items")
+    if not isinstance(items, list) or not items:
+        errs.append("items: required non-empty list")
+        items = []
     ids = set()
-    for it in spec["items"]:
-        if it["id"] in ids:
-            errs.append(f"{it['id']}: duplicate")
-        ids.add(it["id"])
-        if it["group"] not in spec["groups"]:
-            errs.append(f"{it['id']}: unknown group {it['group']}")
+    for i, it in enumerate(items):
+        if not isinstance(it, dict) or not it.get("id"):
+            errs.append(f"items[{i}]: needs 'id'")
+            continue
+        iid = it["id"]
+        if iid in ids:
+            errs.append(f"{iid}: duplicate")
+        ids.add(iid)
+        if it.get("group") not in groups:
+            errs.append(f"{iid}: unknown group {it.get('group')}")
         if it.get("faces") not in FACE_ROT:
-            errs.append(f"{it['id']}: faces must be one of {list(FACE_ROT)}")
-        if any(v <= 0 for v in it["size"]):
-            errs.append(f"{it['id']}: size must be > 0")
+            errs.append(f"{iid}: faces must be one of {list(FACE_ROT)}")
+        if not _triple(it.get("at")):
+            errs.append(f"{iid}: 'at' must be three numbers [x, y, z] in inches")
+        if not _triple(it.get("size")) or any(v <= 0 for v in it["size"]):
+            errs.append(f"{iid}: size must be three numbers > 0")
+    checks = spec.get("checks")
+    if not isinstance(checks, list) or not checks:
+        errs.append("checks: required non-empty list")
+        checks = []
+    for i, c in enumerate(checks):
+        if not isinstance(c, dict) or c.get("kind") not in ROOM_CHECK_KINDS:
+            errs.append(f"checks[{i}]: kind must be one of {sorted(ROOM_CHECK_KINDS)}")
+            continue
+        k = c["kind"]
+        if k == "gap":
+            for end in ("a", "b"):
+                if c.get(end) not in ids:
+                    errs.append(f"checks[{i}]: unknown item '{c.get(end)}'")
+            if c.get("axis") not in ("x", "y"):
+                errs.append(f"checks[{i}]: gap axis must be 'x' or 'y'")
+            if not _num(c.get("expect")):
+                errs.append(f"checks[{i}]: gap requires numeric 'expect'")
+        elif k == "no_overlap":
+            chk_items = c.get("items")
+            if not isinstance(chk_items, list) or not chk_items:
+                errs.append(f"checks[{i}]: no_overlap requires non-empty 'items' list")
+            else:
+                for iid in chk_items:
+                    if iid not in ids:
+                        errs.append(f"checks[{i}]: unknown item '{iid}'")
+        elif k == "room_extents":
+            if not _triple(c.get("expect")):
+                errs.append(f"checks[{i}]: room_extents requires [width, depth, ceiling] expect")
+        elif k == "hall_width" and not _num(c.get("expect")):
+            errs.append(f"checks[{i}]: hall_width requires numeric 'expect'")
     return errs
 
 
+def load_yaml_text(text):
+    return yaml.load(text, Loader=UniqueKeyLoader)
+
+
 def load(path):
-    return yaml.safe_load(Path(path).read_text())
+    return load_yaml_text(Path(path).read_text())
 
 
 def kind(spec):
@@ -221,4 +420,6 @@ def kind(spec):
 
 def check(spec):
     """Provenance and structure errors for any spec type (empty list = valid)."""
+    if not isinstance(spec, dict):
+        return ["spec must be a YAML mapping"]
     return validate_room(spec) if "items" in spec else validate(spec)

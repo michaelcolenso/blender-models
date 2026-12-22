@@ -41,10 +41,9 @@ CI installs from the same lock (`.github/actions/setup-blender-env`: `uv sync --
 | Python | 3.11 | Any other minor version |
 | Evidence | CI (`build-models`, `checks`, `render-scenes`) and local `bm doctor` | Single-machine probes |
 
-`.claude/skills/scenario-blender-expert/references/blender-5.2-deltas.md` is an imported agent-skill reference about
-Blender 5.2.1 (its own text says it was probed on 2026-09-24 with Python 3.13). It is **not** a statement that this repo
-runs on 5.2. It has not been re-tested against this repo's code, specs or CI. Use it to recognise API differences, never as
-a reason to change a pin. Some of its guidance may not apply to 5.0.1 (not verified).
+Any Blender 5.2+ API notes or probes are exploratory only and **not** a statement that this repo runs on 5.2.
+Newer Blender versions have not been verified against this repo's code, specs, or CI; never use them as a
+reason to change a pin without meeting the upgrade gates below.
 
 ## Upgrade gates
 

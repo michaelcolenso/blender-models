@@ -3,14 +3,15 @@ kind: bid-model
 description: "Under-slab waste re-pipe bid model: takeoff, slab allowance, realism views and 4D films"
 deliverables: ../../deliverables/underslab
 steps:
-  # needs the bid set in sources/meydenbauer/ (git-ignored)
-  prepare: python $BM_PRODUCT_DIR/prepare.py sources/meydenbauer/exhibit-a-bid-set.pdf
+  # needs the bid set in projects/meydenbauer-b/sources/ (git-ignored)
+  prepare: python $BM_PRODUCT_DIR/prepare.py projects/meydenbauer-b/sources/exhibit-a-bid-set.pdf
   takeoff: python $BM_PRODUCT_DIR/takeoff.py
   build: python $BM_PRODUCT_DIR/build.py
   plan: [python $BM_PRODUCT_DIR/schedule.py, python $BM_PRODUCT_DIR/logistics.py]
   assets: python $BM_PRODUCT_DIR/assets.py
   realism: python $BM_PRODUCT_DIR/realism.py
   animate: python $BM_PRODUCT_DIR/animate.py
+  tag-semantics: python projects/meydenbauer-b/state/tag_blender_semantics.py
   # fast, CPU only, no source PDFs: everything a change must keep passing. build.py is not
   # here: it packs build/meydenbauer-b/underlay_P1.02.png, which prepare.py makes from the
   # bid set in sources/ (never committed).
@@ -19,5 +20,11 @@ steps:
     - python $BM_PRODUCT_DIR/structure.py
     - python $BM_PRODUCT_DIR/schedule.py
     - python $BM_PRODUCT_DIR/logistics.py
+    - git diff --exit-code -- $BM_PRODUCT_DIR/meydenbauer-b.structure.json $BM_PRODUCT_DIR/meydenbauer-b.schedule.json $BM_PRODUCT_DIR/meydenbauer-b.logistics.json
+    - >-
+      python -c "import json; from pathlib import Path;
+      a = json.loads(Path('build/meydenbauer-b/takeoff.json').read_text())['totals'];
+      b = json.loads(Path('projects/meydenbauer-b/deliverables/underslab/takeoff.json').read_text())['totals'];
+      assert a == b, f'takeoff totals drift: {a} != {b}'"
   runpod-render: bash $BM_PRODUCT_DIR/runpod_render.sh
   runpod-animate: bash $BM_PRODUCT_DIR/runpod_animate.sh

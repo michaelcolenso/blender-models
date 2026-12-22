@@ -37,14 +37,14 @@ New jobsite: `uv run bm new <site> --type element|detail --name "<display name>"
 
 ## 4. Build and verify
 ```bash
-uv run bm check --no-tests                     # provenance errors without bpy
+uv run bm check --no-tests                     # specs, CIE states, metadata, links without bpy
 uv run bm build <site>/<spec> --no-render       # checks only, seconds
 uv run bm build <site>/<spec>                   # + review renders in build/<site>/<spec>/
 ```
 Read `build/<site>/<spec>/report.md`, then **look at** the review PNGs (plan/front/side/iso, provenance
 colors). Where an elevation exists: `uv run bm overlay …` (RUNBOOK step 10) and report the edge agreement.
-No local bpy: push a branch and read the `build-models` run instead.
+No local bpy: push a branch when asked and read the `build-models` run instead.
 
 ## 5. Report back
 State: checks passed (n/n), renders looked at (which), overlays (agreement %), every assumed element, and
-what is not modeled. Never call provisional or assumed geometry documented.
+what is not modeled. Never present provisional or assumed geometry as documented.

@@ -17,11 +17,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   exits 1.
 - **`bm build --changed BASE`** picks specs from the git diff. A change under `src/` or to the lock rebuilds
   every spec. A change anywhere in a site except `products/`/`deliverables/` rebuilds that site's specs.
-- **`bm check`** (`checks.py`) checks specs, site/product metadata, large files (with `--staged`/`--base` only)
-  and markdown links, then runs `pytest -q`.
-- **`src/cie/`**: the Construction Intelligence Engine semantic kernel (claims, evidence, elements, scenarios).
-  It is a second package, separate from `bmodels`, specified in `docs/CONSTRUCTION_INTELLIGENCE_SPEC.md`.
-  The `tests/test_cie_*` and `tests/test_meydenbauer_*` tests exercise it.
+- **`bm check`** (`checks.py`) checks specs, CIE project states, site/product metadata, large files
+  (with `--staged`/`--base`), markdown links, and Ruff lint (`src/`, `tests/`), then runs `pytest -q`.
+- **`src/cie/`**: the Construction Intelligence Engine semantic kernel (claims, evidence, elements, scenarios,
+  `validate_schema()`, `ScenarioEngine`, and `python -m cie validate`). It is a second package, separate from
+  `bmodels`, specified in `docs/CONSTRUCTION_INTELLIGENCE_SPEC.md`. The `tests/test_cie_*` and
+  `tests/test_meydenbauer_*` tests exercise it.
 
 ## Tests
 

@@ -31,7 +31,7 @@ using? Actions are ordered; each has an owner and a done-test. Tick them here as
 
 ## 3. Record what the experiments so far showed (owner, about an hour)
 
-- [ ] Fill the verdict column in [EXPERIMENTS.md](EXPERIMENTS.md) for the twelve existing products: keep,
+- [ ] Fill the verdict column in [EXPERIMENTS.md](EXPERIMENTS.md) for the fourteen existing products: keep,
   kill, or fold into the shared pipeline, with one sentence why. Agents cannot write these; they are your
   judgment of what was worth it.
 
@@ -57,7 +57,7 @@ Done when the result table is committed. That table is the first real measure of
 
 ## Parked (do when they hurt)
 
-Ruff in CI for `src/` and `tests/`; migrating the 68 tracked files over 1 MB to Releases; SHA-pinning the
+Migrating the 68 tracked files over 1 MB to Releases; SHA-pinning the
 remaining workflows and removing the dead `deliver/highland-owner-tour` trigger; executing
 [branch-triage](branch-recovery/2026-11-08/branch-triage.md) (destructive, needs explicit approval);
 `bm publish` overwrite guard; `qto` golden-value test.

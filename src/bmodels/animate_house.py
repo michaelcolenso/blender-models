@@ -23,6 +23,7 @@ import yaml
 from mathutils import Matrix, Vector
 
 from bmodels import anim_common as AC
+from bmodels import project
 
 
 def bake_pivot(o, pivot):
@@ -52,7 +53,7 @@ def main():
     a = ap.parse_args()
     spec = yaml.safe_load(Path(a.spec).read_text()); seq = spec["sequence"]
     name = Path(a.spec).stem
-    blend = Path(a.blend or f"build/{name}/{name}.blend")
+    blend = Path(a.blend) if a.blend else project.build_dir(Path(a.spec)) / name / f"{name}.blend"
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(blend.resolve()))
     sc = bpy.context.scene

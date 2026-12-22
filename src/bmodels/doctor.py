@@ -14,8 +14,8 @@ from pathlib import Path
 
 from bmodels import project
 from bmodels.paths import ROOT
+from bmodels.util import LFS_POINTER
 
-LFS_POINTER = b"version https://git-lfs.github.com/spec/v1"
 X11 = "libx11-6 libxrender1 libxfixes3 libxi6 libxext6 libxkbcommon0 libsm6 libice6 libgl1"
 # Stable Ubuntu/Debian package names; Playwright resolves release-specific names such as libasound2[t64].
 CHROMIUM_LIBS = {"libnss3.so": "libnss3", "libnssutil3.so": "libnss3", "libsmime3.so": "libnss3",
@@ -145,6 +145,8 @@ def checks():
 
     missing = []
     for s in project.sites():
+        if s.name == "sample":
+            continue
         src = s.dir / "sources"
         files = [p for p in src.glob("**/*") if p.is_file() and p.name != "manifest.json"] if src.exists() else []
         if not files:
