@@ -40,6 +40,8 @@ elements:
     material: pt_lumber
     status: provisional            # visible in photo, size scaled from joist depth
     source: S2
+    scale_ref: "2x10 joist depth (9.25 in actual)"
+    tolerance_in: 0.5
 
   - id: beam
     trade: framing

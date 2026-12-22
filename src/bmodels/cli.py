@@ -19,6 +19,7 @@ Run through uv: `uv run bm …`. Nothing here imports bpy; Blender work runs in 
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -42,6 +43,8 @@ TOOLS = {  # bm <name> -> python -m bmodels.<module>
     "skp": "skp_code",
     "usdz": "export_usdz",
     "audit-blends": "blend_audit",
+    "cie-export": "cie_export",
+    "cold-run": "cold_run",
 }
 DOCTOR_HINT = "Environment problem (ImportError, missing file or tool)? `uv run bm doctor` names the fix."
 # Anything under these paths can change every build, so a change rebuilds every spec.
@@ -100,6 +103,8 @@ def cmd_list(a):
 
 
 def cmd_new(a):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", a.site):
+        raise SystemExit(f"Invalid site slug '{a.site}': use lowercase letters, digits, and hyphens")
     dest = PROJECTS / a.site
     if dest.exists():
         raise SystemExit(f"{rel(dest)} already exists")
@@ -130,9 +135,9 @@ def cmd_new(a):
 
 def cmd_add_product(a):
     site_name, _, name = a.ref.partition("/")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", site_name) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
+        raise SystemExit("bm add-product <site>/<name> (lowercase letters, digits, and hyphens)")
     s = project.site(site_name)
-    if not name:
-        raise SystemExit("bm add-product <site>/<name>")
     dest = s.dir / "products" / name
     if dest.exists():
         raise SystemExit(f"{rel(dest)} already exists")
@@ -180,7 +185,7 @@ def cmd_build(a):
         out = project.build_dir(sp)
         gh = bool(os.environ.get("GITHUB_ACTIONS"))
         print(f"::group::{rel(sp)}" if gh else f"== {rel(sp)} -> {rel(out)}/{sp.stem}/", flush=True)
-        code = subprocess.run([sys.executable, "-m", "bmodels.build", str(sp), "--out", str(out), *flags], check=False).returncode
+        code = subprocess.run([sys.executable, "-m", "bmodels.build", str(sp.resolve()), "--out", str(out), *flags], cwd=ROOT, check=False).returncode
         if gh:
             print("::endgroup::")
         if code:
@@ -224,7 +229,10 @@ def cmd_run(a):
 def cmd_check_products(a):
     products = [p for s in project.sites() for p in s.products]
     if a.changed:
-        files = [f for f in checks._git("diff", "--name-only", f"{a.changed}...HEAD") if f]
+        try:
+            files = [f for f in checks._git("diff", "--name-only", f"{a.changed}...HEAD") if f]
+        except subprocess.CalledProcessError:
+            files = [f for f in checks._git("diff", "--name-only", a.changed, "HEAD") if f]
         if not any(f.startswith(REBUILD_ALL) for f in files):
             products = project.affected_products(products, files)  # includes products that depend_on them
     products = [p for p in products if "check" in (p.meta.get("steps") or {})]
@@ -279,7 +287,12 @@ def cmd_publish(a):
 
 
 def cmd_check(a):
-    sections = [("specs", checks.specs()), ("site/product metadata", checks.metadata())]
+    sections = [
+        ("specs", checks.specs()),
+        ("product specs", checks.product_specs()),
+        ("cie project states", checks.cie_states()),
+        ("site/product metadata", checks.metadata()),
+    ]
     files = checks.changed_files(a.staged, a.base)
     if a.staged or a.base:
         sections.append(("large files", checks.large_files(files)))

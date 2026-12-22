@@ -29,21 +29,28 @@ import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 from bmodels.paths import BUILD, ROOT
+from bmodels.util import sha256_file
 
-
-def digest(path):
-    h = hashlib.sha256()
-    with Path(path).open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+digest = sha256_file
 
 
 def matches(path, record):
     path = Path(path)
     return path.is_file() and path.stat().st_size == record["bytes"] and digest(path) == record["sha256"]
+
+
+def _safe_target(base_dir: Path, rel_path: str, boundary: Path) -> Path:
+    """Resolve `rel_path` under `base_dir` and reject absolute paths or escapes outside `boundary`."""
+    rel = Path(rel_path)
+    if rel.is_absolute():
+        raise ValueError(f"Asset target must be relative, got: {rel_path}")
+    target = (base_dir / rel).resolve()
+    if not target.is_relative_to(boundary.resolve()):
+        raise ValueError(f"Asset target escapes boundary {boundary}: {rel_path}")
+    return target
 
 
 class Manifest:
@@ -55,6 +62,7 @@ class Manifest:
         self.tag = self.data["tag"]
         self.repo = self.data.get("repository")
         self.cache = BUILD / "assets" / self.tag
+        self.boundary = ROOT.resolve() if self.path.is_relative_to(ROOT.resolve()) else self.dir.resolve()
 
     @property
     def assets(self):
@@ -98,13 +106,12 @@ def _download(m, record):
             return
     if not m.repo:
         raise SystemExit(f"`gh release download` failed and the manifest names no repository: {m.path}")
-    from urllib.parse import quote
     from urllib.request import urlopen
-    url = f"https://github.com/{m.repo}/releases/download/{quote(m.tag)}/{quote(record['name'])}"
-    print(f"gh unavailable or failed; downloading {url}")
+    download_url = f"https://github.com/{m.repo}/releases/download/{quote(m.tag)}/{quote(record['name'])}"
+    print(f"gh unavailable or failed; downloading {download_url}")
     tmp = m.cache / (record["name"] + ".part")
     try:
-        with urlopen(url, timeout=120) as response, tmp.open("wb") as out:
+        with urlopen(download_url, timeout=120) as response, tmp.open("wb") as out:
             shutil.copyfileobj(response, out, 1 << 20)
         tmp.replace(m.cache / record["name"])
     finally:
@@ -136,14 +143,16 @@ def pull(manifest, names=None, extra_dirs=()):
     for a in wanted:
         src = sources[a["name"]]
         if a.get("dest"):
-            plan.append((m.dir / a["dest"], a["sha256"], lambda out, src=src: shutil.copyfile(src, out)))
+            dest_target = _safe_target(m.dir, a["dest"], m.boundary)
+            plan.append((dest_target, a["sha256"], lambda out, src=src: shutil.copyfile(src, out)))
         for member, rel in (a.get("extract") or {}).items():
+            ext_target = _safe_target(m.dir, rel, m.boundary)
             with zipfile.ZipFile(src) as z, z.open(member) as f:
                 want = hashlib.file_digest(f, "sha256").hexdigest()
             def write(out, src=src, member=member):
                 with zipfile.ZipFile(src) as z, z.open(member) as f, out.open("xb") as o:
                     shutil.copyfileobj(f, o)
-            plan.append((m.dir / rel, want, write))
+            plan.append((ext_target, want, write))
     for target, want, _ in plan:
         if target.exists() and digest(target) != want:
             raise FileExistsError(f"Preserving a modified local asset: {target}")
@@ -198,7 +207,7 @@ def _ignore(f):
 
 
 def url(m, name):
-    return f"https://github.com/{m.repo}/releases/download/{m.tag}/{name}"
+    return f"https://github.com/{m.repo}/releases/download/{quote(m.tag)}/{quote(name)}"
 
 
 def new_manifest(path, repo, tag):

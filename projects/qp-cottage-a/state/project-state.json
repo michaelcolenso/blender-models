@@ -1,0 +1,523 @@
+{
+  "schema_version": "0.1.0",
+  "project_id": "qp-cottage-a",
+  "name": "QP Cottage Duplex A \u2014 exterior shell",
+  "evidence": [
+    {
+      "id": "qp-cottage-a:evidence:qp-cottage-a:ah201",
+      "kind": "drawing",
+      "source": "AH201",
+      "locator": "AH201 1/4\" Cottage 'A' Floor Plan (Construction Documents, 2nd review 26 JUN 2017)",
+      "description": null,
+      "checksum": null
+    },
+    {
+      "id": "qp-cottage-a:evidence:qp-cottage-a:ah202",
+      "kind": "drawing",
+      "source": "AH202",
+      "locator": "AH202 1/4\" Cottage 'A' Roof Plan",
+      "description": null,
+      "checksum": null
+    },
+    {
+      "id": "qp-cottage-a:evidence:qp-cottage-a:ah500",
+      "kind": "drawing",
+      "source": "AH500",
+      "locator": "AH500 1/8\" Cottage 'A' Exterior Elevations + window schedule",
+      "description": null,
+      "checksum": null
+    },
+    {
+      "id": "qp-cottage-a:evidence:qp-cottage-a:sh202",
+      "kind": "drawing",
+      "source": "SH202",
+      "locator": "SH202 Roof Framing Plan (truss bearing elev. 109'-1 1/8\")",
+      "description": null,
+      "checksum": null
+    },
+    {
+      "id": "qp-cottage-a:evidence:qp-cottage-a:basis-of-record",
+      "kind": "design_intent",
+      "source": "basis_of_record",
+      "locator": "Construction Documents, 2nd review 26 JUN 2017 (per AH201 title block): AH201, AH202, AH500, SH202. Drawings only.",
+      "description": "No as-built or record set in the source list and no field measurement recorded in this spec.",
+      "checksum": null
+    }
+  ],
+  "claims": [
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-walls:provenance",
+      "subject_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "walls"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah201"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-foundation:provenance",
+      "subject_id": "qp-cottage-a:house-foundation:qp-cottage-a:cottage-a-foundation",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "foundation"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah201"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-roof:provenance",
+      "subject_id": "qp-cottage-a:house-roof:qp-cottage-a:cottage-a-roof",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "roof"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah202"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-rear-a:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-rear-a",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-rear-d1:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-rear-d1",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-rear-d2:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-rear-d2",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-side-b1:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-side-b1",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-bay-c1:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-bay-c1",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-bay-c2:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-bay-c2",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-patio-door:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-patio-door",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": "door head assumed to align with window heads (not dimensioned)"
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-side-b2:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-side-b2",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-garage-1:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-garage-1",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-garage-2:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-garage-2",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    },
+    {
+      "id": "qp-cottage-a:claim:qp-cottage-a:cottage-a-front-a:provenance",
+      "subject_id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-front-a",
+      "predicate": "provenance_and_geometry",
+      "value": {
+        "status": "provisional",
+        "trade": "openings"
+      },
+      "evidence_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "confidence": "medium",
+      "rationale": null
+    }
+  ],
+  "elements": [
+    {
+      "id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "kind": "house-walls",
+      "name": "cottage_a walls",
+      "project_id": "qp-cottage-a",
+      "parent_id": null,
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah201"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "walls",
+        "mirror": true
+      },
+      "geometry_ref": "cottage_a-walls"
+    },
+    {
+      "id": "qp-cottage-a:house-foundation:qp-cottage-a:cottage-a-foundation",
+      "kind": "house-foundation",
+      "name": "cottage_a foundation",
+      "project_id": "qp-cottage-a",
+      "parent_id": null,
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah201"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "foundation",
+        "mirror": true
+      },
+      "geometry_ref": "cottage_a-foundation"
+    },
+    {
+      "id": "qp-cottage-a:house-roof:qp-cottage-a:cottage-a-roof",
+      "kind": "house-roof",
+      "name": "cottage_a roof",
+      "project_id": "qp-cottage-a",
+      "parent_id": null,
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah202"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "roof",
+        "mirror": true
+      },
+      "geometry_ref": "cottage_a-roof"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-rear-a",
+      "kind": "opening",
+      "name": "rear_A",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-rear_A"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-rear-d1",
+      "kind": "opening",
+      "name": "rear_D1",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-rear_D1"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-rear-d2",
+      "kind": "opening",
+      "name": "rear_D2",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-rear_D2"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-side-b1",
+      "kind": "opening",
+      "name": "side_B1",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-side_B1"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-bay-c1",
+      "kind": "opening",
+      "name": "bay_C1",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-bay_C1"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-bay-c2",
+      "kind": "opening",
+      "name": "bay_C2",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-bay_C2"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-patio-door",
+      "kind": "opening",
+      "name": "patio_door",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "door",
+        "sill_in": 0,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-patio_door"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-side-b2",
+      "kind": "opening",
+      "name": "side_B2",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-side_B2"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-garage-1",
+      "kind": "opening",
+      "name": "garage_1",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "garage",
+        "sill_in": 0,
+        "head_in": 77.5
+      },
+      "geometry_ref": "cottage_a-garage_1"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-garage-2",
+      "kind": "opening",
+      "name": "garage_2",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "garage",
+        "sill_in": 0,
+        "head_in": 77.5
+      },
+      "geometry_ref": "cottage_a-garage_2"
+    },
+    {
+      "id": "qp-cottage-a:opening:qp-cottage-a:cottage-a-front-a",
+      "kind": "opening",
+      "name": "front_A",
+      "project_id": "qp-cottage-a",
+      "parent_id": "qp-cottage-a:house-walls:qp-cottage-a:cottage-a-walls",
+      "source_ids": [
+        "qp-cottage-a:evidence:qp-cottage-a:ah500"
+      ],
+      "status": "provisional",
+      "properties": {
+        "trade": "openings",
+        "opening_kind": "window",
+        "sill_in": 22,
+        "head_in": 88
+      },
+      "geometry_ref": "cottage_a-front_A"
+    }
+  ],
+  "relationships": [],
+  "quantities": [],
+  "activities": [],
+  "issues": [],
+  "scenarios": [],
+  "metadata": {
+    "spec_path": "projects/qp-cottage-a/specs/qp-cottage-a.yaml",
+    "spec_kind": "house",
+    "basis_of_record": {
+      "documents": "Construction Documents, 2nd review 26 JUN 2017 (per AH201 title block): AH201, AH202, AH500, SH202. Drawings only.",
+      "kind": "design_intent",
+      "field_verified": "unknown",
+      "note": "No as-built or record set in the source list and no field measurement recorded in this spec."
+    },
+    "adapter": "bmodels.cie_export"
+  }
+}

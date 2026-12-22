@@ -36,6 +36,10 @@ One project, started from nothing, timed, with the reuse counted. It answers whe
 
 ## Result table (commit this filled in)
 
+Run `uv run bm cold-run <site> [--field-csv measurements.csv]` to pre-fill the machine-measurable rows
+(document counts, provenance totals, passing checks, and field delta max/median/tolerance pass rate from a
+`label,model_in,field_in[,tolerance_in]` CSV), then fill in the timing, reuse, friction, and outside-person rows.
+
 | Measure | Value |
 |---|---|
 | Site and scope | |

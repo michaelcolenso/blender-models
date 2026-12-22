@@ -12,14 +12,15 @@ import json
 import subprocess
 import sys
 
+from bmodels.blender_util import assemble_specs_to_glb
 from bmodels.paths import ROOT
+from bmodels.util import IN
 
 SITE = "tacoma-3505-e-g"
 SPECS = {"shell": f"{SITE}-existing", "L0": f"{SITE}-interior-lower", "L1": f"{SITE}-interior-main",
          "L2": f"{SITE}-interior-upper", "furn": f"{SITE}-furniture"}
 OUT = ROOT / "build" / SITE / "viewer"
 DEST = ROOT / "projects" / SITE / "deliverables" / "viewer" / "model.json"
-IN = 0.0254
 
 
 def level_of_furniture(zmin_in):
@@ -34,32 +35,14 @@ def main():
         subprocess.run([sys.executable, "-m", "bmodels.build", str(spec), "--out", str(specs), "--no-render"],
                        check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
 
-    import bpy
+    def tag_level(key, obj):
+        if key == "furn":  # matrix_world is not evaluated yet: use the location and the mesh itself
+            obj["level"] = level_of_furniture((obj.location.z + min(v.co.z for v in obj.data.vertices)) / IN)
+        else:
+            obj["level"] = key
 
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    n = 0
-    for key, name in SPECS.items():
-        coll = bpy.data.collections.new(key)
-        sc.collection.children.link(coll)
-        with bpy.data.libraries.load(str(specs / name / f"{name}.blend"), link=False) as (src, dst):
-            dst.objects = list(src.objects)
-        for o in dst.objects:
-            if o is None or o.type != "MESH":
-                continue
-            coll.objects.link(o)
-            if key == "furn":  # matrix_world is not evaluated yet: use the location and the mesh itself
-                o["level"] = level_of_furniture((o.location.z + min(v.co.z for v in o.data.vertices)) / IN)
-            else:
-                o["level"] = key
-            n += 1
-    for o in sc.objects:
-        o.select_set(o.type == "MESH")
-    OUT.mkdir(parents=True, exist_ok=True)
-    glb = OUT / "model.glb"
-    bpy.ops.export_scene.gltf(filepath=str(glb), use_selection=True, export_extras=True, export_apply=True,
-                              export_yup=True, export_cameras=False, export_lights=False)
-    data = glb.read_bytes()
+    spec_blends = {key: specs / name / f"{name}.blend" for key, name in SPECS.items()}
+    n, data = assemble_specs_to_glb(spec_blends, OUT / "model.glb", tag_fn=tag_level)
     DEST.write_text(json.dumps({"format": "glb-base64", "bytes": len(data), "glb": base64.b64encode(data).decode()}))
     print(f"{n} meshes, {len(data)} B glb -> {DEST.relative_to(ROOT)}")
 

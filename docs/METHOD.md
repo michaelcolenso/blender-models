@@ -36,7 +36,7 @@ Purpose: build dimensionally accurate, realistic 3D models of restoration and de
 - **detail** — one construction section (rake, eave, balcony edge, window head) as callout-sized components swept along a short path; 1/16" intent. `src/bmodels/detail.py`.
 - **house** — plan-extracted shell (walls, openings, roof) + quantity takeoff. `src/bmodels/house.py`, `src/bmodels/qto.py`.
 - **room** — interior shell + furniture + lighting from a photo or sketch (`projects/<site>/specs/room-*.yaml`, `src/bmodels/room.py`). Photo-only, so nothing can be `confirmed`: every group is `provisional` (visible, sized from a reference) or `assumed`. Checks are internal consistency (body corners match the spec, clearances, footprints don't overlap), not accuracy to the real room. `src/bmodels/build.py` hands room specs to `room.py` (checks + review renders only, so CI needs no workflow change). Run `uv run bm room projects/room-living-kitchen/specs/room-living-kitchen.yaml [--only review_iso,photomatch_night] [--no-render]`; the full render set is ~25 min on 4 CPU cores.
-- **element / building** — not built yet: parametric components (balcony, stair) and multi-level buildings with repeated units.
+- **element** — box/array framing or site assembly per member (`sample-bay`, `src/bmodels/build.py`). Parametric component generators (balcony, stair) and multi-level **building** builders are not built yet.
 All types share: provenance on every element, failing checks, CI rebuild.
 
 ## Accuracy rules

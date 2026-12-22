@@ -14,22 +14,29 @@ import bpy
 
 from bmodels.paths import ROOT
 from bmodels.render_assets import scene_asset_paths
-
-LFS_POINTER = b"version https://git-lfs.github.com/spec/v1"
+from bmodels.util import LFS_POINTER
 
 
 def tracked_blends():
     out = subprocess.run(["git", "ls-files", "*.blend"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    return [ROOT / f for f in out.split()]
+    return [ROOT / f for f in out.splitlines() if f]
+
+
+def _display_path(path: Path) -> str:
+    resolved = path.resolve()
+    return str(resolved.relative_to(ROOT)) if resolved.is_relative_to(ROOT) else str(resolved)
 
 
 def audit(path):
+    path = Path(path)
+    label = _display_path(path)
     if path.read_bytes()[:len(LFS_POINTER)] == LFS_POINTER:
-        return {"file": str(path.relative_to(ROOT)), "skipped": "LFS pointer (run with LFS checked out)"}
-    bpy.ops.wm.open_mainfile(filepath=str(path))
+        return {"file": label, "skipped": "LFS pointer (run with LFS checked out)"}
+    bpy.context.preferences.filepaths.use_scripts_auto_execute = False
+    bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False, use_scripts=False)
     paths = sorted({p for scene in bpy.data.scenes for p in scene_asset_paths(bpy, scene)})
     missing = [p for p in paths if not Path(p).is_file()]
-    return {"file": str(path.relative_to(ROOT)), "external": len(paths), "missing": missing}
+    return {"file": label, "external": len(paths), "missing": missing}
 
 
 def main():

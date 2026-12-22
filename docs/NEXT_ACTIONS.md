@@ -31,7 +31,7 @@ using? Actions are ordered; each has an owner and a done-test. Tick them here as
 
 ## 3. Record what the experiments so far showed (owner, about an hour)
 
-- [ ] Fill the verdict column in [EXPERIMENTS.md](EXPERIMENTS.md) for the twelve existing products: keep,
+- [ ] Fill the verdict column in [EXPERIMENTS.md](EXPERIMENTS.md) for the fourteen existing products: keep,
   kill, or fold into the shared pipeline, with one sentence why. Agents cannot write these; they are your
   judgment of what was worth it.
 
@@ -47,17 +47,20 @@ Done when the result table is committed. That table is the first real measure of
 ## 5. After the cold run, not before
 
 - [ ] Promote whatever the cold run reused from product folders into `src/bmodels/`; list what it did not
-  touch as deletion candidates.
-- [ ] Decide `provisional` metadata: AGENTS.md and METHOD.md require a reference and tolerance, the validator
-  still requires only `source`. Enforcing it needs real values for the existing specs, which only the
-  documents can supply.
-- [ ] One shared provenance check for product-local specs (Highland and Meydenbauer are outside `spec.check`).
-- [ ] Ranges on takeoff quantities, derived from provenance and tolerance.
-- [ ] CIE: run it on the cold-run project or shelve it. No more specification prose until then.
+  touch as deletion candidates. (Multi-spec GLB assembly moved to `blender_util.assemble_specs_to_glb`.)
+- [x] Provisional metadata schema: `spec.py` validates optional `tolerance_in` (> 0) and `scale_ref`
+  (non-empty string) on elements/components/openings/groups (wired into `sample-bay.yaml` and template).
+  Existing specs still need real document-sourced tolerances before making those fields mandatory.
+- [x] One shared provenance check for product-local specs (`bmodels.product_checks`, wired into `bm check`).
+- [x] Ranges on takeoff quantities (`bmodels.qto` Summary sheet now emits Low / Base / High live formulas
+  driven by provenance uncertainty bands, overridable via `qto.*_tol_pct`).
+- [x] CIE on a second site: `bm build` and `bm cie-export` emit validated `project-state.json` from any YAML
+  spec, and `projects/qp-cottage-a/state/project-state.json` is committed and tested with `ScenarioEngine`.
+  Still run it on the cold-run project once selected.
 
 ## Parked (do when they hurt)
 
-Ruff in CI for `src/` and `tests/`; migrating the 68 tracked files over 1 MB to Releases; SHA-pinning the
+Migrating the 68 tracked files over 1 MB to Releases; SHA-pinning the
 remaining workflows and removing the dead `deliver/highland-owner-tour` trigger; executing
 [branch-triage](branch-recovery/2026-11-08/branch-triage.md) (destructive, needs explicit approval);
 `bm publish` overwrite guard; `qto` golden-value test.

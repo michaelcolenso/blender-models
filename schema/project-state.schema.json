@@ -20,7 +20,7 @@
     "scenarios": {"type": "array", "items": {"$ref": "#/$defs/scenario"}}
   },
   "$defs": {
-    "status": {"enum": ["confirmed", "provisional", "assumed", "unknown"]},
+    "status": {"enum": ["confirmed", "provisional", "assumed", "conflicted", "unknown", "derived"]},
     "confidence": {"enum": ["high", "medium", "low", "none"]},
     "evidence": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "source"], "properties": {"id": {"type": "string"}, "kind": {"type": "string"}, "source": {"type": "string"}, "locator": {"type": ["string", "null"]}, "description": {"type": ["string", "null"]}, "checksum": {"type": ["string", "null"]}}},
     "claim": {"type": "object", "additionalProperties": false, "required": ["id", "subject_id", "predicate", "value", "evidence_ids", "status", "confidence"], "properties": {"id": {"type": "string"}, "subject_id": {"type": "string"}, "predicate": {"type": "string"}, "value": {}, "evidence_ids": {"type": "array", "items": {"type": "string"}}, "status": {"$ref": "#/$defs/status"}, "confidence": {"$ref": "#/$defs/confidence"}, "rationale": {"type": ["string", "null"]}}},

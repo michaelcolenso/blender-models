@@ -16,14 +16,13 @@ import math
 from pathlib import Path
 
 import bpy
-import yaml
 from mathutils import Vector
 
 from bmodels import anim_common as AC
 from bmodels import build as B
 from bmodels import detail
-
-IN = 0.0254
+from bmodels import spec as spec_mod
+from bmodels.util import IN, scope_material_key
 
 
 def mk(c, name=None, y0=0.0, y1=None, L=0, slope=0, coll=None, mat_override=None):
@@ -47,9 +46,10 @@ def key(o, f, loc=None, scale=None):
     o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
 
 
-def scope_mat(label):
-    return ("scope_new" if label.startswith("NEW") else "scope_req" if label.startswith("REQ'D") else
-            "scope_rec" if label.startswith("REC") else None)
+def _comp_key(c):
+    if "rect" in c:
+        return (c["id"], ("rect", tuple(c["rect"])))
+    return (c["id"], ("poly", tuple(tuple(p) for p in c["polygon"])))
 
 
 def main():
@@ -59,7 +59,7 @@ def main():
     ap.add_argument("--samples", type=int, default=12); ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--test-frames", help="comma list: render only these frames, no mp4")
     a = ap.parse_args()
-    E = yaml.safe_load(Path(a.existing).read_text()); P = yaml.safe_load(Path(a.proposed).read_text())
+    E = spec_mod.load(a.existing); P = spec_mod.load(a.proposed)
     ee, pe = E["elements"][0], P["elements"][0]
     L = ee["path"]["length_in"]; slope = ee["path"].get("pitch", 0) / 12.0
     seq = P["sequence"]
@@ -79,13 +79,12 @@ def main():
     for c in ee["components"]:
         objs[("E", c["id"])] = [mk(c, "E_" + c["id"], L=L, slope=slope, coll=coll)]
     # proposed-only components (hidden until installed); repeats built per piece
-    ekeys = {(c["id"], tuple(c["rect"])) for c in ee["components"]}
+    ekeys = {_comp_key(c) for c in ee["components"]}
     for c in pe["components"]:
-        if (c["id"], tuple(c["rect"])) in ekeys:
+        if _comp_key(c) in ekeys:
             continue
-        m = scope_mat(c.get("label", ""))
-        if m == "scope_new" and c.get("material") in ("wrb", "membrane"):
-            m = "scope_new_light"
+        k_mat = scope_material_key(c.get("label", ""), c.get("material"))
+        m = k_mat if k_mat != "scope_remain" else None
         if c.get("repeat"):
             w, sp = c["repeat"]["width_in"], c["repeat"]["spacing_in"]; t = c["repeat"].get("start_in", 0); lst = []
             while t + w <= L + 1e-6:
@@ -99,11 +98,10 @@ def main():
         objs[("E", c["id"])] = [mk(c, "E_" + c["id"], L=L, slope=slope, coll=coll)]
     fps = a.fps; sc.render.fps = fps
     finals = {o.name: (o.location.copy(), 1.0) for lst in objs.values() for o in lst}
-    hidden = set()
     show0 = set(seq.get("initial_show", [])) if isinstance(seq, dict) else set()
     hide0 = set(seq.get("initial_hide", [])) if isinstance(seq, dict) else set()
     for (side, cid), lst in objs.items():
-        if (side == "P" and cid in show0) or (side == "E" and cid not in hide0 and side != "P"):
+        if (side == "P" and cid in show0) or (side == "E" and cid not in hide0):
             for o in lst:
                 key(o, 1, finals[o.name][0], 1.0)
             continue
@@ -113,7 +111,7 @@ def main():
             continue
         if side == "P":
             for o in lst:
-                key(o, 1, o.location + Vector((0, 0, 12 * IN)), 0.0001); hidden.add(o.name)
+                key(o, 1, o.location + Vector((0, 0, 12 * IN)), 0.0001)
         else:
             for o in lst:
                 key(o, 1, finals[o.name][0], 1.0)
@@ -146,7 +144,8 @@ def main():
             fl_lists = [objs[("P", fid)] for fid in wv["flashing"]]
             rep = comps[("P", wv["flashing"][0])]["repeat"]
             sp = rep["spacing_in"]; ncourses = len(fl_lists[0])
-            m = scope_mat(band.get("label", ""))
+            k_mat = scope_material_key(band.get("label", ""), band.get("material"))
+            m = k_mat if k_mat != "scope_remain" else None
             band_objs = objs[("P", wv["shingles"])]
             for o in band_objs:  # replace the single band with per-course strips
                 key(o, 1, o.location, 0.0001); key(o, f1 + 1, o.location, 0.0001)
@@ -170,9 +169,10 @@ def main():
     timeline.append((f, end, seq.get("closing", "Complete") if isinstance(seq, dict) else "Complete"))
     sc.frame_start, sc.frame_end = 1, end
 
-    # --- re-seat for AR: lowest point at Z=0, centred in X/Y (parent everything to one offset empty) ---
+    # --- re-seat for AR: evaluate at final assembled frame so lowest point at Z=0 is centered accurately ---
+    sc.frame_set(end)
     bpy.context.view_layer.update()
-    pts0 = [o.matrix_world @ v.co for o in coll.objects for v in o.data.vertices]
+    pts0 = [o.matrix_world @ v.co for o in coll.objects if o.type == "MESH" for v in o.data.vertices]
     lo0 = Vector([min(p[i] for p in pts0) for i in range(3)]); hi0 = Vector([max(p[i] for p in pts0) for i in range(3)])
     root = bpy.data.objects.new("seat", None); coll.objects.link(root)
     root.location = (-(lo0.x + hi0.x) / 2, -(lo0.y + hi0.y) / 2, -lo0.z)

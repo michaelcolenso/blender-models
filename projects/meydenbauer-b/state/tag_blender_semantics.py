@@ -11,15 +11,20 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
+from bmodels.paths import ROOT as REPO_ROOT
 from cie.ids import semantic_id
+from cie.version import SCHEMA_VERSION
 
 PROJECT = "meydenbauer-b"
-ROOT = Path(__file__).parents[1]
+ROOT = REPO_ROOT / "projects" / "meydenbauer-b"
 SPEC_PATH = ROOT / "products" / "underslab" / "meydenbauer-b.spec.json"
+BLEND_PATH = ROOT / "deliverables" / "underslab" / "Meydenbauer-B-underslab.blend"
 GLB_PATH = ROOT / "deliverables" / "underslab" / "Meydenbauer-B-underslab.glb"
 
 
@@ -34,6 +39,9 @@ def pipe_object_map(spec: dict[str, Any]) -> dict[str, dict[str, Any]]:
             mapping[object_name] = {
                 "cie_id": cie_id,
                 "cie_kind": "pipe",
+                "cie_type": "pipe",
+                "cie_system": "underslab-waste",
+                "cie_location": unit_name,
                 "cie_unit": unit_name,
                 "cie_status": "provisional",
                 "cie_source": "P1.02",
@@ -45,8 +53,19 @@ def pipe_object_map(spec: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return mapping
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     import bpy
+
+    if argv is None:
+        argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--blend", type=Path, default=None, help="Optional .blend file to open and tag")
+    parser.add_argument("--glb", type=Path, default=GLB_PATH, help="Output GLB path (defaults to deliverables GLB)")
+    args = parser.parse_args(argv)
+
+    blend_path = args.blend.resolve() if args.blend is not None else BLEND_PATH
+    if args.blend is not None or not bpy.data.filepath:
+        bpy.ops.wm.open_mainfile(filepath=str(blend_path))
 
     spec = json.loads(SPEC_PATH.read_text())
     mapping = pipe_object_map(spec)
@@ -68,17 +87,20 @@ def main() -> None:
 
     scene = bpy.context.scene
     scene["cie_project_id"] = PROJECT
-    scene["cie_schema_version"] = "0.1.0"
+    scene["cie_schema_version"] = SCHEMA_VERSION
     scene["cie_pipe_count"] = stamped
 
-    bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath)
+    save_blend = Path(bpy.data.filepath) if bpy.data.filepath else blend_path
+    glb_out = args.glb.resolve()
+    glb_out.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(save_blend))
     bpy.ops.export_scene.gltf(
-        filepath=str(GLB_PATH),
+        filepath=str(glb_out),
         export_format="GLB",
         export_extras=True,
         export_yup=True,
     )
-    print(f"CIE semantic bridge: stamped {stamped} pipes; exported {GLB_PATH}")
+    print(f"CIE semantic bridge: stamped {stamped} pipes; exported {glb_out}")
 
 
 if __name__ == "__main__":
