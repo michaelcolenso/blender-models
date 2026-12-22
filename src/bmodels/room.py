@@ -925,6 +925,8 @@ def main():
     except (RuntimeError, OSError) as e:
         print("glb export failed:", e); glb = False
     write_report(spec, out, name, results, files, glb, n_obj)
+    from bmodels import cie_export
+    cie_export.write_project_state(spec, sp, out / "project-state.json")
     if bad:
         print(f"{len(bad)} CHECK(S) FAILED"); sys.exit(1)
 

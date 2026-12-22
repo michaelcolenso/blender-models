@@ -71,7 +71,8 @@ Meydenbauer [bid model, realism views and 4D films](projects/meydenbauer-b/deliv
 | `bm new <site>` · `bm add-product <site>/<name>` | scaffold a site · a product with a CI `check` step |
 | `bm build [path \| site \| site/spec] [--realistic] [--changed BASE]` | build, verify and render specs → `build/<site>/<spec>/` |
 | `bm run <site>/<product> [<step> [args]]` | run a step declared in `product.yaml` (no step: list them) |
-| `bm check [--staged \| --base REF]` · `bm check-products` | repo checks · every product's `check` step |
+| `bm check [--staged \| --base REF]` · `bm check-products` | repo checks (specs, product specs, CIE states, metadata, links, lint, tests) · every product's `check` step |
+| `bm cie-export <spec> [--out <json>]` · `bm cold-run <site> [--field-csv <csv>]` | emit a validated CIE `project-state.json` from a spec · generate a `COLD_RUN.md` result table |
 | `bm publish <site>/<product> <files…>` · `bm assets pull\|verify <manifest>` | large outputs to/from GitHub Releases |
 | `bm calibrate`, `extract`, `overlay`, `detail-overlay` | drawing intake (see the runbook) |
 | `bm route-qa <routes.csv> [--fittings …] [--pdf …]` | check a pipe-route table and draw the sign-off board over its plan sheet |

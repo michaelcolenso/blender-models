@@ -13,16 +13,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   work anywhere. `build.py` (needs bpy) sends each element to a builder by `type`: `detail` → `detail.py`,
   `house` → `house.py`, plus `qto.py` for the xlsx takeoff. A spec with top-level `items` is a room spec
   and goes whole to `room.py`. Then `verify()` runs the spec's `checks` and blank-render guards are added.
-  The `.blend`/`.glb`/PNGs are written and `record.py` writes `report.md`/`report.json`. Any failed check
-  exits 1.
+  The `.blend`/`.glb`/PNGs are written, `record.py` writes `report.md`/`report.json`, and `cie_export.py`
+  writes a validated CIE `project-state.json`. Any failed check exits 1.
 - **`bm build --changed BASE`** picks specs from the git diff. A change under `src/` or to the lock rebuilds
   every spec. A change anywhere in a site except `products/`/`deliverables/` rebuilds that site's specs.
-- **`bm check`** (`checks.py`) checks specs, CIE project states, site/product metadata, large files
-  (with `--staged`/`--base`), markdown links, and Ruff lint (`src/`, `tests/`), then runs `pytest -q`.
+- **`bm check`** (`checks.py`) checks specs, product-local `*.spec.json` files (`product_checks.py`), CIE
+  project states, site/product metadata, large files (with `--staged`/`--base`), markdown links, and Ruff
+  lint (`src/`, `tests/`), then runs `pytest -q`.
 - **`src/cie/`**: the Construction Intelligence Engine semantic kernel (claims, evidence, elements, scenarios,
-  `validate_schema()`, `ScenarioEngine`, and `python -m cie validate`). It is a second package, separate from
-  `bmodels`, specified in `docs/CONSTRUCTION_INTELLIGENCE_SPEC.md`. The `tests/test_cie_*` and
-  `tests/test_meydenbauer_*` tests exercise it.
+  `validate_schema()`, `ScenarioEngine`, and `python -m cie validate`). Bridged from `bmodels` via
+  `bmodels.cie_export` (`bm cie-export` and `bm build`), specified in `docs/CONSTRUCTION_INTELLIGENCE_SPEC.md`.
+  The `tests/test_cie_*`, `tests/test_meydenbauer_*`, and `tests/test_cie_export_and_products.py` tests exercise it.
 
 ## Tests
 

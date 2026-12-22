@@ -24,6 +24,7 @@ HOUSE_PARTS = ("walls", "foundation", "roof")
 QTO_KEYS = {
     "nominal_label", "nominal", "opening_basis", "wall_method",
     "corner_board_note", "roof_area_method", "plan_area_method",
+    "confirmed_tol_pct", "provisional_tol_pct", "assumed_tol_pct",
 }
 QTO_CHECK_KEYS = {"plan_area_sf"}
 # Checks build.verify() acts on, and the modifier keys they read. Anything else is a typo that would
@@ -79,6 +80,20 @@ def _check_not_photo(label, status, source_id, basis_kind, src_types, errors):
         fail(f"{label}: status 'confirmed' is not allowed when basis_of_record.kind is 'field_photo'", errors)
     elif src_types.get(source_id) == "photo":
         fail(f"{label}: status 'confirmed' cannot rely on photo source '{source_id}'", errors)
+
+
+def _check_provisional_meta(label, obj, errors):
+    """Validate machine-readable provisional tolerance / calibration reference when present."""
+    if not isinstance(obj, dict):
+        return
+    if "tolerance_in" in obj:
+        tol = obj["tolerance_in"]
+        if not _num(tol) or tol <= 0:
+            fail(f"{label}: tolerance_in must be a number > 0", errors)
+    if "scale_ref" in obj:
+        ref = obj["scale_ref"]
+        if not isinstance(ref, str) or not ref.strip():
+            fail(f"{label}: scale_ref must be a non-empty string", errors)
 
 
 def _collect_sources(spec, errors):
@@ -241,6 +256,7 @@ def validate(spec):
                 if c.get("status") == "assumed" and not c.get("basis"):
                     fail(f"{eid}/{cid}: assumed component needs a 'basis'", errors)
                 _check_not_photo(f"{eid}/{cid}", c.get("status"), c.get("source"), basis_kind, src_types, errors)
+                _check_provisional_meta(f"{eid}/{cid}", c, errors)
                 if "rect" not in c and "polygon" not in c:
                     fail(f"{eid}/{cid}: needs rect or polygon", errors)
                 if "rect" in c:
@@ -266,6 +282,7 @@ def validate(spec):
                 if ost == "assumed" and not o.get("basis"):
                     fail(f"{eid}/{o.get('id')}: assumed opening needs 'basis'", errors)
                 _check_not_photo(f"{eid}/{o.get('id')}", ost, osrc, basis_kind, src_types, errors)
+                _check_provisional_meta(f"{eid}/{o.get('id')}", o, errors)
             for k in ("walls_source",):
                 if e.get(k) not in src_ids:
                     fail(f"{eid}: {k} must reference a source id", errors)
@@ -287,6 +304,7 @@ def validate(spec):
                 _check_not_photo(
                     f"{eid}: provenance.{part}", st, (p or {}).get("source", default_src), basis_kind, src_types, errors
                 )
+                _check_provisional_meta(f"{eid}: provenance.{part}", p, errors)
             if not isinstance(prov, dict):
                 fail(f"{eid}: provenance must map parts ({', '.join(HOUSE_PARTS)}) to a status", errors)
             q = e.get("qto") or {}
@@ -297,6 +315,9 @@ def validate(spec):
                     fail(f"{eid}: qto.{k}: unknown key (use {', '.join(sorted(QTO_KEYS))})", errors)
                 if "nominal" in q and not isinstance(q["nominal"], dict):
                     fail(f"{eid}: qto.nominal must map opening mark to a schedule description (dict)", errors)
+                for tk in ("confirmed_tol_pct", "provisional_tol_pct", "assumed_tol_pct"):
+                    if tk in q and (not _num(q[tk]) or not (0 <= q[tk] <= 100)):
+                        fail(f"{eid}: qto.{tk} must be a number in 0..100", errors)
             continue
         for k in ("size", "at", "status", "trade"):
             if k not in e:
@@ -308,6 +329,7 @@ def validate(spec):
         if e.get("status") == "assumed" and not e.get("basis"):
             fail(f"{eid}: assumed elements need a 'basis' explaining the assumption", errors)
         _check_not_photo(eid, e.get("status"), e.get("source"), basis_kind, src_types, errors)
+        _check_provisional_meta(eid, e, errors)
         for k in ("size", "at"):
             if k in e and not _triple(e[k]):
                 fail(f"{eid}: '{k}' must be three numbers [x, y, z] in inches", errors)
@@ -348,6 +370,7 @@ def validate_room(spec):
         if "trade" not in g:
             errs.append(f"group {gid}: missing trade")
         _check_not_photo(f"group {gid}", g.get("status"), g.get("source"), basis_kind, src_types, errs)
+        _check_provisional_meta(f"group {gid}", g, errs)
     items = spec.get("items")
     if not isinstance(items, list) or not items:
         errs.append("items: required non-empty list")

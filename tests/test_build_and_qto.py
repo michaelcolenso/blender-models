@@ -98,6 +98,14 @@ def test_sample_bay_build_preserves_materials_and_renders_nonblank(tmp_path):
     assert decking.data.materials[0].name == "mat_df_lumber"
     assert ledger.data.materials[0].name == "mat_pt_lumber"
 
+    from cie import ProjectState, validate_project_state, validate_schema
+
+    state_path = out_dir / "project-state.json"
+    assert state_path.exists()
+    state_raw = json.loads(state_path.read_text())
+    assert validate_schema(state_raw) == []
+    assert validate_project_state(ProjectState.from_dict(state_raw)) == []
+
 
 def test_detail_verify_catches_moved_blender_geometry():
     sp = ROOT / "projects/qp-cottage-a/specs/qp-rake-ah700-12.yaml"
@@ -167,11 +175,22 @@ def test_unmirrored_house_and_qto_formulas(tmp_path):
     seam_y_in = sum((seam.matrix_world @ v.co).y for v in seam.data.vertices) / len(seam.data.vertices) / IN
     assert seam_y_in < -177.5
 
-    xlsx_path, _q = qto.run(s, built, tmp_path, house)
+    xlsx_path, q_summary = qto.run(s, built, tmp_path, house)
     import openpyxl
 
     wb = openpyxl.load_workbook(xlsx_path, data_only=False)
     assert {"Summary", "Openings", "Walls", "Roof", "Elements"} <= set(wb.sheetnames)
+    summary_ws = wb["Summary"]
+    headers = [summary_ws.cell(1, c).value for c in range(1, 8)]
+    assert headers == ["Quantity", "Base", "Low", "High", "Unit", "Status", "Where"]
+    # Row 6 (Net siding + gable panel) must carry live Excel Low/High formulas referencing uncertainty bands
+    assert str(summary_ws.cell(6, 3).value).startswith("=B6*(1-")
+    assert str(summary_ws.cell(6, 4).value).startswith("=B6*(1+")
+    assert "ranges" in q_summary and "roof_plan_area_sf" in q_summary["ranges"]
+    assert q_summary["ranges"]["roof_plan_area_sf"]["low"] < q_summary["ranges"]["roof_plan_area_sf"]["base"]
+    assert q_summary["ranges"]["roof_plan_area_sf"]["high"] > q_summary["ranges"]["roof_plan_area_sf"]["base"]
+    assert q_summary["ranges"]["roof_sloped_area_sf"]["status"] == "confirmed"
+
     cell_texts = [str(cell.value) for ws in wb.worksheets for row in ws.iter_rows() for cell in row if cell.value]
     assert any(v == "confirmed" for v in cell_texts)
     assert not any("documented" in v.lower() for v in cell_texts)
@@ -245,3 +264,31 @@ def test_room_verify_measures_built_mesh_bounds_and_convex_hulls():
     ov_chk = next(r for r in ov_res if r["check"] == "footprints do not intersect")
     assert ov_chk["ok"] is False
     assert any("armchair" in item and "coffee_table" in item for item in ov_chk["actual"])
+
+
+def test_assemble_specs_to_glb(tmp_path):
+    from bmodels import blender_util
+
+    b1 = tmp_path / "part_a.blend"
+    b2 = tmp_path / "part_b.blend"
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+    bpy.context.active_object.name = "box_a"
+    bpy.ops.wm.save_as_mainfile(filepath=str(b1))
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(2, 0, 0))
+    bpy.context.active_object.name = "box_b"
+    bpy.ops.wm.save_as_mainfile(filepath=str(b2))
+
+    out_glb = tmp_path / "combined.glb"
+    count, glb_bytes = blender_util.assemble_specs_to_glb(
+        [("part_a", b1), ("part_b", b2)],
+        out_glb,
+        tag_fn=lambda name, obj: obj.__setitem__("group_tag", name),
+    )
+    assert out_glb.exists() and len(glb_bytes) > 0
+    assert count == 2
+    assert bpy.data.objects["box_a"]["group_tag"] == "part_a"
+    assert bpy.data.objects["box_b"]["group_tag"] == "part_b"
+
