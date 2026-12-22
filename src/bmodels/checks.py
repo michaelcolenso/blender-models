@@ -57,6 +57,11 @@ def cie_states():
     return errors
 
 
+def product_specs():
+    from bmodels import product_checks
+    return product_checks.check_all(ROOT)
+
+
 def metadata():
     errors = []
     refs = {p.ref for s in project.sites() for p in s.products}

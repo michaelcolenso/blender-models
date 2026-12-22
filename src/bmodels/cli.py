@@ -43,6 +43,8 @@ TOOLS = {  # bm <name> -> python -m bmodels.<module>
     "skp": "skp_code",
     "usdz": "export_usdz",
     "audit-blends": "blend_audit",
+    "cie-export": "cie_export",
+    "cold-run": "cold_run",
 }
 DOCTOR_HINT = "Environment problem (ImportError, missing file or tool)? `uv run bm doctor` names the fix."
 # Anything under these paths can change every build, so a change rebuilds every spec.
@@ -287,6 +289,7 @@ def cmd_publish(a):
 def cmd_check(a):
     sections = [
         ("specs", checks.specs()),
+        ("product specs", checks.product_specs()),
         ("cie project states", checks.cie_states()),
         ("site/product metadata", checks.metadata()),
     ]

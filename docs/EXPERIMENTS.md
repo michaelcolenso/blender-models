@@ -43,8 +43,9 @@ Facts are from each `product.yaml`. Cost, use and verdict were not recorded at t
 | meydenbauer-b/explorer | Evidence-first interactive explorer on the CIE state | | |
 | meydenbauer-b/b101-review | B-101 v4 acceptance review and v4.1 revision | | |
 | meydenbauer-b/vdc-recovery | Recovered VDC and B101 v4 data reconciled against canonical state | | |
-| spec pipeline (`bm build`) | YAML spec → verified model, review renders, report; 6 specs across 4 small sites | | |
-| CIE kernel (`src/cie/`) | One canonical state feeding takeoff, model, explorer and film; Meydenbauer only so far | | |
+| tacoma-3505-e-g/viewer | Multi-spec GLB assembly and interactive three.js viewer for 3505 E G St | | |
+| spec pipeline (`bm build`) | YAML spec → verified model, review renders, report, CIE state, range-aware QTO; 11 specs across 5 sites | | |
+| CIE kernel (`src/cie/`) | One canonical state feeding takeoff, model, explorer and film; Meydenbauer + spec-driven sites (`qp-cottage-a` committed, auto-emitted by `bm build` / `bm cie-export`) | | |
 
 ## Entries
 

@@ -175,3 +175,41 @@ def test_room_validation_missing_keys_and_bad_refs():
     bad_chk = _room_spec()
     bad_chk["checks"].append({"kind": "gap", "a": "sofa", "b": "nope", "axis": "x", "expect": 10})
     assert any("unknown item" in e for e in spec.check(bad_chk))
+
+
+def test_provisional_tolerance_and_scale_ref_validation():
+    s = _detail_spec()
+    s["elements"][0]["components"][0]["tolerance_in"] = 0.25
+    s["elements"][0]["components"][0]["scale_ref"] = "2x10 depth (9.25 in)"
+    assert spec.check(s) == []
+
+    bad_tol = copy.deepcopy(s)
+    bad_tol["elements"][0]["components"][0]["tolerance_in"] = 0
+    assert any("tolerance_in" in e for e in spec.check(bad_tol))
+
+    bad_bool = copy.deepcopy(s)
+    bad_bool["elements"][0]["components"][0]["tolerance_in"] = True
+    assert any("tolerance_in" in e for e in spec.check(bad_bool))
+
+    bad_ref = copy.deepcopy(s)
+    bad_ref["elements"][0]["components"][0]["scale_ref"] = "   "
+    assert any("scale_ref" in e for e in spec.check(bad_ref))
+
+    r = _room_spec()
+    next(iter(r["groups"].values()))["tolerance_in"] = -1
+    assert any("tolerance_in" in e for e in spec.check(r))
+
+
+def test_qto_tolerance_pct_validation():
+    s = spec.load(ROOT / "projects/qp-cottage-a/specs/qp-cottage-a.yaml")
+    h = next(e for e in s["elements"] if e.get("type") == "house")
+    h.setdefault("qto", {})["confirmed_tol_pct"] = 0.5
+    h["qto"]["provisional_tol_pct"] = 4.0
+    h["qto"]["assumed_tol_pct"] = 12.5
+    assert spec.check(s) == []
+
+    bad = copy.deepcopy(s)
+    bh = next(e for e in bad["elements"] if e.get("type") == "house")
+    bh["qto"]["provisional_tol_pct"] = 150
+    assert any("provisional_tol_pct" in e for e in spec.check(bad))
+

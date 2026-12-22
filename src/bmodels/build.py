@@ -439,13 +439,14 @@ def main():
     PALETTE.update(spec.get("palette") or {})
     built, extra = build(spec, spec_path.parent)
     results, overall, bounds = verify(spec, built, extra)
+    qto_summary = None
     if any(e.get("type") == "house" for e in spec["elements"]):
         from bmodels import house, qto
-        _qto_file, q = qto.run(spec, built, out, house)
+        _qto_file, qto_summary = qto.run(spec, built, out, house)
         chk = spec.get("qto_checks", {})
         if "plan_area_sf" in chk:
             c = chk["plan_area_sf"]
-            got = q["plan_area_sf"]
+            got = qto_summary["plan_area_sf"]
             results.append({"check": f"roof plan area (sf) — {c.get('label', '')}", "expected": c["expect"],
                             "actual": got, "ok": abs(got - c["expect"]) <= c["expect"] * c.get("tol_pct", 0.5) / 100,
                             "source": c.get("source")})
@@ -480,6 +481,8 @@ def main():
               "overall_in": overall, "status_counts": status_counts, "checks": results,
               "renders": renders, "passed": not failed}
     (out / "report.json").write_text(json.dumps(report, indent=2, default=str))  # default=str: YAML dates
+    from bmodels import cie_export
+    cie_export.write_project_state(spec, spec_path, out / "project-state.json", qto_summary=qto_summary)
     md = [f"# Model report — {name}"] + record.record_md(spec) + [
           "", f"Blender {bpy.app.version_string} · overall extents (in): {overall}",
           f"Elements by provenance: {status_counts}", "",
