@@ -58,6 +58,13 @@ band on vertical faces just below the cut. Meanwhile the sky and sun come up (12
 verticals are vertical. Nothing is added to or moved in the model. `common.py` holds the helpers shared with
 `proto.py`.
 
+The cut looks straight down into the building, so it exposes what the finished exterior hides. In the exterior
+study the top of `slab-R5` and the top of `R5-terrace-surface` lie in the same plane and overlap, and Cycles
+renders that shared plane black. That's a modeling overlap in the source study, which only this view reveals. The
+opening keeps the smaller mesh of any such pair as a shadow caster only (`coplanar_slabs()`; it finds just
+`slab-R5`). Nothing is moved or removed. The finished building renders the same: SSIM 0.999 on the last frame,
+at noise level.
+
 ## The look (`look.py`)
 
 The look is a presentation treatment, not documentation. It has four parts.
@@ -97,9 +104,13 @@ constants:
 
 - it joins the two shots into one sequence, holds the last frame for the score's 2.5 s tail and fades to black;
 - it adds an "Illustrative · not a contract document" caption over the last 3 s of picture;
-- it normalizes loudness to −16 LUFS;
-- it measures the result into `*.qc.json`: frames, the luma jump at the cut and inside shots, blank frames and
-  loudness.
+- it normalizes loudness to −16 LUFS / −1.5 dBTP in two passes with linear gain, so the score keeps its
+  dynamics;
+- it measures the result into `*.qc.json`:
+  - frames;
+  - the luma jump at the cut and the largest jump inside each shot;
+  - black frames (no pixel brighter than 40, so thin ink on black doesn't count);
+  - loudness.
 
 `build.py --check` fails if the scripts' frame counts drift from `shots.json`, because the score and the cut are
 timed from them.

@@ -4,8 +4,9 @@
 
 Reads the rendered frames of opening.py and light.py (run with --step 1) and score.py's WAV, holds the last
 frame while the score's tail rings out, fades to black, adds a quiet "Illustrative" caption at the end,
-normalizes loudness to -16 LUFS / -1.5 dBTP and encodes H.264 + AAC. Then it measures the result:
-frame count, blank frames, frame-to-frame luma jumps, and loudness, written to qc.json beside the film.
+normalizes loudness to -16 LUFS / -1.5 dBTP (two-pass, linear gain, so the score's dynamics are kept) and
+encodes H.264 + AAC. Then it measures the result: frame count, black frames, frame-to-frame luma jumps
+and loudness, written to qc.json beside the film.
 """
 import argparse
 import json
@@ -60,16 +61,23 @@ def main():
             f"x=w-tw-{round(w*.03)}:y=h-th-{round(h*.04)}:enable='gte(t,{picture-3:.3f})'")
     vf = (f"fps={FPS},tpad=stop_mode=clone:stop_duration={TAIL},"
           f"fade=t=out:st={total-1.6:.3f}:d=1.6,{text},format=yuv420p")
-    af = f"atrim=0:{total:.3f},afade=t=out:st={total-1.6:.3f}:d=1.6,loudnorm=I=-16:TP=-1.5:LRA=11"
+    shape = f"atrim=0:{total:.3f},afade=t=out:st={total-1.6:.3f}:d=1.6"
+    target = 'I=-16:TP=-1.5:LRA=11'
+    m = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', run(
+        ['ffmpeg', '-i', str(score), '-af', f'{shape},loudnorm={target}:print_format=json', '-f', 'null', '-']
+    ).stderr).group(0))
+    af = (f"{shape},loudnorm={target}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
+          "aresample=48000")
     run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(listing), '-i', str(score),
          '-vf', vf, '-af', af, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high',
          '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', f'{total:.3f}', str(out)])
     # QC: measured, not assumed.
     probe = json.loads(run(['ffprobe', '-v', 'error', '-count_frames', '-show_entries',
                             'stream=codec_type,nb_read_frames,width,height:format=duration', '-of', 'json', str(out)]).stdout)
-    luma = [float(x) for x in re.findall(r'YAVG=([0-9.]+)', run(
-        ['ffmpeg', '-i', str(out), '-vf', 'signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-',
-         '-f', 'null', '-']).stdout)]
+    stats = run(['ffmpeg', '-i', str(out), '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-']).stdout
+    luma = [float(x) for x in re.findall(r'YAVG=([0-9.]+)', stats)]
+    peak = [float(x) for x in re.findall(r'YMAX=([0-9.]+)', stats)]   # a black frame has no bright pixel at all
     first_cut = len(shots[0][0])
     jumps = [abs(b-c) for b, c in pairwise(luma)]
     fade_from = round((total-1.6)*FPS)
@@ -79,11 +87,11 @@ def main():
         'file': out.name, 'bytes': out.stat().st_size,
         'streams': probe['streams'], 'duration_s': float(probe['format']['duration']),
         'picture_frames': n, 'tail_s': TAIL, 'size': [w, h],
-        'renders': {'opening': shots[0][1], 'light': shots[1][1]},
+        'renders': {k: {**m, 'frames': len(m['frames'])} for k, (_, m) in zip(('opening', 'light'), shots)},
         'cut_frame': first_cut+1,
         'luma_jump_at_cut': round(jumps[first_cut-1], 2),
         'max_luma_jump_inside_shots': max(((round(j, 2), i) for i, j in inner if i != first_cut), default=None),
-        'blank_frames_after_ink': [i+1 for i, y in enumerate(luma) if 84 < i+1 < fade_from and y < 18],
+        'black_frames_after_ink': [i+1 for i, y in enumerate(peak) if 60 < i+1 < fade_from and y < 40],
         'integrated_lufs': float(re.findall(r'I:\s+(-?[0-9.]+) LUFS', loud)[-1]),
         'true_peak_dbfs': float(re.findall(r'Peak:\s+(-?[0-9.]+) dBFS', loud)[-1]),
     }

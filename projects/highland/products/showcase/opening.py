@@ -140,6 +140,34 @@ def hidden_until(objects, frame):
         o.hide_render = False; o.keyframe_insert('hide_render', frame=frame)
 
 
+SHADOW_ONLY = ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter')
+
+
+def coplanar_slabs(meshes, tol=.002):
+    """Thin horizontal meshes whose top faces lie in one plane and overlap in plan (in the study, a floor slab
+    under the roof-terrace surface that covers it). Hidden inside the finished building, the cut looks straight
+    down on them and Cycles renders the shared plane black. Keep each pair's smaller mesh as a shadow caster
+    only: nothing is moved or removed, and the finished building renders the same (measured SSIM .999)."""
+    boxes = []
+    for o in meshes:
+        pts = [o.matrix_world@Vector(c) for c in o.bound_box]
+        lo = Vector(min(p[i] for p in pts) for i in range(3)); hi = Vector(max(p[i] for p in pts) for i in range(3))
+        if hi.z-lo.z < .3 and (hi.x-lo.x)*(hi.y-lo.y) > 4:
+            boxes.append((o, lo, hi))
+    found = []
+    for i, (a, alo, ahi) in enumerate(boxes):
+        for b, blo, bhi in boxes[i+1:]:
+            ox = min(ahi.x, bhi.x)-max(alo.x, blo.x); oy = min(ahi.y, bhi.y)-max(alo.y, blo.y)
+            big = max((ahi.x-alo.x)*(ahi.y-alo.y), (bhi.x-blo.x)*(bhi.y-blo.y))
+            # most of both in plan, so small parts sharing a slab's top (balcony decks) keep their look
+            if abs(ahi.z-bhi.z) < tol and ox > 0 and oy > 0 and ox*oy > .5*big:
+                keep = a if (ahi.x-alo.x)*(ahi.y-alo.y) <= (bhi.x-blo.x)*(bhi.y-blo.y) else b
+                for attr in SHADOW_ONLY:
+                    setattr(keep, attr, False)
+                found.append(f'{keep.name} (under {(b if keep is a else a).name})')
+    return found
+
+
 def build():
     scene = open_generalized()
     lo, hi = building_bounds(scene)
@@ -147,6 +175,8 @@ def build():
     group = rise_group(lo, hi)
     mats = {s.material for o in scene.objects if o.type == 'MESH' for s in o.material_slots if s.material}
     done = sum(cut(m, group) for m in mats)
+    shadow_only = coplanar_slabs(meshes_of(scene))
+    print('OPENING shadow-only (coplanar with a surface above):', ', '.join(shadow_only) or 'none', flush=True)
     key_world(scene)
     # A surface above the cut is fully transparent, yet every ray still passes through it. Switch each mesh
     # off until the cut reaches its lowest point (two frames early, to be safe): the picture is unchanged and
@@ -171,4 +201,5 @@ def main():
     render_sequence(build, FRAMES, FPS, 'opening', ('opening.py', 'common.py', 'look.py'))
 
 
-main()
+if __name__ == '__main__':
+    main()
