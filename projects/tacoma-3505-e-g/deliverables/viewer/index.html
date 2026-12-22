@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3505 E G St model</title>
+<meta name="claude:search" content="An interactive 3D model viewer of a two-storey house with a lower level, built from real-estate listing photos, furnished with the sofas, beds, desks and cabinets those photos show. Orbit and zoom, isolate one floor, cut away the front walls, show or hide the furniture, take a guided first-person walkthrough from the street through every room with captions, and switch between finish colours and a view that colours every piece by how well it is known; tap any surface to see its source photo and reasoning. Looks like a dollhouse cutaway beside a steel-grey control panel. Also called a 3D floor plan, BIM viewer or digital twin explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#46505a,#a9b2ba);--stage:light-dark(#eef1f3,#1f2327);--line:light-dark(#b4bdc5,#323940);--btn:light-dark(#ffffff,#272c31);--red:#e8251a;--prov:#f2c230;--asm:#f07a2e;--conf:#6aa96a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.top{padding:16px max(16px,3vw) 14px}
+h1{font:600 clamp(30px,3.4vw,40px)/1.05 'Inter Tight',Inter,system-ui,sans-serif;margin:0 0 6px}
+.top p{margin:0;color:var(--mute);max-width:72ch;font-size:15px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+#stage{position:relative;background:var(--stage);min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;font:600 13px/1.2 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:5px;background:rgba(13,15,17,.8);color:#fff;white-space:nowrap}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-weight:500;color:var(--mute)}
+#hint{position:absolute;left:12px;bottom:10px;margin:0;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--stage) 82%,transparent);padding:4px 8px;border-radius:6px;max-width:calc(100% - 24px)}
+#panel{overflow:auto;padding:4px 20px 28px;border-left:1px solid var(--line)}
+@media(max-width:899px){html,body{height:auto}main{display:block}#stage{height:62svh;min-height:340px}#panel{border:0;padding:4px max(16px,3vw) 32px}}
+h2{font:600 15px/1.2 'Inter Tight',Inter,system-ui,sans-serif;margin:20px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sw{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;text-align:left}
+.sw .k{flex:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;margin-left:12px}
+.sw .k::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .k{background:var(--red)}.sw[aria-checked=true] .k::after{left:21px}
+.sw:disabled,.seg button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--mute);margin:2px 0 0;min-height:1.5em}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:10px}
+.key span,.chip{display:inline-flex;align-items:center;gap:7px}
+.key i,.chip i{width:14px;height:14px;border-radius:3px;flex:none}
+#info p{margin:4px 0}
+.nm{font:600 20px/1.2 'Inter Tight',Inter,system-ui,sans-serif}
+.meta,.id{color:var(--mute)}.id{font-size:13px;overflow-wrap:anywhere}
+.chip{font-weight:600}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 10px;align-items:center;margin-bottom:10px;font-size:15px}
+.bar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.row small{grid-column:2;font-size:13px;color:var(--mute)}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px;font-size:15px}
+.fine{font-size:13px;color:var(--mute);margin-top:20px}
+#tour{position:absolute;left:0;right:0;bottom:0;padding:10px;pointer-events:none}
+#tour[hidden]{display:none}
+#tour .cap{pointer-events:auto;background:rgba(13,15,17,.84);color:#fff;border-radius:10px;padding:10px 12px 10px;max-width:640px}
+#tour .tt{font:600 17px/1.2 'Inter Tight',Inter,system-ui,sans-serif;margin:0 0 3px}
+#tour .tx{font-size:14px;line-height:1.4;margin:0;color:#dfe4e8}
+#tour .prog{height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:9px 0 8px;overflow:hidden}
+#tour .prog i{display:block;height:100%;width:0;background:var(--red)}
+#tour .ctl{display:flex;gap:6px;align-items:center}
+#tour .ctl button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);min-width:44px;padding:0 12px}
+#tour .ctl .sp{flex:1}
+#tour .ctl small{font-size:12px;color:#c3cbd2}
+#ill{position:absolute;top:8px;left:8px;margin:0;font:600 12px/1.3 Inter,system-ui,sans-serif;color:#fff;background:rgba(13,15,17,.7);padding:4px 8px;border-radius:5px;pointer-events:none}
+#ill[hidden]{display:none}
+#fade{position:absolute;inset:0;background:#0d0f11;opacity:0;pointer-events:none}
+@media(max-width:520px){#tour{padding:6px}#tour .tx{font-size:13px}#tour .tt{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.sw .k::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>3505 E G St model</h1>
+  <p>Shell and three floors, inferred from 16 listing photos, furnished as the photos show it (switch the furniture off for empty rooms). Illustrative only: nothing here is measured, and it is not a contract document.</p>
+</header>
+<main>
+  <section id="stage" aria-label="3D model of the house">
+    <canvas id="c" tabindex="0"></canvas>
+    <div id="labels"></div>
+    <div id="load" role="status">Loading the model…</div>
+    <div id="fade"></div>
+    <p id="ill" hidden>Illustrative walkthrough · inferred from listing photos, nothing measured · not a contract document</p>
+    <div id="tour" hidden aria-live="polite">
+      <div class="cap">
+        <p class="tt" id="tt"></p>
+        <p class="tx" id="tx"></p>
+        <div class="prog"><i id="tp"></i></div>
+        <div class="ctl">
+          <button id="w-back" aria-label="Previous room">&#9664;&#9664;</button>
+          <button id="w-play" aria-label="Pause">Pause</button>
+          <button id="w-next" aria-label="Next room">&#9654;&#9654;</button>
+          <span class="sp"></span><small id="w-hint">Drag to look around</small>
+          <button id="w-exit" aria-label="Leave the walkthrough">Exit</button>
+        </div>
+      </div>
+    </div>
+    <p id="hint">Drag to orbit · pinch or scroll to zoom · right-drag or two fingers to pan · tap a surface to inspect it</p>
+  </section>
+  <aside id="panel">
+    <h2>Floors</h2>
+    <div class="seg" id="floors">
+      <button id="f-all" data-v="all">All</button><button id="f-L2" data-v="L2">Upper</button><button id="f-L1" data-v="L1">Main</button><button id="f-L0" data-v="L0">Lower</button>
+    </div>
+    <h2>Show</h2>
+    <button class="sw" id="t-furn" role="switch" data-k="furn">Furniture from the photos<span class="k"></span></button>
+    <button class="sw" id="t-ext" role="switch" data-k="ext">Exterior walls and windows<span class="k"></span></button>
+    <button class="sw" id="t-roof" role="switch" data-k="roof">Roof<span class="k"></span></button>
+    <button class="sw" id="t-front" role="switch" data-k="front">Front walls<span class="k"></span></button>
+    <p class="note" id="snote"></p>
+    <h2>Colour by</h2>
+    <div class="seg" id="modes"><button id="m-finish" data-v="finish">Finishes</button><button id="m-known" data-v="known">What's known</button></div>
+    <div class="key" id="key"><span><i style="background:var(--prov)"></i>Scaled from a photo</span><span><i style="background:var(--asm)"></i>Inferred, not measured</span></div>
+    <h2>View</h2>
+    <div class="seg" id="views"><button id="v-doll" data-v="doll">Dollhouse</button><button id="v-street" data-v="street">Street</button><button id="v-plan" data-v="plan">Plan</button><button id="v-walk" data-v="walk">Walk through</button></div>
+    <div id="info"><h2>Selected</h2><p class="meta">Tap any surface in the model to see what it is and where it came from.</p></div>
+    <h2>How much is known</h2>
+    <div id="bars"><p class="meta">Counting once the model loads…</p></div>
+    <h2>Check on site</h2>
+    <ul>
+      <li>Whether the lower level exists and how far it extends. It conflicts with the slab under the main floor in the exterior model.</li>
+      <li>Stair position and direction, the least certain item on the main floor.</li>
+      <li>Every room dimension, wall to wall: none is measured.</li>
+      <li>Bath location, size and fixtures: no bath photo.</li>
+      <li>Rear and side windows and doors: no photo of those walls.</li>
+      <li>What the rear-centre space on the main floor holds: not photographed.</li>
+    </ul>
+    <p class="fine">Built from the repo specs tacoma-3505-e-g-existing, -interior-lower, -main and -upper, and -furniture. Siding exposure assumed 7 in, which sets the scale of everything.</p>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const IN = 0.0254;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV = {L0: 'Lower floor', L1: 'Main floor', L2: 'Upper floor', shell: 'Exterior'};
+const ORD = {L0: 0, L1: 1, L2: 2};
+const FLOOR_Y = {L0: -102 * IN, L1: 0, L2: 105 * IN};
+const ST = {
+  provisional: {c: '#f2c230', t: 'Scaled from a photo'},
+  assumed: {c: '#f07a2e', t: 'Inferred, not measured'},
+  confirmed: {c: '#6aa96a', t: 'Documented'}
+};
+const SRC = {
+  P00: 'front elevation, near-frontal (the measurement photo)',
+  P01: 'front and left side, oblique from the front-left',
+  P02: 'living room toward the rear (red side wall, rear window, rear door)',
+  P03: 'living room toward the rear-right (rear door, orange-wall door, partition)',
+  P04: 'living room toward the front (front door, lower-left window, partition)',
+  P05: 'kitchen toward the front (front room, stair beyond)',
+  P06: 'kitchen toward the rear (door, refrigerator, sink window)',
+  P07: 'kitchen toward the rear (range run, sink run)',
+  P08: 'front-right room corner (front window and side window)',
+  P09: 'bedroom, lavender walls, one window (front-right room assumed)',
+  P10: 'bedroom, purple and blue walls, one wide window (rear-right room assumed)',
+  P11: 'bedroom, purple walls, two front windows, ceiling fan',
+  P12: 'tiled room toward the stair (green and white stair walls)',
+  P13: 'tiled room toward the blue wall, dropped beam with duct box',
+  P14: 'tiled room toward a green room with shelving'
+};
+// Furniture: one name per piece; a piece is several boxes whose ids share the piece id.
+const FURN = {
+  l1_sofa_patterned: 'Sofa, patterned cover', l1_tv_living: 'Wall TV', l1_sectional_grey: 'Grey sectional',
+  l1_coffee_table: 'Coffee table', l1_loveseat_green: 'Loveseat, green cover', l1_pet_cage: 'Pet cage',
+  l1_dresser: 'Chest of drawers', l1_desk_yellow: 'Small yellow desk', l1_cabinet_tall: 'Tall cabinet',
+  l1_crate_a: 'Dog crate', l1_crate_b: 'Dog crate', l1_wire_rack: 'Wire shelving',
+  l2_bed1: 'Bed', l2_nightstand_a: 'Nightstand', l2_nightstand_b: 'Nightstand', l2_bed3: 'Bed, upholstered headboard',
+  l2_wardrobe: 'Wardrobe', l2_mattress_floor: 'Mattress on the floor', l2_tv_stand: 'Low stand', l2_monitor: 'TV or monitor',
+  l0_desk1: 'Pine desk', l0_desk2: 'Computer desk', l0_monitor: 'Monitor', l0_chair_green: 'Office chair, green cover',
+  l0_chair_black: 'Office chair', l0_tv: 'Wall TV', l0_bookshelf: 'Bookshelf', l0_end_table: 'End table'
+};
+const pieceOf = id => id.replace(/_(arm_[ab]|back|seat|end|chaise|top|leg\d|leg_[ab]|frame|mattress|headboard|footboard|pillow_[ab]|base|post\d?|shelf\d|pedestal|side_[ab])$/, '');
+// Room labels: [text, level, x, y, z] in the model's inches (x right, y toward the rear, z up).
+// In priority order: where two would overlap, the later one is hidden.
+const ROOMS = [
+  ['Living room', 'L1', -108, -150, 36], ['Kitchen', 'L1', 138, -63, 36], ['Front room', 'L1', 120, -200, 36],
+  ['Bedroom 1', 'L2', -108, -200, 140], ['Bedroom 2', 'L2', 115, -200, 140], ['Bedroom 3', 'L2', 115, -65, 140],
+  ['Bath (assumed)', 'L2', -100, -80, 140], ['Tiled room', 'L0', -90, -150, -70], ['Carpeted room', 'L0', 92, -137, -70],
+  ['Stair', 'L1', -15, -170, 60], ['Hall', 'L2', 25, -150, 140], ['Not photographed', 'L1', 30, -55, 36]
+];
+const toV = (x, y, z) => new THREE.Vector3(x * IN, z * IN, -y * IN);
+const VIEWS = {
+  doll: {dir: [0.5, 0.62, 1], t: [0, 0.6, 3.48], r: 6.6},
+  street: {dir: [0.14, 0.05, 1], t: [0, 2.0, 6.2], r: 6.6},
+  plan: {dir: [0, 1, 0.0001], t: [0, 0, 3.48], r: 5.7}
+};
+
+const S = {floor: 'all', furn: true, ext: false, roof: true, front: false, mode: 'finish', view: 'doll'};
+try { Object.assign(S, JSON.parse(localStorage.getItem('egst-model-view') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('egst-model-view', JSON.stringify(S)); } catch (e) {} };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (S.view === 'walk') S.view = 'doll';  // the walkthrough starts only when asked
+
+/*TOUR-BEGIN*/
+// Walkthrough: legs of [position, look-at] keys in model inches (x right from the street, y toward the rear, z up;
+// main floor 0, upper 105, lower -102; eye 61 in above the floor). A leg starts where the previous one ended unless
+// it is a cut. Each leg eases in and out; a leg whose keys share one position is a pan.
+const TOUR = [
+  {title: 'From the street', text: 'The front is scaled from listing photo 00 through an assumed 7 in siding exposure. The depth, the rear and the roof pitch are assumed.', cut: true, d: 7,
+    k: [[[-58, -650, 62], [-30, -274, 100]], [[-58, -370, 62], [-58, -262, 58]]]},
+  {title: 'Living room', text: 'Photos 02 to 04: red side wall, patterned sofa under the TV, grey sectional along the stair partition. The room’s size is assumed.', d: 5.5,
+    k: [[[-58, -262, 61], [-64, -160, 56]], [[-92, -222, 61], [-182, -160, 60]]]},
+  {d: 5, k: [[[-92, -222, 61], [-165, -60, 55]], [[-92, -222, 61], [-105, -6, 50]]]},
+  {d: 6.5, k: [[[-110, -128, 61], [-90, -60, 60]], [[-100, -92, 61], [-40, -46, 60]], [[-56, -46, 61], [0, -46, 60]], [[-14, -46, 61], [20, -70, 60]]]},
+  {title: 'Rear-centre space', text: 'Not photographed: what this space holds and its floor finish are unknown. The stair rises from here toward the front.', d: 3.5,
+    k: [[[-14, -46, 61], [-15, -200, 95]]]},
+  {title: 'Front room', text: 'Photo 08: tall cabinet on the side wall and dog crates under the front window. Photo 05: wire shelving by the stair wall.', d: 6,
+    k: [[[40, -108, 61], [120, -200, 55]], [[72, -188, 61], [182, -170, 58]]]},
+  {d: 5, k: [[[72, -188, 61], [130, -267, 40]], [[72, -188, 61], [16, -132, 42]]]},
+  {title: 'Kitchen', text: 'Photos 05 to 07: galley casework on both sides, sink under the side window, rear door beside the refrigerator. Its width and length are assumed.', d: 5.5,
+    k: [[[137, -150, 61], [137, -60, 55]], [[137, -78, 61], [137, -6, 50]]]},
+  {d: 4, k: [[[137, -78, 61], [182, -78, 52]], [[137, -78, 61], [100, -50, 50]]]},
+  {title: 'Stair', text: 'Photo 05 shows its first risers. Its position and direction are assumed: the least certain part of the main floor.', cut: true, d: 9,
+    k: [[[-15, -55, 61], [-15, -200, 100]], [[-15, -100, 61], [-15, -230, 118]], [[-15, -170, 113], [-15, -267, 158]], [[-15, -248, 166], [-60, -250, 160]]]},
+  {title: 'Bedroom 1', text: 'Photo 11: pine bed and nightstands, the two front windows. The room’s size is assumed.', d: 5,
+    k: [[[-48, -249, 166], [-120, -232, 152]], [[-78, -205, 166], [-175, -199, 128]]]},
+  {d: 5, k: [[[-78, -205, 166], [-130, -267, 150]], [[-78, -205, 166], [-110, -140, 140]]]},
+  {title: 'Bedroom 2', text: 'Photo 09, room position assumed: wardrobe, a mattress on the floor, a screen at the window.', cut: true, d: 7.5,
+    k: [[[25, -250, 166], [25, -60, 160]], [[25, -160, 166], [40, -90, 160]], [[60, -150, 166], [150, -158, 150]], [[70, -145, 166], [182, -156, 150]]]},
+  {d: 5, k: [[[70, -145, 166], [120, -267, 140]], [[70, -145, 166], [60, -232, 128]]]},
+  {title: 'Bedroom 3', text: 'Photo 10, room position assumed: bed with an upholstered headboard against the blue wall.', d: 8,
+    k: [[[28, -152, 166], [25, -60, 160]], [[25, -84, 166], [90, -84, 152]], [[75, -84, 166], [182, -40, 132]]]},
+  {d: 4, k: [[[75, -84, 166], [116, -6, 165]], [[75, -84, 166], [100, -120, 150]]]},
+  {title: 'Down to the lower level', text: 'Inferred from photos 12 to 14: a windowless tiled room and a second stair. It conflicts with the slab-on-grade exterior model; whether it exists needs a site visit.', cut: true, d: 8.5,
+    k: [[[-15, -258, 61], [-15, -120, -15]], [[-15, -230, 56], [-15, -104, -40]], [[-15, -170, 14], [-15, -60, -50]], [[-15, -98, -41], [-60, -70, -45]]]},
+  {title: 'Tiled room', text: 'Photo 13: two desks, office chairs and a wall TV under the dropped beam. The layout of this level is assumed.', d: 5,
+    k: [[[-72, -86, -41], [-100, -250, -62]]]},
+  {d: 5, k: [[[-72, -86, -41], [-170, -160, -55]], [[-72, -86, -41], [-50, -267, -58]]]},
+  {title: 'Carpeted area', text: 'Photo 12: bookshelf and end table. Its extent, and the green room in photo 14, could not be placed.', d: 6,
+    k: [[[0, -72, -41], [75, -6, -70]], [[55, -62, -41], [82, -6, -72]]]},
+  {d: 5, k: [[[55, -62, -41], [150, -150, -60]], [[55, -62, -41], [100, -8, -74]]]}
+];
+function buildTour(V) {  // V(x, y, z) -> THREE.Vector3 in scene units
+  const legs = [];
+  let prev = null, t0 = 0;
+  const path = pts => {
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += pts[i].distanceTo(pts[i - 1]);
+    if (len < 1e-6) return {at: () => pts[0].clone()};
+    if (pts.length === 2) return {at: u => pts[0].clone().lerp(pts[1], u)};
+    const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    return {at: u => c.getPointAt(u)};
+  };
+  for (const L of TOUR) {
+    let keys = L.k.map(([p, l]) => [V(...p), V(...l)]);
+    if (!L.cut && prev) keys = [prev, ...keys];
+    if (keys.length === 1) keys = [keys[0], keys[0]];
+    legs.push({...L, pos: path(keys.map(k => k[0])), look: path(keys.map(k => k[1])), t0, t1: t0 + L.d});
+    t0 += L.d;
+    prev = keys[keys.length - 1];
+  }
+  return {legs, total: t0};
+}
+function poseAt(tour, t) {
+  const {legs} = tour;
+  let i = legs.findIndex(L => t < L.t1);
+  if (i < 0) i = legs.length - 1;
+  const L = legs[i], x = Math.min(1, Math.max(0, (t - L.t0) / L.d)), u = x * x * (3 - 2 * x);
+  let fade = 0;
+  if (L.cut && i > 0) fade = Math.max(fade, 1 - (t - L.t0) / 0.45);
+  if (legs[i + 1] && legs[i + 1].cut) fade = Math.max(fade, 1 - (L.t1 - t) / 0.45);
+  return {i, pos: L.pos.at(u), look: L.look.at(u), fade: Math.min(1, Math.max(0, fade))};
+}
+/*TOUR-END*/
+
+function start() {
+  if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls) {
+    $('#load').textContent = 'The 3D library did not load. Check the connection and reload the page.';
+    return;
+  }
+  const canvas = $('#c'), stage = $('#stage');
+  let R;
+  try { R = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true}); }
+  catch (e) { $('#load').textContent = 'This browser could not start 3D graphics (WebGL).'; return; }
+  THREE.ColorManagement.legacyMode = false;
+  R.outputEncoding = THREE.sRGBEncoding;
+  R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  R.setClearColor(0x000000, 0);
+  R.shadowMap.enabled = true;
+  R.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
+  const ctl = new THREE.OrbitControls(cam, canvas);
+  ctl.enableDamping = true;
+  ctl.maxPolarAngle = Math.PI * 0.9;
+  ctl.minDistance = 2;
+  ctl.maxDistance = 60;
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8f99a3, 0.8);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(-7, 13, 14);
+  sun.target.position.set(0, 0, 3.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50});
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  const fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  fill.position.set(10, 5, -8);
+  scene.add(sun, sun.target, fill);
+
+  const parts = [];
+  const stM = {};
+  for (const k in ST) stM[k] = new THREE.MeshStandardMaterial({color: ST[k].c, roughness: 0.85});
+  let sel = null, selMats = [];
+
+  const idOf = o => { const d = o.userData.info; return d.spec_id && d.spec_id !== 'house' ? d.spec_id : o.name; };
+  const isFurn = o => o.userData.info.trade === 'furniture';
+  const keyOf = o => isFurn(o) ? pieceOf(idOf(o)) : o.uuid;
+  const nice = (id, d) => {
+    let s = id.replace(/^l[012]_/, '').replace(/_s\d+$/, '');
+    if (d.trade === 'openings') s = s.replace(/_(glass|panel|frame\w*|sill\w*|head\w*|jamb\w*|m\d+|\d+)$/, '');
+    s = s.replace(/_above$/, ' (above opening)').replace(/_below$/, ' (below opening)')
+      .replace(/^part_/, 'partition ').replace(/^ext_/, 'exterior wall, ').replace(/^floor_/, 'floor, ')
+      .replace(/^stair_up$/, 'stair').replace(/^up_/, 'upper window ').replace(/^lo_/, 'lower window ').replace(/_/g, ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+
+  function visible(o) {
+    const d = o.userData.info, lv = d.level, id = idOf(o);
+    if (d.trade === 'furniture' && !S.furn) return false;
+    if (W.on) {  // inside: shell roof only (it is the upper ceiling); outside: the shell, not the interior walls under it
+      if (lv === 'shell') return o.name !== 'front_door_glass' && (W.out || d.trade === 'roof');  // the front door stands open
+      return !(W.out && (lv === 'L1' || lv === 'L2') && id.includes('_ext_'));
+    }
+    if (S.floor !== 'all') {
+      if (lv === 'shell' || ORD[lv] > ORD[S.floor]) return false;
+    } else if (lv === 'shell') {
+      return d.trade === 'roof' ? S.roof : S.ext;
+    }
+    const outside = S.ext && S.floor === 'all';
+    if (outside && (lv === 'L1' || lv === 'L2') && id.includes('_ext_')) return false; // same volume as the shell walls
+    if (!outside && !S.front && id.includes('_ext_front')) return false;
+    return true;
+  }
+
+  function apply() {
+    for (const m of selMats) m.dispose();
+    selMats = [];
+    const sk = sel ? keyOf(sel) : null;
+    for (const o of parts) {
+      o.visible = visible(o);
+      const base = S.mode === 'finish' ? o.userData.fin : (stM[o.userData.info.status] || stM.assumed);
+      if (sk && keyOf(o) === sk) {  // a furniture piece lights up whole, not box by box
+        const m = base.clone();
+        if (S.mode === 'known') m.color.set('#16191c');  // dark red: red over orange would not show
+        m.emissive = new THREE.Color('#e8251a');
+        m.emissiveIntensity = 0.55;
+        selMats.push(m);
+        o.material = m;
+      } else o.material = base;
+    }
+    if (sel && !sel.visible) select(null);
+    ceil.visible = W.on && S.mode === 'finish';
+    for (const b of document.querySelectorAll('#floors button')) b.setAttribute('aria-pressed', b.dataset.v === S.floor);
+    for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', b.dataset.v === S.mode);
+    for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', b.dataset.v === S.view);
+    for (const b of document.querySelectorAll('.sw')) b.setAttribute('aria-checked', !!S[b.dataset.k]);
+    const one = S.floor !== 'all';
+    for (const b of document.querySelectorAll('#floors button')) b.disabled = W.on;
+    $('#t-ext').disabled = one || W.on;
+    $('#t-roof').disabled = one || W.on;
+    $('#t-front').disabled = (S.ext && !one) || W.on;
+    $('#snote').textContent = W.on ? 'The walkthrough decides which walls and floors show. Ceilings are drawn plain white here; the model has none.'
+      : one ? 'Exterior and roof are hidden while one floor is isolated.'
+      : S.ext ? 'Front walls are part of the exterior while it is shown.' + (S.mode === 'finish' ? ' Glass is see-through.' : '') : '';
+    $('#key').style.display = S.mode === 'known' ? '' : 'none';
+    save();
+  }
+
+  function showInfo(o) {
+    const el = $('#info');
+    if (!o) { el.innerHTML = '<h2>Selected</h2><p class="meta">Tap any surface in the model to see what it is and where it came from.</p>'; return; }
+    const d = o.userData.info, f = isFurn(o), id = f ? pieceOf(idOf(o)) : idOf(o);
+    const st = f ? {c: ST.assumed.c, t: 'In a listing photo; size and place by eye'} : ST[d.status] || {c: '#999', t: d.status};
+    el.innerHTML = '<h2>Selected</h2>' +
+      `<p class="nm">${esc(f ? FURN[id] || nice(id, d) : nice(id, d))}</p>` +
+      `<p class="meta">${esc(LV[d.level] || d.level)} · ${esc(d.trade)}</p>` +
+      `<p class="chip"><i style="background:${st.c}"></i>${esc(st.t)}</p>` +
+      (d.source ? `<p><b>Source</b> photo ${esc(d.source.replace(/^P/, ''))}: ${esc(SRC[d.source] || '')}</p>` : '') +
+      (d.basis ? `<p><b>Basis</b> ${esc(d.basis)}</p>` : '') +
+      `<p class="id">Spec id ${esc(id)}</p>`;
+  }
+  function select(o) { sel = o; showInfo(o); if (parts.length) apply(); }
+
+  function bars() {
+    const rows = [['shell', 'Exterior'], ['L2', 'Upper'], ['L1', 'Main'], ['L0', 'Lower']].map(([lv, t]) => {
+      const c = {provisional: 0, assumed: 0, confirmed: 0};
+      for (const o of parts) if (o.userData.info.level === lv && !isFurn(o)) c[o.userData.info.status] = (c[o.userData.info.status] || 0) + 1;
+      const n = c.provisional + c.assumed + c.confirmed || 1;
+      return `<div class="row"><span>${t}</span><div class="bar"><i style="width:${c.provisional / n * 100}%;background:var(--prov)"></i><i style="width:${c.assumed / n * 100}%;background:var(--asm)"></i></div><small>${c.provisional} scaled from a photo · ${c.assumed} inferred</small></div>`;
+    });
+    const pieces = new Set(parts.filter(isFurn).map(keyOf)).size;
+    $('#bars').innerHTML = rows.join('') + '<p class="note">Modeled pieces per floor, furniture not counted. Yellow is scaled from a photo, orange is inferred.</p>' +
+      `<p class="note">Furniture: ${pieces} pieces, each in a listing photo, all sized and placed by eye. It was the seller's and shows how the rooms were used, not what comes with the house.</p>`;
+  }
+
+  // camera
+  let tween = null;
+  function go(name, instant) {
+    if (name === 'walk') { walkStart(); return; }
+    if (W.on) walkStop();
+    S.view = name;
+    const v = VIEWS[name];
+    const t = new THREE.Vector3(...v.t);
+    if (name === 'plan' && S.floor !== 'all') t.y = FLOOR_Y[S.floor];
+    const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
+    const dist = v.r / Math.sin(Math.min(vf, hf));
+    const p = t.clone().add(new THREE.Vector3(...v.dir).normalize().multiplyScalar(dist));
+    if (instant || reduce) { cam.position.copy(p); ctl.target.copy(t); ctl.update(); tween = null; }
+    else tween = {p0: cam.position.clone(), t0: ctl.target.clone(), p, t, s: performance.now()};
+    apply();
+  }
+
+  // labels
+  const lab = ROOMS.map(r => { const e = document.createElement('div'); e.className = 'lbl'; e.textContent = r[0]; $('#labels').append(e); return {r, e, v: toV(r[2], r[3], r[4])}; });
+  const pv = new THREE.Vector3();
+  function place() {
+    const w = stage.clientWidth, h = stage.clientHeight, placed = [];
+    for (const L of lab) {
+      const {r, e, v} = L;
+      const show = parts.length && !W.on && !(S.ext && S.floor === 'all') && (S.floor === 'all' || r[1] === S.floor);
+      pv.copy(v).project(cam);
+      if (!show || pv.z > 1) { e.style.display = 'none'; continue; }
+      if (!L.w) { e.style.display = ''; L.w = e.offsetWidth; L.h = e.offsetHeight; }
+      const x = (pv.x + 1) / 2 * w, y = (1 - pv.y) / 2 * h;
+      const b = [x - L.w / 2 - 3, y - L.h / 2 - 2, x + L.w / 2 + 3, y + L.h / 2 + 2];
+      if (placed.some(q => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) { e.style.display = 'none'; continue; }
+      placed.push(b);
+      e.style.display = '';
+      e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
+
+  // ---- walkthrough ----
+  // Plain white ceilings for the walkthrough only (the specs model none; the underside of each floor would show the
+  // finish of the floor above). Stairwell x -33.25..2.75, y -234..-104 stays open under the main and upper floors.
+  const ceil = new THREE.Group(), ceilM = new THREE.MeshStandardMaterial({color: 0xf1efe9, roughness: 0.95, emissive: 0x2a2926});
+  const slab = (x0, x1, y0, y1, z) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry((x1 - x0) * IN, (y1 - y0) * IN), ceilM);
+    m.rotation.x = Math.PI / 2;  // facing down
+    m.position.copy(toV((x0 + x1) / 2, (y0 + y1) / 2, z));
+    ceil.add(m);
+  };
+  for (const z of [-12.2, 92.8]) {
+    slab(-182.7, -33.25, -267.5, -6.5, z); slab(2.75, 182.7, -267.5, -6.5, z);
+    slab(-33.25, 2.75, -267.5, -234, z); slab(-33.25, 2.75, -104, -6.5, z);
+  }
+  slab(-182.7, 182.7, -267.5, -6.5, 196.1);
+  ceil.visible = false;
+  scene.add(ceil);
+  const W = {on: false, play: false, t: 0, last: 0, out: false, leg: -1, yaw: 0, pitch: 0, drag: null, tour: buildTour(toV)};
+  const stops = W.tour.legs.map((L, i) => L.title ? i : -1).filter(i => i >= 0);
+  const head = new THREE.PointLight(0xffffff, 0, 7, 1.6);
+  scene.add(head);
+  const fadeEl = $('#fade'), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), side = new THREE.Vector3();
+  function walkFov() {  // about 78 degrees across, within 52-80 degrees tall
+    const v = 2 * Math.atan(Math.tan(78 * Math.PI / 360) / cam.aspect) * 180 / Math.PI;
+    cam.fov = Math.min(80, Math.max(52, v));
+  }
+  function walkStart() {
+    W.on = true; S.view = 'walk'; S.floor = 'all'; tween = null;
+    ctl.enabled = false;
+    sun.castShadow = false;  // the roof would shade every room
+    head.intensity = 0.25;
+    hemi.intensity = 0.7; hemi.groundColor.set(0xcfc9bf); sun.intensity = 0.55;  // indoor balance: lit ceilings, no blown-out trim
+    cam.near = 0.05; walkFov(); cam.updateProjectionMatrix();
+    $('#tour').hidden = false; $('#ill').hidden = false; $('#hint').hidden = true;
+    select(null);
+    jump(0);
+    W.play = !reduce;
+    playLabel();
+    apply();
+  }
+  function walkStop() {
+    W.on = false; W.play = false; W.out = false; W.leg = -1;
+    ctl.enabled = true;
+    sun.castShadow = true; head.intensity = 0;
+    hemi.intensity = 0.8; hemi.groundColor.set(0x8f99a3); sun.intensity = 0.9;
+    cam.near = 0.1; cam.fov = 35; cam.updateProjectionMatrix();
+    fadeEl.style.opacity = 0;
+    $('#tour').hidden = true; $('#ill').hidden = true; $('#hint').hidden = false;
+    ctl.target.copy(cam.position).add(cam.getWorldDirection(dir).multiplyScalar(3));
+  }
+  function jump(i) {  // to the start of a titled leg (its arrival, with reduced motion)
+    const L = W.tour.legs[i];
+    let end = i + 1;
+    while (W.tour.legs[end] && !W.tour.legs[end].title) end++;
+    const nx = W.tour.legs[end];  // stop short of the fade before a cut
+    W.t = reduce ? W.tour.legs[end - 1].t1 - (nx && nx.cut ? 0.5 : 1e-3) : L.t0;
+    W.yaw = W.pitch = 0;
+    W.last = performance.now();
+  }
+  function stopIndex() { let s = 0; for (const i of stops) if (W.tour.legs[i].t0 <= W.t + 1e-6) s = i; return s; }
+  function playLabel() {
+    const done = W.t >= W.tour.total - 1e-3;
+    $('#w-play').textContent = W.play ? 'Pause' : done ? 'Replay' : 'Play';
+    $('#w-play').setAttribute('aria-label', $('#w-play').textContent);
+  }
+  function walkFrame() {
+    const now = performance.now(), dt = Math.min(0.1, (now - W.last) / 1000);
+    W.last = now;
+    if (W.play) W.t += dt;
+    if (W.t >= W.tour.total) { W.t = W.tour.total; if (W.play) { W.play = false; playLabel(); } }
+    const q = poseAt(W.tour, W.t);
+    if (W.play && !W.drag) { const k = Math.exp(-dt * 2.5); W.yaw *= k; W.pitch *= k; }
+    dir.copy(q.look).sub(q.pos).normalize().applyAxisAngle(up, W.yaw);
+    side.crossVectors(dir, up).normalize();
+    dir.applyAxisAngle(side, W.pitch);
+    cam.position.copy(q.pos);
+    cam.lookAt(q.pos.clone().add(dir));
+    head.position.copy(q.pos);
+    fadeEl.style.opacity = q.fade.toFixed(3);
+    const out = -q.pos.z / IN < -272;  // swap inside the wall thickness, where the shell and interior walls coincide
+    if (out !== W.out) { W.out = out; apply(); }
+    if (q.i !== W.leg) {
+      W.leg = q.i;
+      let c = q.i;
+      while (c > 0 && !W.tour.legs[c].title) c--;
+      const L = W.tour.legs[c];
+      if ($('#tt').textContent !== L.title) {
+        $('#tt').textContent = L.title;
+        $('#tx').textContent = L.text;
+      }
+    }
+    $('#tp').style.width = (W.t / W.tour.total * 100).toFixed(2) + '%';
+  }
+  $('#w-play').addEventListener('click', () => {
+    if (W.t >= W.tour.total - 1e-3) jump(0);
+    W.play = !W.play; W.last = performance.now(); playLabel();
+  });
+  $('#w-next').addEventListener('click', () => {
+    const k = stops.indexOf(stopIndex());
+    if (k + 1 < stops.length) jump(stops[k + 1]);
+    else { W.t = W.tour.total; W.play = false; }  // past the last room: the end, ready to replay
+    playLabel();
+  });
+  $('#w-back').addEventListener('click', () => {
+    const cur = stopIndex(), k = stops.indexOf(cur);
+    const restart = !reduce && W.t - W.tour.legs[cur].t0 > 1.5;  // like a media player: restart the room, then go back
+    jump(restart || k === 0 ? cur : stops[k - 1]);
+    playLabel();
+  });
+  $('#w-exit').addEventListener('click', () => go('doll'));
+  // drag to look around (the scene follows the finger); a tap still inspects
+  canvas.addEventListener('pointerdown', e => { if (W.on) { W.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
+  canvas.addEventListener('pointermove', e => {
+    if (!W.on || !W.drag) return;
+    W.yaw += (e.clientX - W.drag[0]) * 0.005;
+    W.pitch = Math.max(-1.2, Math.min(1.2, W.pitch + (e.clientY - W.drag[1]) * 0.005));
+    W.drag = [e.clientX, e.clientY];
+  });
+  const endDrag = () => { W.drag = null; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  function size() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    R.setSize(w, h, false);
+    cam.aspect = w / Math.max(h, 1);
+    if (W.on) walkFov();
+    cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(size);
+  ro.observe(stage);
+  size();
+
+  function frame(now) {
+    if (W.on) walkFrame();
+    else if (tween) {
+      let k = Math.min(1, (now - tween.s) / 650);
+      k = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+      cam.position.lerpVectors(tween.p0, tween.p, k);
+      ctl.target.lerpVectors(tween.t0, tween.t, k);
+      if (k >= 1) tween = null;
+    }
+    if (!W.on) ctl.update();
+    R.render(scene, cam);
+    place();
+    requestAnimationFrame(frame);
+  }
+
+  // picking: a tap, not the end of a drag
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || !parts.length) return;
+    const dx = e.clientX - down[0], dy = e.clientY - down[1];
+    down = null;
+    if (dx * dx + dy * dy > 36) return;
+    const r = canvas.getBoundingClientRect();
+    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, cam);
+    const hit = ray.intersectObjects(parts.filter(p => p.visible), false)[0];
+    select(hit ? hit.object : null);
+  });
+
+  const bind = (sel_, fn) => { for (const b of document.querySelectorAll(sel_)) b.addEventListener('click', () => fn(b)); };
+  bind('#floors button', b => { S.floor = b.dataset.v; if (S.view === 'plan') go('plan'); else apply(); });
+  bind('#modes button', b => { S.mode = b.dataset.v; apply(); });
+  bind('#views button', b => go(b.dataset.v));
+  bind('.sw', b => { if (b.disabled) return; S[b.dataset.k] = !S[b.dataset.k]; apply(); });
+
+  go(S.view, true);
+  requestAnimationFrame(frame);
+
+  // The model is a .glb carried as base64 in model.json (the host serves .json, not .glb).
+  async function loadModel() {
+    const res = await fetch('model.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const total = +res.headers.get('content-length') || 0, rd = res.body.getReader(), chunks = [];
+    let got = 0;
+    for (;;) {
+      const {done, value} = await rd.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      $('#load').textContent = total ? `Loading the model… ${Math.round(got / total * 100)} %` : `Loading the model… ${Math.round(got / 1024)} KB`;
+    }
+    const doc = JSON.parse(await new Blob(chunks).text());
+    const bin = atob(doc.glb), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Promise((ok, no) => new THREE.GLTFLoader().parse(buf.buffer, '', ok, no));
+  }
+  loadModel().then(g => {
+    g.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const d = o.userData.level ? o.userData : (o.parent && o.parent.userData) || {};
+      const m = o.material.clone();
+      o.castShadow = o.receiveShadow = true;
+      if (/glass/.test(m.name)) { m.transparent = true; m.opacity = 0.32; m.depthWrite = false; o.castShadow = false; }
+      if (d.trade === 'foundation') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; }
+      o.userData.info = d;
+      o.userData.fin = m;
+      o.material = m;
+      parts.push(o);
+    });
+    scene.add(g.scene);
+    $('#load').remove();
+    bars();
+    if (!sel) sel = parts.find(o => o.userData.info.spec_id === 'l1_stair_up') || null;
+    showInfo(sel);
+    apply();
+  }).catch(err => {
+    $('#load').textContent = 'The model file did not load. Reload the page to try again.';
+    console.error(err);
+  });
+}
+start();
+}
+</script>
+</body>
+</html>

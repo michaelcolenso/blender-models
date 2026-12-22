@@ -7,6 +7,7 @@ deliverables: ../../deliverables/showcase
 depends_on: [highland/exterior]
 steps:
   # Blender 5.3 lives in its own uv project (env/, Python 3.13); see README.md. Grease Pencil needs EGL.
+  opening: uv run --project $BM_PRODUCT_DIR/env --frozen python $BM_PRODUCT_DIR/opening.py --out $BM_BUILD/opening
   proof: uv run --project $BM_PRODUCT_DIR/env --frozen python $BM_PRODUCT_DIR/proto.py $BM_BUILD/proof
   # CI: bpy-free shot-list check (timing on the beat, nothing identifying on screen).
   check: python $BM_PRODUCT_DIR/build.py --check
