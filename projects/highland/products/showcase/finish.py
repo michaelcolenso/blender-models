@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from itertools import pairwise
 from pathlib import Path
 
@@ -49,13 +50,13 @@ def main():
         raise SystemExit(f'shots rendered at different sizes: {sizes}')
     w, h = sizes.pop()
     listing = a.build/'finish-frames.txt'
-    listing.write_text(''.join(f"file '{f}'\nduration {1/FPS:.6f}\n" for pngs, _ in shots for f in pngs))
+    listing.write_text(''.join(f"file '{f.resolve()}'\nduration {1/FPS:.6f}\n" for pngs, _ in shots for f in pngs))
     n = sum(len(pngs) for pngs, _ in shots)
     picture = n/FPS
     total = picture+TAIL
     score = a.build/'score.wav'
-    if not score.exists():
-        run(['python', str(HERE/'score.py'), str(score)])
+    # Always regenerate: its cues come from the movement scripts, so a cached WAV can drift from the picture.
+    run([sys.executable, str(HERE/'score.py'), str(score)])
     size = max(12, round(h*.022))
     text = (f"drawtext=fontfile={FONT}:text='{CAPTION}':fontsize={size}:fontcolor=white@0.55:"
             f"x=w-tw-{round(w*.03)}:y=h-th-{round(h*.04)}:enable='gte(t,{picture-3:.3f})'")

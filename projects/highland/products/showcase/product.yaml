@@ -3,8 +3,9 @@
 kind: "film"
 description: "One Model: a Blender 5.3 showcase film on the generalized Highland massing (shot list and proof renders)"
 deliverables: ../../deliverables/showcase
-# proto.py reads the exterior study (deliverables/exterior/Highland-exterior.blend)
-depends_on: [highland/exterior]
+# proto.py reads the exterior study (deliverables/exterior/Highland-exterior.blend);
+# finish.py uses the caption font from the installation product (immersive-film/assets/fonts).
+depends_on: [highland/exterior, highland/installation]
 steps:
   # Blender 5.3 lives in its own uv project (env/, Python 3.13); see README.md. Grease Pencil needs EGL.
   opening: uv run --project $BM_PRODUCT_DIR/env --frozen python $BM_PRODUCT_DIR/opening.py --out $BM_BUILD/opening
