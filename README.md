@@ -55,7 +55,7 @@ docs/                        METHOD.md, RUNBOOK.md, GETTING_STARTED.md, BLENDER_
 | [qp-cottage-a](projects/qp-cottage-a/) | Quail Park of Lynnwood — Cottage Duplex A | qp-cottage-a, qp-rake-ah700-12 | — |
 | [room-living-kitchen](projects/room-living-kitchen/) | Living room / kitchen (occupied apartment) | room-living-kitchen | — |
 | [sample](projects/sample/) | SAMPLE — pipeline fixture (not a real project) | sample-bay | — |
-| [tacoma-3505-e-g](projects/tacoma-3505-e-g/) | 3505 E G St, Tacoma WA (listing photos) | tacoma-3505-e-g-existing, tacoma-3505-e-g-furniture, tacoma-3505-e-g-interior-lower, tacoma-3505-e-g-interior-main, tacoma-3505-e-g-interior-upper | — |
+| [tacoma-3505-e-g](projects/tacoma-3505-e-g/) | 3505 E G St, Tacoma WA (listing photos) | tacoma-3505-e-g-existing, tacoma-3505-e-g-furniture, tacoma-3505-e-g-interior-lower, tacoma-3505-e-g-interior-main, tacoma-3505-e-g-interior-upper | viewer |
 
 Regenerate with `uv run bm list --markdown`. Highlights: Highland
 [archviz walkthrough](projects/highland/deliverables/archviz/README.md),

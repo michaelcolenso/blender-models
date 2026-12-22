@@ -31,7 +31,7 @@ using? Actions are ordered; each has an owner and a done-test. Tick them here as
 
 ## 3. Record what the experiments so far showed (owner, about an hour)
 
-- [ ] Fill the verdict column in [EXPERIMENTS.md](EXPERIMENTS.md) for the thirteen existing products: keep,
+- [ ] Fill the verdict column in [EXPERIMENTS.md](EXPERIMENTS.md) for the fourteen existing products: keep,
   kill, or fold into the shared pipeline, with one sentence why. Agents cannot write these; they are your
   judgment of what was worth it.
 
