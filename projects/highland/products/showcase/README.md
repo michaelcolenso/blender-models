@@ -103,7 +103,7 @@ constants:
 `finish.py` builds the delivered cut:
 
 - it joins the two shots into one sequence, holds the last frame for the score's 2.5 s tail and fades to black;
-- it adds an "Illustrative · not a contract document" caption over the last 3 s of picture;
+- it sets an "Illustrative · not a contract document" strip below the picture (not over it) on every frame;
 - it normalizes loudness to −16 LUFS / −1.5 dBTP in two passes with linear gain, so the score keeps its
   dynamics;
 - it measures the result into `*.qc.json`:

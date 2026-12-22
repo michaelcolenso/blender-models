@@ -3,7 +3,7 @@
   uv run python projects/highland/products/showcase/finish.py [--build DIR] [--out FILE]
 
 Reads the rendered frames of opening.py and light.py (run with --step 1) and score.py's WAV, holds the last
-frame while the score's tail rings out, fades to black, adds a quiet "Illustrative" caption at the end,
+frame while the score's tail rings out, fades to black, sets an "Illustrative" strip below the picture on every frame,
 normalizes loudness to -16 LUFS / -1.5 dBTP (two-pass, linear gain, so the score's dynamics are kept) and
 encodes H.264 + AAC. Then it measures the result: frame count, black frames, frame-to-frame luma jumps
 and loudness, written to qc.json beside the film.
@@ -57,11 +57,14 @@ def main():
     score = a.build/'score.wav'
     # Always regenerate: its cues come from the movement scripts, so a cached WAV can drift from the picture.
     run([sys.executable, str(HERE/'score.py'), str(score)])
-    size = max(12, round(h*.022))
-    text = (f"drawtext=fontfile={FONT}:text='{CAPTION}':fontsize={size}:fontcolor=white@0.55:"
-            f"x=w-tw-{round(w*.03)}:y=h-th-{round(h*.04)}:enable='gte(t,{picture-3:.3f})'")
+    # The disclaimer is a strip below the picture on every frame, never over it (archviz-film-upgrade 8.7),
+    # so excerpts and stills keep it. The picture fades out; the strip stays.
+    strip = 2*round(h*.03)
+    size = max(12, round(strip*.42))
+    text = (f"drawtext=fontfile={FONT}:text='{CAPTION}':fontsize={size}:fontcolor=white@0.6:"
+            f"x=(w-tw)/2:y={h}+({strip}-th)/2")
     vf = (f"fps={FPS},tpad=stop_mode=clone:stop_duration={TAIL},"
-          f"fade=t=out:st={total-1.6:.3f}:d=1.6,{text},format=yuv420p")
+          f"fade=t=out:st={total-1.6:.3f}:d=1.6,pad={w}:{h+strip}:0:0:black,{text},format=yuv420p")
     shape = f"atrim=0:{total:.3f},afade=t=out:st={total-1.6:.3f}:d=1.6"
     target = 'I=-16:TP=-1.5:LRA=11'
     m = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', run(
@@ -76,7 +79,8 @@ def main():
     # QC: measured, not assumed.
     probe = json.loads(run(['ffprobe', '-v', 'error', '-count_frames', '-show_entries',
                             'stream=codec_type,nb_read_frames,width,height:format=duration', '-of', 'json', str(out)]).stdout)
-    stats = run(['ffmpeg', '-i', str(out), '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-']).stdout
+    stats = run(['ffmpeg', '-i', str(out), '-vf', f'crop={w}:{h}:0:0,signalstats,metadata=print:file=-',
+                 '-f', 'null', '-']).stdout   # the picture only, not the strip
     luma = [float(x) for x in re.findall(r'YAVG=([0-9.]+)', stats)]
     peak = [float(x) for x in re.findall(r'YMAX=([0-9.]+)', stats)]   # a black frame has no bright pixel at all
     first_cut = len(shots[0][0])
@@ -87,7 +91,7 @@ def main():
     qc = {
         'file': out.name, 'bytes': out.stat().st_size,
         'streams': probe['streams'], 'duration_s': float(probe['format']['duration']),
-        'picture_frames': n, 'tail_s': TAIL, 'size': [w, h],
+        'picture_frames': n, 'tail_s': TAIL, 'size': [w, h+strip], 'picture_size': [w, h], 'strip_px': strip,
         'renders': {k: {**m, 'frames': len(m['frames'])} for k, (_, m) in zip(('opening', 'light'), shots)},
         'cut_frame': first_cut+1,
         'luma_jump_at_cut': round(jumps[first_cut-1], 2),
