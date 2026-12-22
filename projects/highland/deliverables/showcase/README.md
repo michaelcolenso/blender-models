@@ -1,33 +1,54 @@
 # Showcase film: "One Model"
 
-## Opening preview (2026-12-20)
+## Preview: Ink, Assembly and Light (2026-12-22)
 
-![Contact sheet: every 33rd frame of the opening](Showcase-opening-preview-sheet.png)
+![Contact sheet: every 51st frame of the cut](Showcase-preview-sheet.png)
 
-**[Watch the opening preview (MP4, 960 × 540, 16.5 s, 0.97 MB)](Showcase-opening-preview.mp4)**
+**[Watch the preview (MP4, 960 × 540, 28 s, with score, 0.99 MB)](Showcase-preview.mp4)**
 
-**Preview, proof quality, not the final film.** Movements 1 (Ink) and 2 (Assembly) as one continuous shot:
-- the plan outline of every level draws itself in white ink;
-- the building rises out of the lines as the sky comes up;
-- the camera cranes down to a level three-quarter view.
+This preview covers movements 1–3 of the planned seven. It's a web encode under 1 MB; the full-quality master
+(5.2 MB) is rebuilt with the commands below.
 
-Rendered in Blender 5.3.0 Cycles on CPU at 16 samples, 396 frames at 24 fps. There's no grade or sound yet.
+1. **Ink.** On black, the plan outline of every level draws itself in white ink.
+2. **Assembly.** The building rises out of the lines as a physical sky and a low golden sun come up. The camera
+   cranes down to a level three-quarter view.
+3. **Light.** The camera holds that frame while the sun sets from 4.5° to −5°. The exposure follows it, and the
+   windows light up one by one into blue hour.
 
-**Checks:**
-- I looked at the contact sheet.
-- Frame-by-frame luma runs from 16.0 (black) to 115.8, with no black or dropped frames mid-shot.
-- The largest frame-to-frame change (7.1 at frame 222) falls during the sky ramp-up, not a flicker.
+The score is original and synthesized by `score.py`, timed to the picture from the scripts' own frame counts.
+It's a piano figure under the ink, chords under the rise, and bells as the sun goes down.
+
+Rendered in Blender 5.3.0 Cycles on CPU at 16 samples, 612 frames at 24 fps, then held for 2.5 s while the score
+resolves. AgX view transform with a fog-glow and vignette grade.
+
+**Checks** (measured by `finish.py` on the master, in `Showcase-opening-light.qc.json`):
+
+- I looked at contact sheets of both shots and of the cut.
+- 612 picture frames, 28.0 s.
+- The luma jump at the cut from Assembly to Light is 0.06 (on 0–255): the two shots meet on the same frame.
+- The largest jump inside a shot is 6.4, at frame 220, where the cut passes the top terrace.
+- No black frames after the ink.
+- Loudness is −16.0 LUFS integrated, with a true peak of −3.5 dBFS.
+- I can't listen to audio here: the score is checked by level and envelope, not by ear.
 
 The building is generalized: no address, signage or sheet numbers on screen. All geometry comes from the
-drawing-based exterior study, with nothing added or moved. Both files are under 1 MB, so they're kept in git.
-The final film will go to GitHub Releases.
+drawing-based exterior study, with nothing added or moved. Lit windows are a lighting effect, not occupancy
+data.
+
+During the rise the camera looks down into the building, which exposed an overlap in the source study:
+`slab-R5` and `R5-terrace-surface` share a top plane and rendered black. The opening keeps `slab-R5` as a shadow
+caster only (see the [product README](../../products/showcase/README.md)). The overlap itself is still in the
+exterior study.
 
 **Illustrative, not a contract document.**
 
 ## Rebuild
 
-See the [product README](../../products/showcase/README.md):
+See the [product README](../../products/showcase/README.md). Full quality takes about 2 h on 8 CPU threads:
 
 ```bash
-uv run bm run highland/showcase opening -- --step 1 --size 960x540 --samples 16
+uv run bm run highland/showcase opening -- --step 1 --size 960x540 --samples 16 --out build/highland/showcase/final-opening
+uv run bm run highland/showcase light -- --step 1 --size 960x540 --samples 16 --out build/highland/showcase/final-light
+uv run bm run highland/showcase score
+uv run python projects/highland/products/showcase/finish.py
 ```
