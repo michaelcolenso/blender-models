@@ -99,6 +99,16 @@ def test_product_spec_validator_passes_repo_and_catches_errors(tmp_path: Path):
     assert any("project" in e for e in errs4)
     assert any("sources" in e for e in errs4)
 
+    # Mixed-record product spec must still reject confirmed items referencing a photo source
+    mixed_photo = {
+        "project": "Test Site",
+        "basis_of_record": {"kind": "mixed", "documents": "A1 + Photo 1"},
+        "sources": [{"id": "A1", "type": "drawing"}, {"id": "P1", "type": "photo"}],
+        "items": [{"id": "a", "status": "confirmed", "source": "P1"}],
+    }
+    errs_mixed = product_checks.validate_product_spec_data(mixed_photo, "mixed.spec.json")
+    assert any("photo source" in e for e in errs_mixed)
+
     # Multi-word prose on *_status keys is allowed (e.g. flight.spec.json)
     prose_ok = {
         "project": "Test Site",
@@ -133,6 +143,26 @@ def test_cold_run_summary_and_field_csv(tmp_path: Path):
     assert "max 0.75 in, median 0.375 in (n=4); 3/4 within spec tolerance" in md
     assert "[FAIL > ±0.5 in]" in md
     assert "| Attention hours, stages 1 to 6 | |" in md
+
+    # Photo-only room specs must not count internal consistency checks as document-driven
+    fake_build = tmp_path / "build"
+    room_rep = fake_build / "room-living-kitchen" / "room-living-kitchen" / "report.json"
+    room_rep.parent.mkdir(parents=True)
+    room_rep.write_text(
+        json.dumps({
+            "checks": [
+                {"check": "all items inside the room envelope", "ok": True, "source": "P1"},
+                {"check": "footprints do not intersect", "ok": True},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    room_summary = cold_run.summarize_site("room-living-kitchen", build_dir=fake_build)
+    assert room_summary["checks"]["declared"] == 0
+    assert room_summary["checks"]["doc_total"] == 0
+    assert room_summary["checks"]["internal_passed"] == 2
+    assert room_summary["checks"]["internal_total"] == 2
+    assert "0/0 document-driven passing" in cold_run.render_markdown(room_summary)
 
     # Ensure sample-bay spec itself still validates cleanly with its new provisional tolerance metadata
     assert spec.check(spec.load(ROOT / "projects/sample/specs/sample-bay.yaml")) == []

@@ -47,11 +47,20 @@ def count_spec_provenance(spec_data: dict) -> dict[str, int]:
     return counts
 
 
-def _declared_check_count(spec_data: dict) -> int:
+def _declared_doc_check_count(spec_data: dict) -> int:
+    if spec_mod.kind(spec_data) == "room":
+        return 0  # room checks are internal consistency / builder fidelity only
     count = len(spec_data.get("checks") or [])
     if isinstance(spec_data.get("qto_checks"), dict):
         count += len(spec_data["qto_checks"])
     return count
+
+
+def _is_doc_driven_check(chk: dict, spec_kind: str) -> bool:
+    if spec_kind == "room":
+        return False
+    src = str(chk.get("source") or "").strip()
+    return bool(src) and src not in ("—", "-", "render")
 
 
 def load_field_csv(path: Path) -> list[dict]:
@@ -146,41 +155,54 @@ def summarize_site(
 
     totals = {"confirmed": 0, "provisional": 0, "assumed": 0}
     spec_rows = []
-    declared_checks = 0
-    built_passed = 0
-    built_total = 0
+    declared_doc_checks = 0
+    doc_passed = 0
+    doc_total = 0
+    internal_passed = 0
+    internal_total = 0
     built_specs = 0
     source_ids: set[str] = set()
 
     for sp in sorted((site_dir / "specs").glob("*.yaml")):
         data = spec_mod.load(sp)
+        skind = spec_mod.kind(data)
         counts = count_spec_provenance(data)
         for k, v in counts.items():
             totals[k] += v
-        declared_checks += _declared_check_count(data)
+        declared_doc_checks += _declared_doc_check_count(data)
         for src in data.get("sources") or []:
             if isinstance(src, dict) and src.get("id"):
                 source_ids.add(str(src["id"]))
 
         report_path = Path(build_dir) / site / sp.stem / "report.json"
-        rep_passed = None
-        rep_total = None
+        rep_doc_passed = None
+        rep_doc_total = None
+        rep_int_passed = None
+        rep_int_total = None
         if report_path.exists():
             rep = json.loads(report_path.read_text(encoding="utf-8"))
             checks_list = rep.get("checks") or []
-            rep_total = len(checks_list)
-            rep_passed = sum(1 for c in checks_list if c.get("ok"))
-            built_passed += rep_passed
-            built_total += rep_total
+            doc_list = [c for c in checks_list if _is_doc_driven_check(c, skind)]
+            int_list = [c for c in checks_list if not _is_doc_driven_check(c, skind)]
+            rep_doc_total = len(doc_list)
+            rep_doc_passed = sum(1 for c in doc_list if c.get("ok"))
+            rep_int_total = len(int_list)
+            rep_int_passed = sum(1 for c in int_list if c.get("ok"))
+            doc_passed += rep_doc_passed
+            doc_total += rep_doc_total
+            internal_passed += rep_int_passed
+            internal_total += rep_int_total
             built_specs += 1
 
         spec_rows.append({
             "name": sp.stem,
-            "kind": spec_mod.kind(data),
+            "kind": skind,
             "reviewed": bool(data.get("review")),
             "provenance": counts,
-            "built_passed": rep_passed,
-            "built_total": rep_total,
+            "doc_passed": rep_doc_passed,
+            "doc_total": rep_doc_total,
+            "internal_passed": rep_int_passed,
+            "internal_total": rep_int_total,
         })
 
     products = sorted(p.parent.name for p in (site_dir / "products").glob("*/product.yaml"))
@@ -196,9 +218,11 @@ def summarize_site(
         "products": products,
         "provenance": totals,
         "checks": {
-            "declared": declared_checks,
-            "built_passed": built_passed,
-            "built_total": built_total,
+            "declared": declared_doc_checks,
+            "doc_passed": doc_passed,
+            "doc_total": doc_total,
+            "internal_passed": internal_passed,
+            "internal_total": internal_total,
             "built_specs": built_specs,
             "total_specs": len(spec_rows),
         },
@@ -219,9 +243,13 @@ def render_markdown(summary: dict) -> str:
 
     if chk["built_specs"]:
         checks_str = (
-            f"{chk['built_passed']}/{chk['built_total']} passing "
-            f"({chk['built_specs']}/{chk['total_specs']} spec(s) built; {chk['declared']} declared)"
+            f"{chk['doc_passed']}/{chk['doc_total']} document-driven passing "
+            f"({chk['built_specs']}/{chk['total_specs']} spec(s) built; {chk['declared']} declared"
         )
+        if chk["internal_total"]:
+            checks_str += f"; {chk['internal_passed']}/{chk['internal_total']} builder/internal)"
+        else:
+            checks_str += ")"
     else:
         checks_str = f"{chk['declared']} declared (run `bm build {summary['site']}` to populate pass counts)"
 

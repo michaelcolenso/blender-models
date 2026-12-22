@@ -205,6 +205,19 @@ def test_unmirrored_house_and_qto_formulas(tmp_path):
     all_vals0 = [str(c.value) for ws in wb0.worksheets for row in ws.iter_rows() for c in row if c.value is not None]
     assert not any("K2:K1" in v or "E2:E1" in v for v in all_vals0)
 
+    # Confirmed walls + assumed opening must downgrade Net siding + gable panel to 'assumed'
+    mix_dir = tmp_path / "mixed_prov"
+    mix_dir.mkdir()
+    assumed_op = dict(openings[1], status="assumed", basis="estimated window size")
+    s_mix = _mini_house_spec(mix_dir, [openings[0], assumed_op])
+    s_mix["elements"][0]["provenance"]["roof"] = {"status": "provisional", "source": "S1"}
+    built_mix, _ = build.build(s_mix, mix_dir)
+    xlsx_mix, _ = qto.run(s_mix, built_mix, mix_dir, house)
+    ws_mix = openpyxl.load_workbook(xlsx_mix, data_only=False)["Summary"]
+    assert ws_mix.cell(6, 1).value == "Net siding + gable panel"
+    assert ws_mix.cell(6, 6).value == "assumed"
+    assert ws_mix.cell(6, 3).value == "=B6*(1-$B$17)"
+
 
 def test_blend_audit_blocks_scripts_and_reports_missing_external_file(tmp_path):
     sentinel = tmp_path / "pwned.txt"

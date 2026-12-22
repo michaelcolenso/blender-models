@@ -34,11 +34,41 @@ def _has_basis(node: dict[str, Any], top_has_assumptions: bool) -> bool:
     return top_has_assumptions
 
 
+def _collect_photo_source_ids(data: dict[str, Any]) -> set[str]:
+    photo_ids: set[str] = set()
+    sources = data.get("sources")
+    if isinstance(sources, list):
+        for s in sources:
+            if isinstance(s, dict) and str(s.get("type", "")).strip().lower() == "photo" and s.get("id"):
+                photo_ids.add(str(s["id"]))
+    elif isinstance(sources, dict):
+        for sid, meta in sources.items():
+            if isinstance(meta, dict) and str(meta.get("type", "")).strip().lower() == "photo":
+                photo_ids.add(str(sid))
+    return photo_ids
+
+
+def _node_photo_sources(node: dict[str, Any], photo_source_ids: set[str]) -> list[str]:
+    if not photo_source_ids:
+        return []
+    hits: list[str] = []
+    src = node.get("source")
+    if isinstance(src, str) and src in photo_source_ids:
+        hits.append(src)
+    srcs = node.get("sources")
+    if isinstance(srcs, list):
+        for s in srcs:
+            if isinstance(s, str) and s in photo_source_ids and s not in hits:
+                hits.append(s)
+    return hits
+
+
 def _walk_status(
     node: Any,
     path: str,
     *,
     is_field_photo: bool,
+    photo_source_ids: set[str],
     top_has_assumptions: bool,
     errors: list[str],
 ) -> None:
@@ -48,6 +78,7 @@ def _walk_status(
                 item,
                 f"{path}[{i}]",
                 is_field_photo=is_field_photo,
+                photo_source_ids=photo_source_ids,
                 top_has_assumptions=top_has_assumptions,
                 errors=errors,
             )
@@ -72,6 +103,9 @@ def _walk_status(
                 )
             elif norm == "confirmed" and is_field_photo:
                 errors.append(f"{path}.{key}: cannot be 'confirmed' on a field_photo spec")
+            elif norm == "confirmed" and _node_photo_sources(node, photo_source_ids):
+                hits = ", ".join(_node_photo_sources(node, photo_source_ids))
+                errors.append(f"{path}.{key}: cannot be 'confirmed' when relying on photo source ({hits})")
             elif norm == "assumed" and not _has_basis(node, top_has_assumptions):
                 errors.append(f"{path}.{key}: 'assumed' requires a basis/note or top-level assumptions")
         elif isinstance(val, (dict, list)):
@@ -79,6 +113,7 @@ def _walk_status(
                 val,
                 f"{path}.{key}",
                 is_field_photo=is_field_photo,
+                photo_source_ids=photo_source_ids,
                 top_has_assumptions=top_has_assumptions,
                 errors=errors,
             )
@@ -95,11 +130,13 @@ def validate_product_spec_data(data: Any, label: str = "<spec.json>") -> list[st
         errors.append(f"{label}: needs a source anchor ({', '.join(SOURCE_ANCHOR_KEYS)})")
     basis = data.get("basis_of_record")
     is_field_photo = isinstance(basis, dict) and basis.get("kind") == "field_photo"
+    photo_source_ids = _collect_photo_source_ids(data)
     top_has_assumptions = bool(data.get("assumptions") or data.get("limitations"))
     _walk_status(
         data,
         label,
         is_field_photo=is_field_photo,
+        photo_source_ids=photo_source_ids,
         top_has_assumptions=top_has_assumptions,
         errors=errors,
     )

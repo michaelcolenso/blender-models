@@ -310,17 +310,21 @@ def run(spec, built, out_dir, house_mod):
         "assumed": float(q.get("assumed_tol_pct", 10.0)) / 100.0,
     }
     sloped_total = sum(v[0] for v in pitch_area.values() if v[0] >= 1)
-    openings_st = (
-        "assumed" if any(o.get("status") == "assumed" for o in ops)
-        else "provisional" if any(o.get("status", "provisional") == "provisional" for o in ops)
-        else "confirmed"
-    ) if ops else walls_st
+    def _weakest_status(*statuses: str) -> str:
+        if any(st == "assumed" for st in statuses):
+            return "assumed"
+        if any(st == "provisional" for st in statuses):
+            return "provisional"
+        return "confirmed"
+
+    openings_st = _weakest_status(*(o.get("status", "provisional") for o in ops)) if ops else walls_st
+    net_siding_st = _weakest_status(walls_st, roof_st, openings_st)
     # Uncertainty block rows placed after the summary table; record exact row indices first.
     rows = [
         ("Windows (count)", f'=COUNTIFS(Openings!E2:E{n_op},"window")' if ops else 0, "ea", openings_st, "Openings", False),
         ("Exterior doors (count)", f'=COUNTIFS(Openings!E2:E{n_op},"door")' if ops else 0, "ea", openings_st, "Openings", False),
         ("Overhead garage doors (count)", f'=COUNTIFS(Openings!E2:E{n_op},"garage")' if ops else 0, "ea", openings_st, "Openings", False),
-        ("Net siding + gable panel", f"=Walls!F{tot_w}", "sf", walls_st, "Walls — by elevation", True),
+        ("Net siding + gable panel", f"=Walls!F{tot_w}", "sf", net_siding_st, "Walls — by elevation", True),
         ("  of which gable panel (FP)", f"=Walls!D{tot_w}", "sf", roof_st, "Walls", True),
         ("Opening casing trim", f"=Openings!L{tr}", "LF", openings_st, "Openings", True),
         ("Corner boards", f"=Walls!C{cb_}", "LF", walls_st, "Walls", True),
