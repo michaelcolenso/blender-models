@@ -12,8 +12,7 @@
       "picture": "Black frame; the plan outline of every level draws itself in white ink.",
       "features": [
         "Grease Pencil v3 strokes",
-        "Build modifier",
-        "Geometry Nodes extrusion"
+        "Build modifier"
       ],
       "proof": "opening.py frames 1-180 (headless, needs EGL: Mesa locally, NVIDIA on RunPod)"
     },
