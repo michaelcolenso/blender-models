@@ -1,5 +1,10 @@
 """Shared helpers for the showcase scripts (Blender 5.3, env/). Imported from this folder only."""
+import argparse
+import hashlib
+import json
 import math
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -47,10 +52,22 @@ def aim(cam, pos, look, level=True):
     cam.location = pos; cam.rotation_euler = (math.pi/2+pitch, 0, math.atan2(d.y, d.x)-math.pi/2)
 
 
+def scene_floor(scene):
+    """Lowest point of any mesh in world space (where the horizon ground goes, just below)."""
+    return min((o.matrix_world@Vector(c)).z for o in scene.objects if o.type == 'MESH' for c in o.bound_box)
+
+
+def hero_view(lo, hi):
+    """The level three-quarter view the opening lands on and Light holds: (position, target, lens, shift_y).
+    Chosen on test stills: fills the frame, verticals vertical, horizon low."""
+    c = (lo+hi)/2; size = (hi-lo).length
+    return (Vector((hi.x+size*.36, lo.y-size*.30, lo.z+1.6)), Vector((c.x+size*.02, c.y-size*.04, lo.z+1.6)), 32, .22)
+
+
 def camera(scene, pos, look, lens=28, shift_y=.1, level=True, name='Showcase camera'):
     cam = bpy.data.objects.new(name, bpy.data.cameras.new(name+' lens'))
     scene.collection.objects.link(cam)
-    cam.data.lens = lens; cam.data.shift_y = shift_y; cam.data.clip_end = 2000
+    cam.data.lens = lens; cam.data.shift_y = shift_y; cam.data.clip_end = 40000
     aim(cam, pos, look, level)
     scene.camera = cam
     bpy.context.view_layer.update()
@@ -107,3 +124,48 @@ def ink(scene, frame_start=1, length=48, radius=.05):
     build = obj.modifiers.new('Draw on', 'GREASE_PENCIL_BUILD')
     build.mode = 'SEQUENTIAL'; build.frame_start = frame_start; build.length = length
     return obj, layer, len(loops)
+
+
+def render_sequence(build, frames_total, fps, name, code_files):
+    """Shared CLI for the movement scripts: build the scene, render every --step-th frame (resumable), and
+    encode a real-time proof MP4 (each rendered frame held for step frames).
+
+    Frame files are named by sample index, so they are reused only for the same frames, size, samples,
+    scene code and Blender version (frames.json); anything else would splice renders from another
+    configuration into the sequence."""
+    p = argparse.ArgumentParser()
+    p.add_argument('--out', type=Path, default=ROOT/'build/highland/showcase'/name)
+    p.add_argument('--step', type=int, default=6)
+    p.add_argument('--size', default='640x360')
+    p.add_argument('--samples', type=int, default=12)
+    p.add_argument('--save', action='store_true', help=f'save the scene as {name}.blend beside the frames')
+    a = p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:])
+    scene = build()
+    a.out.mkdir(parents=True, exist_ok=True)
+    w, h = (int(x) for x in a.size.split('x'))
+    settings(scene, w, h, a.samples)
+    if a.save:  # after settings, so the saved scene renders at the requested size and samples
+        bpy.ops.wm.save_as_mainfile(filepath=str(a.out/f'{name}.blend'), compress=True)
+    frames = list(range(1, frames_total+1, a.step))
+    here = Path(__file__).parent
+    code = hashlib.sha256(b''.join((here/n).read_bytes() for n in code_files)).hexdigest()
+    want = {'frames': frames, 'size': [w, h], 'samples': a.samples, 'code_sha256': code, 'blender': bpy.app.version_string}
+    manifest = a.out/'frames.json'
+    if not manifest.exists() or json.loads(manifest.read_text()) != want:
+        stale = list(a.out.glob('[0-9][0-9][0-9][0-9].png'))
+        for old in stale:
+            old.unlink()
+        if stale:
+            print(f'CLEARED {len(stale)} frames from another configuration', flush=True)
+        manifest.write_text(json.dumps(want)+'\n')
+    for i, f in enumerate(frames):
+        path = a.out/f'{i:04d}.png'
+        if path.exists():
+            continue
+        scene.frame_set(f); scene.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        print(f'FRAME {f}', flush=True)
+    mp4 = a.out.with_suffix('.mp4')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps/a.step), '-i', str(a.out/'%04d.png'),
+                    '-r', str(fps), '-pix_fmt', 'yuv420p', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', str(mp4)], check=True)
+    print('PROOF', mp4, flush=True)
