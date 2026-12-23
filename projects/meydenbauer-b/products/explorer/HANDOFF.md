@@ -1,8 +1,7 @@
 # B-103 Explorer continuation — 2026-11-15
 
 Continued from the November 14 P2.1 architectural walkthrough on `aede91b`.
-This is the current Explorer handoff; B-101 v4 notes under `vdc-recovery/snapshots/`
-remain historical records.
+This is the current Explorer handoff; historical B-101 v4 notes remain in git archive tags.
 
 ## Completed in this continuation
 

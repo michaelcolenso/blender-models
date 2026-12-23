@@ -63,7 +63,7 @@
       "id": "meydenbauer-b:evidence:vdc-phase4-takeoff",
       "kind": "recovered_model",
       "source": "VDC phase 4 takeoff backing + element register (archive/2026-11-03/meydenbauer/4d-fixes)",
-      "locator": "products/vdc-recovery/snapshots/vdc/Meydenbauer_VDC_Phase4_Takeoff_Backing.csv",
+      "locator": "state/vdc_scope/Meydenbauer_VDC_Phase4_Takeoff_Backing.csv",
       "description": "Final-state (frame 672) quantities of the VDC 4D model; recovered byte-identical.",
       "checksum": "8f6bb62f0f065f9984d68327a31567a24c7c49435817f9a82803f399143db414"
     }

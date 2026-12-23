@@ -2,8 +2,8 @@ kind: interactive-viewer
 description: "Evidence-first Meydenbauer Construction Intelligence Explorer"
 deliverables: ../../deliverables/explorer
 # check.py reads underslab schedule.py, its schedule JSON and deliverables/underslab/takeoff.json;
-# the state it rebuilds also reads vdc-recovery snapshots (adopted VDC scope quantities)
-depends_on: [meydenbauer-b/underslab, meydenbauer-b/vdc-recovery]
+# the state it rebuilds reads retained VDC scope CSVs under state/vdc_scope/
+depends_on: [meydenbauer-b/underslab]
 steps:
   check:
     - python $BM_PRODUCT_DIR/check.py
