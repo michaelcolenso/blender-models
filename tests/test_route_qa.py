@@ -7,7 +7,7 @@ import pytest
 from bmodels import route_qa
 from bmodels.paths import ROOT
 
-B101 = ROOT / "projects/meydenbauer-b/products/vdc-recovery/snapshots/b101/data"
+B101 = ROOT / "tests/fixtures/b101_routes"
 ROUTES = B101 / "b101_route_controls_calibrated_v2.csv"
 FITTINGS = B101 / "B101_demolition_fitting_schedule_v4.csv"
 HEAD = "unit,system,role,parent_role,point_seq,nominal_in,x_ft,y_ft,scope_status\n"

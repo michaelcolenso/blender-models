@@ -24,28 +24,28 @@ Rules:
 - **Verdict:** keep | kill | fold, and one sentence why.
 ```
 
-## Existing work, verdicts pending
+## Existing work, verdicts recorded (2026-12-23)
 
-Facts are from each `product.yaml`. Cost, use and verdict were not recorded at the time.
+Facts are from each `product.yaml`. Cost and use were not recorded at the time; verdicts recorded by owner triage on 2026-12-23.
 
 | Experiment | What it tried | Verdict | Why |
 |---|---|---|---|
-| highland/water | Unit 107 domestic-water pipe model from P3.02/P4.01, 3D viewer and review | | |
-| highland/risers | Existing risers and mains traced from drawings, proposed PEX-A replacement, review renders | | |
-| highland/exterior | Exterior massing study from drawings and photos | | |
-| highland/exterior-reconciliation | Source controls and native Blender rebuild compared with historical delivery records | | |
-| highland/installation | Repipe installation method model, 90-second film, immersive and studio cuts | | |
-| highland/repipe | Parallel-install, unit-by-unit cutover sequence (interactive page and MP4) | | |
-| highland/showcase | One Model: a Blender 5.3 showcase film on the generalized Highland massing (shot list and proof renders) | | |
-| highland/walkthrough | Lobby-to-corridor walkthrough: drone tour, native Blender film, archviz stills, RunPod cinema cut | | |
-| meydenbauer-b/underslab | Under-slab waste re-pipe bid model: takeoff, slab allowance, realism views, 4D films | | |
-| meydenbauer-b/agency-film | 75-second presentation film of the re-pipe approach | | |
-| meydenbauer-b/explorer | Evidence-first interactive explorer on the CIE state | | |
-| meydenbauer-b/b101-review | B-101 v4 acceptance review and v4.1 revision | | |
-| meydenbauer-b/vdc-recovery | Recovered VDC and B101 v4 data reconciled against canonical state | | |
-| tacoma-3505-e-g/viewer | Multi-spec GLB assembly and interactive three.js viewer for 3505 E G St | | |
-| spec pipeline (`bm build`) | YAML spec → verified model, review renders, report, CIE state, range-aware QTO; 11 specs across 5 sites | | |
-| CIE kernel (`src/cie/`) | One canonical state feeding takeoff, model, explorer and film; Meydenbauer + spec-driven sites (`qp-cottage-a` committed, auto-emitted by `bm build` / `bm cie-export`) | | |
+| highland/water | Unit 107 domestic-water pipe model from P3.02/P4.01, 3D viewer and review | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/risers | Existing risers and mains traced from drawings, proposed PEX-A replacement, review renders | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/exterior | Exterior massing study from drawings and photos | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/exterior-reconciliation | Source controls and native Blender rebuild compared with historical delivery records | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/installation | Repipe installation method model, 90-second film, immersive and studio cuts | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/repipe | Parallel-install, unit-by-unit cutover sequence (interactive page and MP4) | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/showcase | One Model: a Blender 5.3 showcase film on the generalized Highland massing (shot list and proof renders) | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| highland/walkthrough | Lobby-to-corridor walkthrough: drone tour, native Blender film, archviz stills, RunPod cinema cut | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| meydenbauer-b/underslab | Under-slab waste re-pipe bid model: takeoff, slab allowance, realism views, 4D films | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| meydenbauer-b/agency-film | 75-second presentation film of the re-pipe approach | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| meydenbauer-b/explorer | Evidence-first interactive explorer on the CIE state | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| meydenbauer-b/b101-review | B-101 v4 acceptance review and v4.1 revision | `kill` | Owner triage (2026-12-23): archived / removed |
+| meydenbauer-b/vdc-recovery | Recovered VDC and B101 v4 data reconciled against canonical state | `kill` | Owner triage (2026-12-23): archived / removed (adopted VDC scope CSVs moved to `state/vdc_scope/`) |
+| tacoma-3505-e-g/viewer | Multi-spec GLB assembly and interactive three.js viewer for 3505 E G St | `keep` | Owner triage (2026-12-23): maintain as part of repeatable workflow |
+| spec pipeline (`bm build`) | YAML spec → verified model, review renders, report, CIE state, range-aware QTO; 11 specs across 5 sites | `keep` | Owner triage (2026-12-23): core repeatable workflow |
+| CIE kernel (`src/cie/`) | One canonical state feeding takeoff, model, explorer and film; Meydenbauer + spec-driven sites (`qp-cottage-a` committed, auto-emitted by `bm build` / `bm cie-export`) | `keep` | Owner triage (2026-12-23): core repeatable workflow |
 
 ## Entries
 

@@ -105,10 +105,10 @@ durations can be treated as alternatives. S1/S3 durations remain not calculated
 in the merged Explorer; do not restore the superseded excavation-only duration
 sensitivity from closed PR #38.
 
-**Slice 1 (recover data for inspection) is done:** see
-[vdc-recovery](../projects/meydenbauer-b/products/vdc-recovery/README.md), with findings in its
-[report](../projects/meydenbauer-b/deliverables/vdc-recovery/README.md). 80 text files are byte-identical
-to the archive. The scenes and renders stay in the tags. Nothing was imported into the canonical state.
+**Slice 1 (recover data for inspection) is done:** `vdc-recovery` was retired after owner triage
+(2026-12-23, see [EXPERIMENTS.md](EXPERIMENTS.md)); the two adopted VDC takeoff CSVs remain in
+[state/vdc_scope](../projects/meydenbauer-b/state/vdc_scope/) and the historical scenes/tags stay in git
+archive tags.
 
 **Slice 2 (owner decisions, 2026-11-05) is done:**
 - the B103 raised-floor route is out of scope;

@@ -38,8 +38,7 @@ DELIVERABLE = ROOT / "deliverables" / "underslab"
 OUT = Path(__file__).with_name("project-state.json")
 
 
-VDC_RECOVERY = ROOT / "products" / "vdc-recovery"
-VDC_BACKING = "snapshots/vdc/Meydenbauer_VDC_Phase4_Takeoff_Backing.csv"
+VDC_BACKING = "state/vdc_scope/Meydenbauer_VDC_Phase4_Takeoff_Backing.csv"
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -47,7 +46,7 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 def _vdc_scope():
-    spec = importlib.util.spec_from_file_location("meydenbauer_vdc_scope", VDC_RECOVERY / "scope_import.py")
+    spec = importlib.util.spec_from_file_location("meydenbauer_vdc_scope", Path(__file__).with_name("vdc_scope.py"))
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -458,7 +457,7 @@ def build() -> ProjectState:
                 id=vdc_takeoff,
                 kind="recovered_model",
                 source="VDC phase 4 takeoff backing + element register (archive/2026-11-03/meydenbauer/4d-fixes)",
-                locator="products/vdc-recovery/" + VDC_BACKING,
+                locator=VDC_BACKING,
                 description="Final-state (frame 672) quantities of the VDC 4D model; recovered byte-identical.",
                 checksum=vdc_checksums["deliverables/meydenbauer-b/vdc/" + VDC_BACKING.split("/")[-1]],
             ),
