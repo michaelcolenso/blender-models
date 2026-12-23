@@ -5,18 +5,14 @@
 
 Black frame; the plan outline of every level draws itself in white ink (Grease Pencil v3, Build modifier).
 Then the building rises out of the lines: every material is cut by a shared, animated height, with a
-white edge where the cut passes, while the dusk sky comes up and the camera cranes down to a level
-three-quarter view. All geometry is the exterior study's own; nothing is added or moved.
+white edge where the cut passes, while a physical sky and a low golden sun come up and the camera
+cranes down to the level hero view that movement 3 (Light) holds. All geometry is the exterior study's own; nothing is added or moved.
 """
-import argparse
-import hashlib
-import json
 import math
-import subprocess
-from pathlib import Path
 
 import bpy
-from common import ROOT, aim, building_bounds, ink, open_generalized, settings
+import look
+from common import aim, building_bounds, hero_view, ink, open_generalized, render_sequence, scene_floor
 from mathutils import Vector
 
 FPS = 24
@@ -31,6 +27,11 @@ EDGE = .12                   # m, glowing band at the cut
 def ease(t):
     t = max(0., min(1., t))
     return t*t*(3-2*t)
+
+
+def cut_height(f, lo, hi):
+    start, end = lo.z-1, hi.z+1
+    return start+(end-start)*ease((f-RISE[0])/(RISE[1]-RISE[0]))
 
 
 def rise_group(lo, hi):
@@ -62,9 +63,8 @@ def rise_group(lo, hi):
     edge_wall = n.new('ShaderNodeMath'); edge_wall.operation = 'MULTIPLY'
     link(edge.outputs[0], edge_wall.inputs[0]); link(wall.outputs[0], edge_wall.inputs[1]); edge = edge_wall
     link(above.outputs[0], out.inputs['Hide']); link(edge.outputs[0], out.inputs['Edge'])
-    start, end = lo.z-1, hi.z+1
     for f in range(RISE[0], RISE[1]+1, 2):
-        h.outputs[0].default_value = start+(end-start)*ease((f-RISE[0])/(RISE[1]-RISE[0]))
+        h.outputs[0].default_value = cut_height(f, lo, hi)
         h.outputs[0].keyframe_insert('default_value', frame=f)
     return g
 
@@ -86,17 +86,22 @@ def cut(mat, group):
     return True
 
 
+SUN = 4.5                    # deg: the golden late sun the opening lands in and Light starts from
+
+
 def key_world(scene):
-    bg = next(x for x in scene.world.node_tree.nodes if x.type == 'BACKGROUND')
-    full = bg.inputs['Strength'].default_value
+    """Black until the building starts rising, then the physical sky and a low golden sun come up together."""
+    sky, bg = look.sky(scene); lamp = look.sun_lamp(scene)
+    look.set_sun(sky, lamp, SUN, scene=scene)
+    full = lamp.data.energy
+    look.grade(scene)
+    vs = scene.view_settings
     for f in range(SKY[0]-1, SKY[1]+1, 3):
-        bg.inputs['Strength'].default_value = full*ease((f-SKY[0])/(SKY[1]-SKY[0]))
-        bg.inputs['Strength'].keyframe_insert('default_value', frame=f)
-    for o in scene.objects:      # the sun fades with the sky, so nothing is lit in the black opening
-        if o.type == 'LIGHT':
-            e = o.data.energy
-            for f in range(SKY[0]-1, SKY[1]+1, 3):
-                o.data.energy = e*ease((f-SKY[0])/(SKY[1]-SKY[0])); o.data.keyframe_insert('energy', frame=f)
+        k = ease((f-SKY[0])/(SKY[1]-SKY[0]))
+        bg.inputs['Strength'].default_value = k; bg.inputs['Strength'].keyframe_insert('default_value', frame=f)
+        lamp.data.energy = full*k; lamp.data.keyframe_insert('energy', frame=f)
+        # Neutral exposure for the white ink on black; ease into the sunset trim as the light arrives.
+        vs.exposure = look.exposure_for(SUN)*k; vs.keyframe_insert('exposure', frame=f)
 
 
 def key_camera(scene, lo, hi):
@@ -105,24 +110,62 @@ def key_camera(scene, lo, hi):
     c = (lo+hi)/2; size = (hi-lo).length
     cam = bpy.data.objects.new('Opening camera', bpy.data.cameras.new('Opening lens'))
     scene.collection.objects.link(cam); scene.camera = cam
-    cam.data.lens = 30; cam.data.clip_end = 2000
+    b_pos, b_look, lens, shift = hero_view(lo, hi)     # where Light (movement 3) holds
+    cam.data.lens = lens; cam.data.clip_end = 40000
     a_pos, a_look = Vector((c.x+size*.30, lo.y-size*.50, lo.z+size*.95)), c
-    b_pos, b_look = Vector((hi.x+size*.55, lo.y-size*.45, lo.z+1.6)), Vector((c.x, c.y, lo.z+1.6))
     prev = None
     for f in range(1, FRAMES+1):
         t = ease((f-40)/(FRAMES-40))
-        pos = a_pos.lerp(b_pos, t); look = a_look.lerp(b_look, t)
-        aim(cam, pos, look, level=False)
+        pos = a_pos.lerp(b_pos, t); target = a_look.lerp(b_look, t)
+        aim(cam, pos, target, level=False)
         pitch_level = math.pi/2
         rx = cam.rotation_euler.x
         cam.rotation_euler.x = rx+(pitch_level-rx)*t          # end exactly level (verticals vertical)
         if prev is not None:
             cam.rotation_euler.z += 2*math.pi*round((prev-cam.rotation_euler.z)/(2*math.pi))
         prev = cam.rotation_euler.z
-        cam.data.shift_y = .12*t
+        cam.data.shift_y = shift*t
         cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
         cam.data.keyframe_insert('shift_y', frame=f)
     return cam
+
+
+def meshes_of(scene):
+    return [o for o in scene.objects if o.type == 'MESH']
+
+
+def hidden_until(objects, frame):
+    for o in objects:
+        o.hide_render = True; o.keyframe_insert('hide_render', frame=1)
+        o.hide_render = False; o.keyframe_insert('hide_render', frame=frame)
+
+
+SHADOW_ONLY = ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter')
+
+
+def coplanar_slabs(meshes, tol=.002):
+    """Thin horizontal meshes whose top faces lie in one plane and overlap in plan (in the study, a floor slab
+    under the roof-terrace surface that covers it). Hidden inside the finished building, the cut looks straight
+    down on them and Cycles renders the shared plane black. Keep each pair's smaller mesh as a shadow caster
+    only: nothing is moved or removed, and the finished building renders the same (measured SSIM .999)."""
+    boxes = []
+    for o in meshes:
+        pts = [o.matrix_world@Vector(c) for c in o.bound_box]
+        lo = Vector(min(p[i] for p in pts) for i in range(3)); hi = Vector(max(p[i] for p in pts) for i in range(3))
+        if hi.z-lo.z < .3 and (hi.x-lo.x)*(hi.y-lo.y) > 4:
+            boxes.append((o, lo, hi))
+    found = []
+    for i, (a, alo, ahi) in enumerate(boxes):
+        for b, blo, bhi in boxes[i+1:]:
+            ox = min(ahi.x, bhi.x)-max(alo.x, blo.x); oy = min(ahi.y, bhi.y)-max(alo.y, blo.y)
+            big = max((ahi.x-alo.x)*(ahi.y-alo.y), (bhi.x-blo.x)*(bhi.y-blo.y))
+            # most of both in plan, so small parts sharing a slab's top (balcony decks) keep their look
+            if abs(ahi.z-bhi.z) < tol and ox > 0 and oy > 0 and ox*oy > .5*big:
+                keep = a if (ahi.x-alo.x)*(ahi.y-alo.y) <= (bhi.x-blo.x)*(bhi.y-blo.y) else b
+                for attr in SHADOW_ONLY:
+                    setattr(keep, attr, False)
+                found.append(f'{keep.name} (under {(b if keep is a else a).name})')
+    return found
 
 
 def build():
@@ -132,7 +175,18 @@ def build():
     group = rise_group(lo, hi)
     mats = {s.material for o in scene.objects if o.type == 'MESH' for s in o.material_slots if s.material}
     done = sum(cut(m, group) for m in mats)
+    shadow_only = coplanar_slabs(meshes_of(scene))
+    print('OPENING shadow-only (coplanar with a surface above):', ', '.join(shadow_only) or 'none', flush=True)
     key_world(scene)
+    # A surface above the cut is fully transparent, yet every ray still passes through it. Switch each mesh
+    # off until the cut reaches its lowest point (two frames early, to be safe): the picture is unchanged and
+    # rays skip the invisible layers (measured at 960x540: ink frame 29.4 -> 6.1 s). Then the horizon ground, added after the cut pass so it is not part of
+    # the rise, which only matters once the sky comes up.
+    for o in meshes_of(scene):
+        bottom = min((o.matrix_world@Vector(c)).z for c in o.bound_box)
+        reached = next((f for f in range(RISE[0], RISE[1]+1) if cut_height(f, lo, hi) >= bottom), RISE[1])
+        hidden_until([o], max(RISE[0], reached-2))
+    hidden_until([look.ground(scene, scene_floor(scene)-.05)], SKY[0]-1)
     _, layer, strokes = ink(scene, frame_start=INK[0], length=INK[1]-INK[0], radius=.14)
     for f in (INK_FADE[0], INK_FADE[1]):
         layer.opacity = 1. if f == INK_FADE[0] else 0.; layer.keyframe_insert('opacity', frame=f)
@@ -144,45 +198,8 @@ def build():
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument('--out', type=Path, default=ROOT/'build/highland/showcase/opening')
-    p.add_argument('--step', type=int, default=6)
-    p.add_argument('--size', default='640x360')
-    p.add_argument('--samples', type=int, default=12)
-    p.add_argument('--save', action='store_true', help='save the scene as opening.blend beside the frames')
-    import sys
-    a = p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:])
-    scene = build()
-    a.out.mkdir(parents=True, exist_ok=True)
-    w, h = (int(x) for x in a.size.split('x'))
-    settings(scene, w, h, a.samples)
-    if a.save:  # after settings, so the saved scene renders at the requested size and samples
-        bpy.ops.wm.save_as_mainfile(filepath=str(a.out/'opening.blend'), compress=True)
-    frames = list(range(1, FRAMES+1, a.step))
-    # Frame files are named by sample index, so reuse them only for the same frames, size, samples and
-    # scene code; anything else would splice renders from another configuration into the sequence.
-    code = hashlib.sha256(b''.join((Path(__file__).parent/n).read_bytes() for n in ('opening.py', 'common.py'))).hexdigest()
-    want = {'frames': frames, 'size': [w, h], 'samples': a.samples, 'code_sha256': code, 'blender': bpy.app.version_string}
-    manifest = a.out/'frames.json'
-    if not manifest.exists() or json.loads(manifest.read_text()) != want:
-        stale = list(a.out.glob('[0-9][0-9][0-9][0-9].png'))
-        for old in stale:
-            old.unlink()
-        if stale:
-            print(f'CLEARED {len(stale)} frames from another configuration', flush=True)
-        manifest.write_text(json.dumps(want)+'\n')
-    for i, f in enumerate(frames):
-        path = a.out/f'{i:04d}.png'
-        if path.exists():
-            continue
-        scene.frame_set(f); scene.render.filepath = str(path)
-        bpy.ops.render.render(write_still=True)
-        print(f'FRAME {f}', flush=True)
-    # Real-time proof: every step-th frame held for step frames.
-    mp4 = a.out.with_suffix('.mp4')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS/a.step), '-i', str(a.out/'%04d.png'),
-                    '-r', str(FPS), '-pix_fmt', 'yuv420p', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', str(mp4)], check=True)
-    print('PROOF', mp4, flush=True)
+    render_sequence(build, FRAMES, FPS, 'opening', ('opening.py', 'common.py', 'look.py'))
 
 
-main()
+if __name__ == '__main__':
+    main()

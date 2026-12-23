@@ -20,11 +20,12 @@
       "id": "2-assembly",
       "seconds": 9.0,
       "title": "Assembly",
-      "picture": "The building rises out of the lines: a glowing cut sweeps up the walls while the dusk sky comes up and the camera cranes down to a level three-quarter view.",
+      "picture": "The building rises out of the lines: a glowing cut sweeps up the walls while a physical sky and a low golden sun come up and the camera cranes down to the level hero view.",
       "features": [
         "one animated shader group cutting every material",
-        "Grease Pencil layer fade",
-        "continuous-yaw camera crane"
+        "physical sky and sun fading up",
+        "exposure eased from the black ink frame into the sunset trim",
+        "continuous-yaw camera crane landing on the hero view"
       ],
       "proof": "opening.py frames 181-396"
     },
@@ -32,14 +33,15 @@
       "id": "3-light",
       "seconds": 9.0,
       "title": "Light",
-      "picture": "Locked-off wide, dawn to blue hour; the sun tracks across, windows switch on one by one.",
+      "picture": "Holds the hero view the opening lands on: the sun sets on a timelapse clock, exposure rides with it, and the windows come on one by one at their own lamp colours.",
       "features": [
-        "Sky texture (multiple scattering)",
-        "light groups",
-        "light linking",
-        "blackbody fixtures"
+        "multiple-scattering sky with a keyed sun",
+        "sun lamp matched to the sky, warming and fading at the horizon",
+        "exposure ridden with sun elevation",
+        "per-window lamp colour and brightness (Object Info random, blackbody)",
+        "compositor glow and vignette (5.x node groups)"
       ],
-      "proof": null
+      "proof": "light.py, frames 1-216; continuous with opening.py's last frame (SSIM 0.985 at proof size)"
     },
     {
       "id": "4-matter",
