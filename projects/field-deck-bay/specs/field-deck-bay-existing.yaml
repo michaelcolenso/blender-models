@@ -1,0 +1,447 @@
+# Existing conditions, one stacked deck bay (photo P319). Photo-only: nothing is confirmed.
+# Inches. x = along the wall (left to right facing the building), y = into the building, z = up.
+# Origin: left jamb corner of the recess, at the outside wall face and the level 1 door sill.
+# Levels: L1 z = 0, L2 z = 109.5, L3 z = 219. Method: takeoff/README.md.
+project: "Field deck bay: existing conditions"
+tolerance_in: 0.0625
+
+basis_of_record:
+  documents: "Site photos P319 (geometry) and P313 (scale); P316 and P320 for context. No drawings, no field measurements."
+  kind: field_photo
+  field_verified: not_verified
+  note: "Scale comes from the temporary plywood in P313, taken to be 96 in long sheets."
+
+sources:
+  - {id: P319, ref: "Site photo 319, stamped Southwest, Oct 2 2026 10:58 AM", type: photo}
+  - {id: P313, ref: "Site photo 313, matching bay with guards removed", type: photo}
+
+palette:
+  shake: [0.155, 0.115, 0.078]
+  wall_dark: [0.075, 0.055, 0.04]
+  trim_brown: [0.20, 0.15, 0.10]
+  cap_brown: [0.055, 0.045, 0.042]
+  door_frame: [0.018, 0.016, 0.018]
+  glazing: [0.10, 0.14, 0.16]
+  eave_brown: [0.04, 0.032, 0.03]
+  concrete: [0.30, 0.29, 0.27]
+  downspout_light: [0.48, 0.45, 0.40]
+
+assumptions:
+  - {id: scale, basis: "The plywood in P313 is a full 96 in sheet set about 6 in behind the deck edge. Every dimension scales with this."}
+  - {id: same_bay, basis: "The bays in P313 and P319 share one layout. The door and glass positions fit both photos to about 4 px rms."}
+  - {id: equal_floors, basis: "Both floor-to-floor heights are equal (solved as one value, 109.4 in)."}
+  - {id: member_sizes, basis: "Lumber is set to the nearest actual size to the measured face: rim 9.1 in to 9.25, cap 5.4 in to 5.5, picket 2.5 in to 2.5, joist 5.7 in to 5.5."}
+  - {id: colors, basis: "Palette colors were judged by eye from P319. Visual only."}
+
+elements:
+  # --- walls ---
+  - id: wall-left
+    trade: walls
+    size: [48, 6, 305]
+    at: [-48, 0, 0]
+    material: wall_dark
+    status: assumed
+    basis: "Wall face is visible; its 6 in thickness and top height are massing only"
+  - id: wall-right
+    trade: walls
+    size: [75, 6, 305]
+    at: [235.5, 0, 0]
+    material: wall_dark
+    status: assumed
+    basis: "Wall face is visible; its 6 in thickness and cut-off at x = 310 are massing only"
+  - id: wall-recess-left
+    trade: walls
+    size: [6, 54, 304]
+    at: [-6, 6, 0]
+    material: wall_dark
+    status: assumed
+    basis: "Side wall visible in P319 and P313; thickness is massing only, and the 54 in recess depth is +/-10 in"
+  - id: wall-recess-right
+    trade: walls
+    size: [6, 54, 304]
+    at: [235.5, 6, 0]
+    material: wall_dark
+    status: assumed
+    basis: "Side wall visible in P319; thickness is massing only, and the 54 in recess depth is +/-10 in"
+  - id: wall-back-left
+    trade: walls
+    size: [19.5, 6, 304]
+    at: [0, 54, 0]
+    material: wall_dark
+    status: assumed
+    basis: "Thickness is massing only; edge located from the door frame in P319"
+  - id: wall-back-right
+    trade: walls
+    size: [14.5, 6, 304]
+    at: [221, 54, 0]
+    material: wall_dark
+    status: assumed
+    basis: "Thickness is massing only; edge located from the door frame in P319"
+  - id: wall-back-header
+    trade: walls
+    size: [201.5, 6, 25.5]
+    at: [19.5, 54, 84]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: wall_dark
+    status: assumed
+    basis: "Wall above the L1 and L2 doors is in shadow; massing only. The L3 door head meets the roof plate"
+  - id: shingles-left
+    trade: cladding
+    size: [40.5, 0.5, 6.95]
+    at: [-48, -0.5, 0]
+    array: {count: 42, step: [0, 0, 7.2]}
+    material: shake
+    status: provisional
+    source: P319
+    scale_ref: "7.2 in exposure from two-photo camera solve scaled by the 96 in plywood in P313"
+    tolerance_in: 0.5
+  - id: shingles-right
+    trade: cladding
+    size: [69.5, 0.5, 6.95]
+    at: [241, -0.5, 0]
+    array: {count: 42, step: [0, 0, 7.2]}
+    material: shake
+    status: provisional
+    source: P319
+    scale_ref: "7.2 in exposure from two-photo camera solve scaled by the 96 in plywood in P313"
+    tolerance_in: 0.5
+  - id: trim-left
+    trade: cladding
+    size: [7.5, 0.75, 304]
+    at: [-7.5, -0.75, 0]
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "jamb trim width from two-photo camera solve scaled by the 96 in plywood in P313"
+    tolerance_in: 1.5
+  - id: trim-right
+    trade: cladding
+    size: [5.5, 0.75, 304]
+    at: [235.5, -0.75, 0]
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "jamb trim width from two-photo camera solve scaled by the 96 in plywood in P313"
+    tolerance_in: 1.5
+  # --- doors (same layout on all three levels) ---
+  - id: door-frame
+    trade: openings
+    size: [201.5, 2, 84]
+    at: [19.5, 52, 0]
+    array: {count: 3, step: [0, 0, 109.5]}
+    material: door_frame
+    status: assumed
+    basis: "Frame outline seen in shadow; 84 in head height and depth are assumed"
+  - id: sidelight-left
+    trade: openings
+    size: [28, 0.5, 77.2]
+    at: [25.3, 51.5, 3.4]
+    array: {count: 3, step: [0, 0, 109.5]}
+    material: glazing
+    status: provisional
+    source: P319
+    scale_ref: "visible glass from two-photo camera solve scaled by the 96 in plywood in P313"
+    tolerance_in: 2.5
+  - id: sidelight-right
+    trade: openings
+    size: [28, 0.5, 77.2]
+    at: [188.3, 51.5, 3.4]
+    array: {count: 3, step: [0, 0, 109.5]}
+    material: glazing
+    status: provisional
+    source: P319
+    scale_ref: "visible glass from two-photo camera solve scaled by the 96 in plywood in P313"
+    tolerance_in: 2.5
+  - id: slider-glass-l1
+    trade: openings
+    size: [25, 0.5, 77.2]
+    at: [62.3, 51.5, 3.4]
+    array: {count: 4, step: [30, 0, 0]}
+    material: glazing
+    status: provisional
+    source: P319
+    scale_ref: "four equal panels in the measured 114.9 in glass-to-glass width"
+    tolerance_in: 2.5
+  - id: slider-glass-l2
+    trade: openings
+    size: [25, 0.5, 77.2]
+    at: [62.3, 51.5, 112.9]
+    array: {count: 4, step: [30, 0, 0]}
+    material: glazing
+    status: provisional
+    source: P319
+    scale_ref: "four equal panels in the measured 114.9 in glass-to-glass width"
+    tolerance_in: 2.5
+  - id: slider-glass-l3
+    trade: openings
+    size: [25, 0.5, 77.2]
+    at: [62.3, 51.5, 222.4]
+    array: {count: 4, step: [30, 0, 0]}
+    material: glazing
+    status: provisional
+    source: P319
+    scale_ref: "four equal panels in the measured 114.9 in glass-to-glass width"
+    tolerance_in: 2.5
+  # --- decks (L2 and L3) ---
+  - id: deck-surface-outer
+    trade: decks
+    size: [271, 31, 1.5]
+    at: [-22, -31, 104.5]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: wall_dark
+    status: assumed
+    basis: "Deck surface is not visible. Set just below the rim, where debris shows above the gutter; thickness and material assumed"
+  - id: deck-surface-recess
+    trade: decks
+    size: [235.5, 52, 1.5]
+    at: [0, 0, 104.5]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: wall_dark
+    status: assumed
+    basis: "Deck surface is not visible; level with the outer deck, thickness and material assumed"
+  - id: joist-l2
+    trade: framing
+    size: [5.5, 85, 5]
+    at: [-6, -31, 99.5]
+    array: {count: 7, step: [35.9, 0, 0]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "face width and 35.9 in spacing at the beam line; depth and the run behind the beam are not visible"
+    tolerance_in: 3
+  - id: joist-l3
+    trade: framing
+    size: [5.5, 85, 5]
+    at: [-6, -31, 209]
+    array: {count: 7, step: [35.9, 0, 0]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "face width and 35.9 in spacing at the beam line; depth and the run behind the beam are not visible"
+    tolerance_in: 3
+  - id: beam
+    trade: framing
+    size: [235.5, 5.5, 15]
+    at: [0, 0, 84.5]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "face height from two-photo camera solve scaled by the 96 in plywood in P313; thickness is not visible"
+    tolerance_in: 2.5
+  - id: rim-front
+    trade: framing
+    size: [274, 1.5, 9.25]
+    at: [-23.5, -32.5, 107.5]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "2x10 face, measured 9.1 in"
+    tolerance_in: 3
+  - id: rim-left
+    trade: framing
+    size: [1.5, 31, 9.25]
+    at: [-23.5, -31, 107.5]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "return seen in P319; 32.5 in projection from the camera solve"
+    tolerance_in: 8
+  - id: rim-right
+    trade: framing
+    size: [1.5, 31, 9.25]
+    at: [249, -31, 107.5]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "return seen in P319; 32.5 in projection from the camera solve"
+    tolerance_in: 8
+  # --- guards (L2 and L3) ---
+  - id: cap-front
+    trade: guards
+    size: [274, 1.5, 5.5]
+    at: [-23.5, -32.5, 145]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: cap_brown
+    status: provisional
+    source: P319
+    scale_ref: "2x6 on edge, measured 5.4 in"
+    tolerance_in: 3
+  - id: cap-left
+    trade: guards
+    size: [1.5, 31, 5.5]
+    at: [-23.5, -31, 145]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: cap_brown
+    status: provisional
+    source: P319
+    scale_ref: "return seen in P319; projection from the camera solve"
+    tolerance_in: 8
+  - id: cap-right
+    trade: guards
+    size: [1.5, 31, 5.5]
+    at: [249, -31, 145]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: cap_brown
+    status: provisional
+    source: P319
+    scale_ref: "return seen in P319; projection from the camera solve"
+    tolerance_in: 8
+  - id: picket-l2
+    trade: guards
+    size: [2.5, 1.5, 28.25]
+    at: [-23.5, -32.5, 116.75]
+    array: {count: 31, step: [9.05, 0, 0]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "2.5 in face at 9.05 in spacing; measured 9.10 (L3) and 9.14 (L2). Left part of L2 is behind foliage"
+    tolerance_in: 0.5
+  - id: picket-return-left-l2
+    trade: guards
+    size: [1.5, 2.5, 28.25]
+    at: [-23.5, -23.5, 116.75]
+    array: {count: 3, step: [0, 9.05, 0]}
+    material: trim_brown
+    status: assumed
+    basis: "Return pickets are visible but could not be counted reliably; front spacing used"
+  - id: picket-return-right-l2
+    trade: guards
+    size: [1.5, 2.5, 28.25]
+    at: [249, -23.5, 116.75]
+    array: {count: 3, step: [0, 9.05, 0]}
+    material: trim_brown
+    status: assumed
+    basis: "Return pickets are visible but could not be counted reliably; front spacing used"
+  - id: picket-l3
+    trade: guards
+    size: [2.5, 1.5, 28.25]
+    at: [-23.5, -32.5, 226.25]
+    array: {count: 31, step: [9.05, 0, 0]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "2.5 in face at 9.05 in spacing; measured 9.10 (L3) and 9.14 (L2). Left part of L2 is behind foliage"
+    tolerance_in: 0.5
+  - id: picket-return-left-l3
+    trade: guards
+    size: [1.5, 2.5, 28.25]
+    at: [-23.5, -23.5, 226.25]
+    array: {count: 3, step: [0, 9.05, 0]}
+    material: trim_brown
+    status: assumed
+    basis: "Return pickets are visible but could not be counted reliably; front spacing used"
+  - id: picket-return-right-l3
+    trade: guards
+    size: [1.5, 2.5, 28.25]
+    at: [249, -23.5, 226.25]
+    array: {count: 3, step: [0, 9.05, 0]}
+    material: trim_brown
+    status: assumed
+    basis: "Return pickets are visible but could not be counted reliably; front spacing used"
+  # --- drainage, roof edge, slab, lights ---
+  - id: deck-gutter
+    trade: drainage
+    size: [278, 5, 3.6]
+    at: [-25, -37.5, 100.4]
+    array: {count: 2, step: [0, 0, 109.5]}
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "height and length from two-photo camera solve scaled by the 96 in plywood in P313; 5 in depth is typical"
+    tolerance_in: 3
+  - id: downspout-right
+    trade: drainage
+    size: [3.5, 2.5, 290]
+    at: [258.2, -3, 10]
+    material: trim_brown
+    status: provisional
+    source: P319
+    scale_ref: "position from two-photo camera solve scaled by the 96 in plywood in P313; offsets at the deck gutters are not modeled"
+    tolerance_in: 3
+  - id: downspout-left
+    trade: drainage
+    size: [3.5, 2.5, 177]
+    at: [-37, -3, 105]
+    material: downspout_light
+    status: provisional
+    source: P319
+    scale_ref: "position from two-photo camera solve scaled by the 96 in plywood in P313; elbows not modeled, lower end hidden by shrubs"
+    tolerance_in: 3
+  - id: roof-bay
+    trade: roof
+    size: [235.5, 64, 1.5]
+    at: [0, -4, 304]
+    material: eave_brown
+    status: assumed
+    basis: "Flat massing plate: slope not measured, 4 in eave overhang assumed"
+  - id: eave-bay
+    trade: roof
+    size: [235.5, 4, 4]
+    at: [0, -4, 300]
+    material: eave_brown
+    status: assumed
+    basis: "Eave gutter visible; its height follows from the assumed 4 in overhang (about 5 in per 12 in of overhang)"
+  - id: roof-right
+    trade: roof
+    size: [75, 72, 1.5]
+    at: [235.5, -12, 305]
+    material: eave_brown
+    status: assumed
+    basis: "Flat massing plate: slope not measured, 12 in eave overhang assumed"
+  - id: eave-right
+    trade: roof
+    size: [75, 4, 4]
+    at: [235.5, -12, 301.5]
+    material: eave_brown
+    status: assumed
+    basis: "Eave gutter visible; height follows from the assumed 12 in overhang"
+  - id: patio-slab
+    trade: site
+    size: [235.5, 62, 4]
+    at: [0, -8, -4]
+    material: concrete
+    status: assumed
+    basis: "Slab edge visible; thickness and 8 in projection assumed"
+  - id: wall-light
+    trade: electrical
+    size: [5, 4, 9]
+    at: [226, 50, 59.5]
+    array: {count: 3, step: [0, 0, 109.5]}
+    material: door_frame
+    status: provisional
+    source: P319
+    scale_ref: "position at L1 and L2 from two-photo camera solve scaled by the 96 in plywood in P313, also seen at L3"
+    tolerance_in: 4
+
+checks:
+  - {element: picket-l3, count: 31, source: "P319: 29 pickets between the two corner pickets"}
+  - {element: joist-l3, count: 7, source: "P319: joists at the beam line below L3"}
+  - {gap: 6.55, from: picket-l3.01, to: picket-l3.02, axis: x, tol: 0.1, source: "P319: 9.05 in spacing less a 2.5 in face"}
+  - {gap: 100.25, from: rim-front.01, to: rim-front.02, axis: z, tol: 2, source: "P319 and P313: 109.4 in floor to floor less the 9.25 in rim"}
+  - {extents_trade: guards, expect: [274, 32.5, null], tol: 0.1, label: "deck width and projection", source: "P319: solved 274.0 x 32.5 in"}
+
+field_verify:
+  - "One deck width and one floor-to-floor height. Either one checks the scale of the whole model."
+  - "Deck projection beyond the wall (32.5 in, +/-8) and recess depth (54 in, +/-10). These are the weakest dimensions."
+  - "Guard height above the actual deck surface, and the deck surface build-up."
+  - "Joist depth, beam thickness, and how the guard and rim attach."
+  - "Eave overhang and roof slope."
+
+flags:
+  - "The joist nearest the left jamb overlaps the side wall in the model. Whether a further joist sits near the right deck end is not clear in P319."
+  - "The clear gap between pickets measures about 6.5 in. Compare it with the guard provisions that govern this building before repairing in kind."
+  - "P313 shows a matching bay with its guards removed, wall openings at the deck ends and temporary plywood. That condition is not modeled here."
+  - "P316 and P320 show metal guards on other decks, so the wood guard is not the only guard type on site."
+  - "Not modeled: left gable, chimney, roof slope, furniture, planting, string lights and the mesh tied to the L3 guard."
+
+
+review:
+  date: 2026-12-29
+  by: "Claude (agent review; no person has reviewed it yet)"
+  views: [review_iso, review_side, realistic_hero_front, photo319_match]
+  overlays:
+    - {view: "P319 photo overlay", verdict: pass, note: "Guards, rims, beams and doors land on the photo by eye. Eaves follow assumed overhangs. No edge percentage was computed."}
