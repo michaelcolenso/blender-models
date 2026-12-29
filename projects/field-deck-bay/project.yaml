@@ -1,0 +1,7 @@
+name: "Field deck bay (site photos 313, 316, 319, 320)"
+address: ""            # not given
+client: ""
+building_type: "occupied three-story wood-frame multifamily (from photos)"
+scope: "existing-conditions model of one stacked deck bay, built from site photos only"
+units: imperial
+release_tag_prefix: field-deck-bay

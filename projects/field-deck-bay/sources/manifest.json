@@ -1,0 +1,50 @@
+{
+  "note": "Site photos supplied by the project team. Files stay out of git (sources/ is ignored). They may have been downsized before receipt. The building name and address were not given.",
+  "documents": [],
+  "photos": [
+    {
+      "id": "P319",
+      "file": "photos/319.jpg",
+      "sha256": "e6177f6bc2c76adf2254fbf6fcad3091199a6ac673835689b17d62e92d89b210",
+      "size_px": [
+        1680,
+        2209
+      ],
+      "subject": "existing deck bay, near-frontal, three levels, original wood guards (primary geometry photo)",
+      "stamp": "Southwest, Oct 2, 2026 at 10:58 AM PDT"
+    },
+    {
+      "id": "P320",
+      "file": "photos/320.jpg",
+      "sha256": "5f2d49b10a460ad02e837f400d53cd415412e0c3d6ac8875db47919a68003d51",
+      "size_px": [
+        1680,
+        2209
+      ],
+      "subject": "adjacent end bay and gable wing, wood guards at L2, metal guard at L3 (context only)",
+      "stamp": "Southwest, Oct 2, 2026 at 10:58 AM PDT"
+    },
+    {
+      "id": "P316",
+      "file": "photos/316.jpg",
+      "sha256": "aff235ce672d80a2362ca41ae745c7bc76dac8d7758ef8406a937683f70ac3f0",
+      "size_px": [
+        1680,
+        2209
+      ],
+      "subject": "another elevation, oblique, metal guards on both deck stacks (context only)",
+      "stamp": "none visible"
+    },
+    {
+      "id": "P313",
+      "file": "photos/313.jpg",
+      "sha256": "4ff6b198883cd565c81dfd8de90b40e57881625a548de5c51ec20a5e98736627",
+      "size_px": [
+        1659,
+        2212
+      ],
+      "subject": "matching bay with guards removed, temporary plywood barricades and plastic (scale photo: 4x8 plywood sheets)",
+      "stamp": "none visible"
+    }
+  ]
+}

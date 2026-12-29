@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "[ -x /opt/blender-mcp/serve.sh ] && exec /opt/blender-mcp/serve.sh; exec uvx mcp-for-blender==2.7.0"
+      ],
+      "env": {
+        "BLENDER_HOST": "localhost",
+        "BLENDER_PORT": "9876",
+        "BLENDER_MCP_SAFE_MODE": "1",
+        "DISABLE_TELEMETRY": "1",
+        "BLENDERMCP_NO_UPDATE_CHECK": "1"
+      }
+    }
+  }
+}
